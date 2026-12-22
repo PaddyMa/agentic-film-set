@@ -2,7 +2,7 @@
 
 English | [中文](README.zh-CN.md)
 
-**A filmmaking harness for AI agents, built around 3D previs.**
+**A filmmaking harness for humans and AI agents working together, built around 3D previs and MCP.**
 
 ![Left, the 3D previs an agent built. Right, the clip a video model made from it.](docs/images/previs-to-take.gif)
 

@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-**以 3D 预演为核心，让 AI agent 担任剧组的影视制作框架。**
+**以 3D 预演和 MCP 为核心，让创作者与 AI agent 协作的影视制作框架。**
 
 ![左边是 agent 搭建的 3D 预演，右边是视频模型据此生成的成片。](docs/images/previs-to-take.gif)
 
