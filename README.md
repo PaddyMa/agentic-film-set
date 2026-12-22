@@ -26,7 +26,7 @@ It is a working prototype, made by a filmmaker for their own films, and it runs 
 
 ## Start
 
-You need [Node 24 or newer](https://nodejs.org) and [ffmpeg](https://ffmpeg.org). The easiest way is to let your agent do it. Open Claude Code in an empty folder and paste:
+You need [Node 24 or newer](https://nodejs.org) and [ffmpeg](https://ffmpeg.org). The easiest way is to let your agent do it. Open Claude Code or any agent in an empty folder and paste:
 
 > Get PaddyMa/agentic-film-set from GitHub and follow docs/SETUP.md to install it and connect yourself. Then open a demo project and show me how to leave you a note on a shot. Ask me before you install anything else or spend any money.
 
