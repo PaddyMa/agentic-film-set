@@ -77,9 +77,12 @@ export interface Project {
 export type MaterialKind = 'script' | 'picture' | 'video' | 'sound' | 'model' | 'folder' | 'other';
 /** Something the person had before the film began. Either copied into the project, or read where it lies and never changed. */
 export interface Material { id: string; kind: MaterialKind; name: string; /** Below material/ in the project folder. */ file?: string; /** Anywhere on this computer. */ path?: string }
-export interface PlannedScene { name: string; synopsis: string; seconds: number; clips: number }
+/** `people`, `things` and `place` are names from the lists of the plan. `script` = the text of the script for this scene. */
+export interface PlannedScene { name: string; synopsis: string; seconds: number; clips: number; people?: string[]; things?: string[]; place?: string; script?: string }
+/** A person, place or thing the agent found. `scenes` of a look are the numbers of the planned scenes, from 1. */
+export interface PlannedThing { id?: string; name: string; /** Things only, see Asset.type. */ type?: string; text?: string; looks?: { name: string; text?: string; scenes: number[] }[] }
 /** The scene list an agent proposes. Nothing is built before a person agrees. */
-export interface Plan { id: string; by: Actor; time: string; scenes: PlannedScene[]; people: string[]; places: string[]; missing: string[]; agreed?: { by: string; build: 'first' | 'all' } }
+export interface Plan { id: string; by: Actor; time: string; scenes: PlannedScene[]; people: (string | PlannedThing)[]; places: (string | PlannedThing)[]; things?: (string | PlannedThing)[]; missing: string[]; agreed?: { by: string; build: 'none' | 'first' | 'all' } }
 export interface Start { material: Material[]; wishes: string; /** The instruction that hands it over to an agent. */ asked?: string; plan?: Plan }
 
 // ---------- Scene ----------
@@ -246,6 +249,18 @@ export interface Segment {
   previs?: string;
 }
 
+/** What the script asks for in a scene. It never goes into a prompt: it is there to compare with. */
+export interface Breakdown {
+  /** The text of the script for this scene, word for word. */
+  script?: string;
+  /** Ids from the library. */
+  people?: string[];
+  things?: string[];
+  /** Estimates, until there are shots. */
+  seconds?: number;
+  clips?: number;
+}
+
 /** What a scene is made of. Time starts at 0 in every scene. */
 export interface Scene {
   id: string;
@@ -264,6 +279,7 @@ export interface Scene {
   shots: Shot[];
   segments: Segment[];
   poses?: Record<string, PoseDef>;
+  breakdown?: Breakdown;
 }
 export type SceneContent = Omit<Scene, 'id' | 'rev'>;
 
@@ -274,6 +290,8 @@ export type Figure = Partial<Pick<Character, 'rig' | 'height' | 'colors' | 'atta
 export interface Asset {
   id: string;
   kind: 'character' | 'place' | 'prop';
+  /** What kind of thing it is: "prop", "animal", "vehicle", or any word of your own. Whatever has one is listed among the things, also when it moves like a character. */
+  type?: string;
   name: string;
   /** How a character stands in for itself in the grey previs. Scenes copy it, and follow it until they set their own. */
   figure?: Figure;
@@ -294,6 +312,8 @@ export interface Setting {
   /** null = nobody has decided yet, the model is free to invent. */
   text: string | null;
   images: string[];
+  /** What each picture shows, by file: which way a place is seen ("Towards the windows"), or which side of a person or thing. It names a picture and changes nothing in it, so no take goes out of date. */
+  views?: Record<string, string>;
   /** Only counts while this look is in use. Missing = always. */
   look?: string;
 }
@@ -395,6 +415,8 @@ export type Change =
   /** What holds for the whole clip. */
   | { op: 'segment.notes'; segment: string; layer: Layer; text: string }
   | { op: 'segment.set'; segment: string; set: { name?: string | null; previs?: string | null } }
+  /** What the script asks for. Fields that are left out stay, null clears one. */
+  | { op: 'breakdown'; set: { [K in keyof Breakdown]?: Breakdown[K] | null } }
   /** The whole scene at once. */
   | { op: 'scene'; content: Partial<SceneContent> };
 
@@ -492,6 +514,10 @@ export interface Instruction {
   whole?: true;
   /** The take the person was looking at. Without it, for a shot or a clip: the previs. */
   take?: string;
+  /** It is about this person, place or thing in the library. */
+  asset?: string;
+  /** It is about this part of a plan nobody agreed to yet, in words. */
+  planned?: string;
   text: string;
   /** An area drawn on the picture: left, top, width, height, from 0 to 1. */
   box?: [number, number, number, number];

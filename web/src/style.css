@@ -451,3 +451,46 @@ button.main.danger { background: var(--bad); border-color: var(--bad); color: #1
 .project { grid-template-columns: minmax(0, 1fr); }
 .project p, .start p { overflow-wrap: anywhere; }
 .panel .fields { grid-template-columns: minmax(0, 1fr); }
+
+/* The breakdown: the story on the left, its people, places and things on the right */
+.filmhead.title { flex-wrap: wrap; align-items: center; }
+.views { display: flex; } .views button { border-radius: 0; margin-left: -1px; } .views button:first-child { border-radius: 4px 0 0 4px; } .views button:last-child { border-radius: 0 4px 4px 0; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 4px 18px; align-items: start; }
+.sheet .sum { grid-column: 1 / -1; margin: 0 0 6px; }
+.sheet .cast { position: sticky; top: -12px; max-height: calc(100vh - 96px); overflow-y: auto; padding-right: 4px; }
+.sheet h3 { font-size: 13px; margin: 12px 0 4px; } .sheet section:first-child > h3 { margin-top: 0; }
+.sheet h4 { margin: 4px 0 0; font-size: 12.5px; }
+.scenes .sheet article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding: 9px 10px; margin-bottom: 5px; content-visibility: visible; border: 1px solid var(--line); }
+.scenes .sheet article.open { border-color: #55595e; }
+.sheet .head { display: flex; gap: 9px; align-items: baseline; border: 0; background: none; padding: 0; text-align: left; white-space: normal; width: 100%; color: var(--text); }
+.sheet .head .name { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.sheet .head small { white-space: nowrap; }
+.sheet .cast .head { align-items: center; } .sheet .cast .head > span { min-width: 0; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; overflow-wrap: anywhere; } .sheet .cast .head small { flex-basis: 100%; white-space: normal; }
+.sheet .cast .head img, .sheet .nopic { width: 58px; height: 40px; object-fit: cover; border-radius: 3px; flex-shrink: 0; background: var(--raise); }
+.sheet .nopic { border: 1px dashed var(--line); background: none; }
+.sheet p { margin: 0; overflow-wrap: anywhere; } .scenes .sheet p { font-size: 12.5px; } .scenes .sheet p:not(.muted, .warn, .only, .missing *) { color: var(--text); }
+.sheet .text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.scenes .sheet p.warn { color: var(--stale); }
+.sheet .chip:disabled { opacity: 1; cursor: default; }
+.sheet .shotrow > div { position: relative; padding-right: 58px; } .sheet .shotrow .notes:not(.on) { position: absolute; top: 0; right: 0; }
+.sheet .only { display: flex; gap: 10px; justify-content: space-between; align-items: baseline; background: var(--raise); border-radius: 4px; padding: 5px 9px; margin-bottom: 6px; }
+.sheet .chip.gone { border-style: dashed; border-color: var(--stale); color: var(--stale); }
+.scenes .sheet .missing p { color: var(--stale); padding: 3px 0; }
+.sheet .inside { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 9px; }
+.sheet .script { white-space: pre-wrap; max-height: 320px; overflow-y: auto; background: var(--bg); border-radius: 4px; padding: 9px 11px; margin-top: 6px; line-height: 1.55; }
+.sheet .cliprow { display: grid; gap: 6px; }
+.sheet .shotrow { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; font-size: 12.5px; }
+.sheet .shotrow > img { width: 72px; border-radius: 3px; } .sheet .shotrow > span { border: 1px dashed var(--line); border-radius: 3px; height: 40px; }
+.sheet .shotrow small { display: block; } .sheet .shotrow > div > .quiet { padding: 0; }
+.sheet .notes { display: grid; gap: 6px; justify-items: start; } .sheet .notes > .quiet { padding: 0; font-size: 12px; } .sheet .notes > .say, .sheet .notes > form { width: 100%; box-sizing: border-box; } .sheet .notes form input { flex: 1; min-width: 80px; } .sheet .notes sup.answered { background: var(--review); }
+@container (max-width: 640px) { .sheet { grid-template-columns: minmax(0, 1fr); } .sheet .cast { position: static; max-height: 45vh; grid-row: 2; } }
+
+/* Every picture of a setting says what it shows */
+.setting .refs figure { width: 148px; gap: 2px; } .setting .refs .pic, .setting .refs .pic img { width: 100%; } .setting .refs .pic img { height: 84px; object-fit: cover; }
+.setting .refs input { width: 100%; box-sizing: border-box; font-size: 12px; padding: 3px 6px; } .setting .refs input.open { border-color: var(--stale); }
+.setting .refs small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; } .setting .refs figure > .quiet { padding: 0; font-size: 12px; }
+.setting p.warn { color: var(--stale); font-size: 12.5px; }
+figure.named { display: inline-grid; margin-right: 6px; } figure.named small { font-size: 11px; }
+em.type { font-style: normal; font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
+.newasset { flex-wrap: wrap; } .sheet .cast article > select { justify-self: start; }
+.composer select.chip { max-width: 100%; min-width: 0; text-overflow: ellipsis; padding-right: 22px; } .composer select.chip:not(.on) { border-style: dashed; background-color: transparent; color: var(--muted); } .composer select.chip option { background: var(--panel); color: var(--text); }

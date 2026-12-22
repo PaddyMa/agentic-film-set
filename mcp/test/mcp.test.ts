@@ -140,11 +140,17 @@ test('from an empty folder to a scene, an instruction from the page, and back', 
   const given = await u('get_instructions', { project: hamlet });
   assert.equal(readFileSync(given.start.material[0].path, 'utf8'), 'Who is there?');
   assert.deepEqual([given.start.wishes, given.instructions[0].text], ['Cold.', 'Read it.']);
-  const { plan } = await u('propose_scenes', { project: hamlet, instruction: given.instructions[0].id, scenes: [{ name: 'Midnight', synopsis: 'Two guards.', seconds: 40, clips: 2 }], missing: ['A picture of the Ghost'] });
+  const { plan } = await u('propose_scenes', { project: hamlet, instruction: given.instructions[0].id, scenes: [{ name: 'Midnight', synopsis: 'Two guards.', seconds: 40, clips: 2, people: ['Francisco'], place: 'Platform', script: 'Who is there?' }], people: [{ name: 'Francisco', looks: [{ name: 'Cloak', scenes: [1] }] }], places: ['Platform'], missing: ['A picture of the Ghost'] });
+  await film({ type: 'instruct', text: 'Older.', planned: 'Francisco' });
   await film({ type: 'agree', plan, build: 'first', text: 'Build it.' });
   const after = await u('get_instructions', { project: hamlet });
   assert.deepEqual([after.start.sceneList, after.start.material.length, after.instructions.at(-1).text], ['agreed', 1, 'Build it.']);
-  assert.equal((await u('get_project', { project: hamlet })).scenes[0].name, 'Midnight');
+  const whole = await u('get_project', { project: hamlet }), one = await u('get_scene', { project: hamlet });
+  assert.deepEqual([whole.scenes[0].name, whole.scenes[0].peopleAndThings, whole.scenes[0].place, whole.scenes[0].scriptText, whole.looksToDecide], ['Midnight', ['francisco'], 'platform', true, []]);
+  assert.equal(one.breakdown.script, 'Who is there?');
+  assert.equal(after.instructions.find((x: { aboutPlan?: string }) => x.aboutPlan).aboutPlan, 'Francisco');
+  const parts = await fetch(`${local.base}/api/projects/${hamlet}/scenes/s01/breakdown`).then(r => r.json());
+  assert.deepEqual(parts, { script: 'Who is there?', clips: [] });
 
   const { id } = await u('create_project', { name: 'Tea House', aspect: [9, 16] });
   await refused('get_scene', { project: id }, /no scene yet.*sceneAdd/, any);

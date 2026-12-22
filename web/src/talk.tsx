@@ -65,6 +65,20 @@ export function TalkPanel() {
   );
 }
 
+/** What a note is about. One of: a scene, with a clip or shot in it; a person, place or thing; a line of the plan. */
+export interface About { scene?: string; shot?: string; whole?: boolean; asset?: string; planned?: string }
+/** Tells the agent something about a scene, a person, a thing or a line of the plan. */
+export function useAsk() {
+  const { id, actor, attempt, reload, tell, listening, say, run } = useSession();
+  return async ({ scene, ...about }: About, text: string): Promise<boolean> => {
+    const action = { type: 'instruct' as const, text, ...about }, r = scene ? await attempt(() => api.act(id, scene, 0, actor, action)) : await run(action, true);
+    if (!r) return false;
+    if (scene) await reload();
+    tell(say(listening ? 'Your agent has it.' : 'Written down. Tell your agent "go", and it reads everything that is waiting.'));
+    return true;
+  };
+}
+
 /** What is being written survives a reload and a server that went away. */
 function useDraft(key: string): [string, (t: string) => void] {
   const [text, set] = useState(() => { try { return localStorage.getItem(key) ?? ''; } catch { return ''; } });
@@ -73,6 +87,12 @@ function useDraft(key: string): [string, (t: string) => void] {
 
 function Composer() {
   const s = useSession(), { say, run, sceneId, picked, pick, mark, setMark, data, clip, chosen, choose, source, versions, tell, id } = s, [text, setText] = useDraft(`filmset.draft.${id}`), [film, setFilm] = useState(false), [busy, setBusy] = useState(false), under = useUnder(), still = data.project.kind === 'still';
+  // Over the whole film: a note is for the film or for one scene, first of all the one that is open in the breakdown.
+  const [to, setTo] = useState<string | null>(s.looking), ask = useAsk(), plan = data.project.start?.plan;
+  useEffect(() => setTo(s.looking), [s.looking]);
+  const scenes: { key: string; name: string; about: About }[] = sceneId ? [] : s.outline.length ? s.outline.filter(x => !x.omitted).map(x => ({ key: x.id, name: `${x.id} ${x.name}`, about: { scene: x.id } }))
+    : (plan?.scenes ?? []).map((x, i) => { const key = `s${String(i + 1).padStart(2, '0')}`; return { key, name: `${key} ${x.name}`, about: { planned: `${key} ${x.name}` } }; });
+  const target = scenes.find(x => x.key === to);
   // A note is about the shot in the picture, and follows it, until a shot or the whole clip is chosen.
   const [all, setAll] = useState(false), here = clip?.segment.id;
   useEffect(() => setAll(false), [here]);
@@ -86,6 +106,7 @@ function Composer() {
   const send = async (note: boolean) => {
     if (!text.trim() || busy) return;
     setBusy(true);
+    if (target) { if (await ask(target.about, text)) setText(''); setBusy(false); return; }
     // The time and the shot must agree: a chosen shot the playhead has left counts from its start.
     const inside = area ? mark.t : shot.id === under.id ? Math.max(shot.t0, within(clip, playhead.t)) : shot.t0, t = round(inside), point = area ? { x: round(area[0] + area[2] / 2), y: round(area[1] + area[3] / 2) } : { x: null, y: null }, cut = take && cutOf(take, shot.id);
     const r = await run(note ? { type: 'comment', shot: shot.id, ...(single ? {} : { whole: true }), ...(take ? { take: take.id, t: cut ? round(Math.min(cut.out - 0.01, cut.in + Math.max(0, inside - shot.t0))) : 0 } : { t }), layer: null, ...point, text }
@@ -100,7 +121,9 @@ function Composer() {
     <form className="composer" onSubmit={e => { e.preventDefault(); void send(false); }}>
       <div className="chips">
         {clip ? <>{chip(shot.id, !all, () => (all ? setAll(false) : choose(null)), chosen ? '' : say('The shot in the picture. Click a shot below the picture to stay on it.'))}{clip.shots.length > 1 && chip(say('{clip} whole clip', { clip: clip.segment.id }), all, () => { choose(null); setAll(true); })}</>
-          : sceneId ? <>{chip(area ? shot.id : say('Whole scene'), !film, () => setFilm(false))}{chip(say('The whole film'), film && !area, () => setFilm(true))}</> : chip(say('The whole film'), true, () => {})}
+          : sceneId ? <>{chip(area ? shot.id : say('Whole scene'), !film, () => setFilm(false))}{chip(say('The whole film'), film && !area, () => setFilm(true))}</> : <>
+            {scenes.length > 0 && <select className={`chip ${target ? 'on' : ''}`} value={target?.key ?? ''} aria-label={say('The note is for this scene')} title={say('The note is for this scene')} onChange={e => setTo(e.target.value || null)}><option value="">{say('One scene…')}</option>{scenes.map(x => <option key={x.key} value={x.key}>{x.name}</option>)}</select>}
+            {chip(say('The whole film'), !target, () => setTo(null))}</>}
         {source === 'side' && clip && both.length > 1 && both[0] !== both[1] && both.map((x, i) => <span key={i}>{chip(called(x), side === i, () => setSide(i as 0 | 1), say('The note is about this one.'))}</span>)}
         {about === 'clip' && name && <span className="chip">{name}<button type="button" aria-label={say('Deselect')} onClick={() => pick(null)}>×</button></span>}
         {sceneId && data.scene.shots.length > 0 && source !== 'side' && (area ? <span className="chip">{say('marked area')}<button type="button" aria-label={say('Remove')} onClick={() => setMark(NO_MARK)}>×</button></span> : <button type="button" className="chip add" aria-pressed={mark.on} onClick={() => setMark({ ...mark, on: !mark.on })}>{say('Mark an area')}</button>)}
@@ -116,9 +139,9 @@ function Composer() {
 function Moment({ clip }: { clip: Clip }) { const { say } = useSession(), t = usePlayhead(); return <> · {say('at {t}', { t: clock(Math.min(clip.seconds, Math.max(0, t - clip.t0))) })}</>; }
 
 /** Where something points: a clip and a second of it, a shot, a scene. */
-function Place({ scene, shot, t, whole, take }: { scene: string | null; shot: string | null; t: number | null; whole?: boolean; take?: string }) {
+function Place({ scene, shot, t, whole, take, about }: { scene: string | null; shot: string | null; t: number | null; whole?: boolean; take?: string; about?: string }) {
   const { sceneId, openScene, lookAt, go, choose, say, data, clips, clip } = useSession(), still = data.project.kind === 'still';
-  if (!scene) return <span className="place">{say('The whole film')}</span>;
+  if (!scene) return <span className="place">{about ? data.library.find(a => a.id === about)?.name ?? about : say('The whole film')}</span>;
   const here = scene === sceneId, c = here && shot ? clips.find(x => x.segment.shots.includes(shot)) : undefined, sec = c && t !== null && !still ? clock(Math.max(0, t - c.t0)) : null;
   if (here && shot && !c) return <span className="place">{shot}</span>;
   const label = c ? [whole ? (clip ? say('whole clip') : c.segment.id) : shot, take && c.takes.some(g => g.take.id === take) ? takeName(c, take, say) : say('Previs'), sec].filter(Boolean).join(' · ') : [scene, shot].filter(Boolean).join(' · ');
@@ -130,7 +153,7 @@ function Note({ c }: { c: Comment }) {
   return <article className={`note ${c.by.kind}`}><p className="meta"><b>{c.by.kind === 'agent' ? `QC · ${c.by.name}` : say(c.by.name)}</b><Place scene={sceneId} shot={c.shot} t={cut ? start + Math.max(0, c.t - cut.in) : c.t} whole={c.whole} take={c.take} /></p><p className="words">{c.text}</p><button className="quiet" onClick={() => run({ type: 'resolve', comment: c.id })}>{say('Done')}</button></article>;
 }
 
-function Card({ x }: { x: Instruction }) {
+export function Card({ x }: { x: Instruction }) {
   const s = useSession(), { id, say, run, actor, attempt, reload, tell, sceneId, data, peek, setPeek, lookAt, clip, can } = s, [more, setMore] = useState(false), [text, setText] = useState('');
   const mine = actor.role === x.by.role || can('manage'), made = x.did.filter(d => !d.request), asked = x.did.filter(d => d.request), over = x.state === 'kept' || x.state === 'undone', redo = [...new Set(made.flatMap(d => d.shots.map(q => (d.scene === sceneId ? q : `${d.scene}/${q}`))))];
   const undo = async () => {
@@ -148,7 +171,7 @@ function Card({ x }: { x: Instruction }) {
   const reply = async () => { if (text.trim() && (await run({ type: 'reply', instruction: x.id, text }, true))) { setText(''); setMore(false); } };
   return (
     <article className={`say ${x.state}`}>
-      <p className="meta"><b>{say(x.by.name)}</b> <Place scene={x.scene} shot={x.shot} t={x.t} whole={x.whole} take={x.take} /> <time>{when(x.time)}</time></p>
+      <p className="meta"><b>{say(x.by.name)}</b> <Place scene={x.scene} shot={x.shot} t={x.t} whole={x.whole} take={x.take} about={x.asset ?? x.planned} /> <time>{when(x.time)}</time></p>
       <p className="words">{x.text}</p>
       {x.replies.map((r, i) => <p key={i} className={`words ${r.by.kind}`}><b>{r.by.kind === 'agent' ? r.by.name : say(r.by.name)}</b> {r.text}</p>)}
       {made.length > 0 && <p className="did">{say('{n} changes', { n: made.length })}{redo.length > 0 && <> · {say('redo {shots}', { shots: redo.join(', ') })}</>}</p>}

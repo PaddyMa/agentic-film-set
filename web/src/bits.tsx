@@ -6,6 +6,7 @@ import { noteOn } from '../../core/review.ts';
 import { filmWide } from '../../core/changes.ts';
 import type { Reach } from '../../server/store.ts';
 import { api, mediaUrl } from './api.ts';
+import { idFor, TYPES, type Group } from '../../core/breakdown.ts';
 import { useSession, useUnder } from './session.ts';
 
 export function Status({ of, short }: { of: ShotStatus; short?: boolean }) {
@@ -55,7 +56,7 @@ export function ChangeView({ change, before }: { change: Change; before: unknown
   const none = <i className="undecided">{say('undecided')}</i>;
   const text = (s: string | null | undefined) => (s ? <p>{s}</p> : none);
   if (change.op === 'setting') {
-    const old = before as Setting | null, pics = (s: Setting | null) => s?.images.map(f => <img key={f} className="ref" src={mediaUrl(id, f)} alt={s.title} />);
+    const old = before as Setting | null, pics = (s: Setting | null) => s?.images.map(f => <figure key={f} className="named"><img className="ref" src={mediaUrl(id, f)} alt={s.title} />{s.views?.[f] && <small>{s.views[f]}</small>}</figure>);
     return <div className="beforeafter">{side('before', <>{text(old?.text)}{pics(old)}</>, 'was')}{side('after', <>{text(change.setting.text)}{pics(change.setting)}</>, 'now')}</div>;
   }
   const lookName = (l: unknown) => data.settings.find(s => s.id === l)?.title ?? String(l);
@@ -123,3 +124,24 @@ export function Pins({ on }: { on: (shot: string) => string | null }) {
 
 export const who = (e: Pick<Event, 'actor' | 'kind' | 'role'>, say: (s: string, v?: Record<string, string>) => string, roleName: string) =>
   e.kind === 'agent' ? `${e.actor} (${say('agent for {role}', { role: say(roleName) })})` : say(e.actor);
+
+/** What kind of thing it is: one of the usual ones, or a word of one's own. */
+export function TypeField({ value, onChange }: { value: string; onChange: (type: string) => void }) {
+  const { say } = useSession(), known = (TYPES as readonly string[]).includes(value), [own, setOwn] = useState<string | null>(null);
+  if (own !== null) return <form className="row" onSubmit={e => { e.preventDefault(); if (own.trim()) onChange(own.trim()); setOwn(null); }}><input autoFocus value={own} maxLength={30} aria-label={say('What kind of thing')} placeholder={say('What kind of thing')} onChange={e => setOwn(e.target.value)} /><button disabled={!own.trim()}>{say('Add')}</button><Cancel onClick={() => setOwn(null)} /></form>;
+  return <select value={value} aria-label={say('What kind of thing')} onChange={e => (e.target.value === '+' ? setOwn(known ? '' : value) : onChange(e.target.value))}>
+    {!value && <option value="">{say('What kind of thing')}</option>}{TYPES.map(t => <option key={t} value={t}>{say(`type:${t}`)}</option>)}{value && !known && <option value={value}>{value}</option>}<option value="+">{say('Something else…')}</option>
+  </select>;
+}
+
+/** Adds a person, a place or a thing to the film, with an empty setting to fill. */
+export function NewAsset({ group }: { group: Group }) {
+  const { say, data, run } = useSession(), [name, setName] = useState<string | null>(null), [type, setType] = useState('prop');
+  const add = async () => {
+    const title = name!.trim(), id = idFor(title, x => data.library.some(a => a.id === x) || data.settings.some(s => s.id === x || s.id === `${x}-look`), group === 'people' ? 'person' : group === 'places' ? 'place' : 'thing');
+    if (!(await run({ type: 'change', change: { op: 'asset', asset: { id, kind: group === 'people' ? 'character' : group === 'places' ? 'place' : 'prop', ...(group === 'things' ? { type } : {}), name: title } } }, true))) return;
+    if (await run({ type: 'change', change: { op: 'setting', setting: { id: `${id}-look`, layer: group === 'people' ? 'styling' : 'art', appliesTo: [id], title, text: null, images: [] } } }, true)) setName(null);
+  };
+  if (name === null) return <button className="quiet" onClick={() => setName('')}>+ {say(group === 'people' ? 'Add a person' : group === 'places' ? 'Add a place' : 'Add a prop, animal, vehicle…')}</button>;
+  return <div className="row newasset">{group === 'things' && <TypeField value={type} onChange={setType} />}<form className="row" onSubmit={e => { e.preventDefault(); if (name.trim()) void add(); }}><input autoFocus value={name} maxLength={60} aria-label={say('Name')} placeholder={say('Name')} onChange={e => setName(e.target.value)} /><button className="main" disabled={!name.trim()}>{say('Add')}</button><Cancel onClick={() => setName(null)} /></form></div>;
+}

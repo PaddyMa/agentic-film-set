@@ -1,6 +1,7 @@
 // The panel that shows one shot layer by layer, for adjusting by hand, and the cards of settings.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Change, Event, Layer, Setting } from '../../core/types.ts';
+import { unnamedViews, viewFrom } from '../../core/breakdown.ts';
 import { LAYERS } from '../../core/types.ts';
 import { layerOf } from '../../core/changes.ts';
 import { settingsFor } from '../../core/fingerprint.ts';
@@ -93,15 +94,15 @@ function ColourField({ label, value, onSave }: { label: string; value: string; o
 }
 
 /** A reference picture at full size, with a note for the agent about it. */
-function Picture({ file, setting, onClose }: { file: string; setting: Setting; onClose: () => void }) {
+function Picture({ file, view, setting, onClose }: { file: string; view?: string; setting: Setting; onClose: () => void }) {
   const { id, say, run, tell, listening } = useSession(), [note, setNote] = useState('');
   const send = async () => {
-    if (!note.trim() || !(await run({ type: 'instruct', text: note, picked: `picture ${file} of the setting "${setting.title}" (${setting.id})` }, true))) return;
+    if (!note.trim() || !(await run({ type: 'instruct', text: note, picked: `picture ${file}${view ? ` (${view})` : ''} of the setting "${setting.title}" (${setting.id})` }, true))) return;
     tell(say(listening ? 'Your agent has it.' : 'Written down. Tell your agent "go", and it reads everything that is waiting.'));
     onClose();
   };
   return (
-    <Dialog title={setting.title} onClose={onClose}>
+    <Dialog title={view ? `${setting.title} · ${view}` : setting.title} onClose={onClose}>
       <img className="big" src={mediaUrl(id, file)} alt={setting.title} />
       <p className="muted">{file}</p>
       <form className="row" onSubmit={e => { e.preventDefault(); void send(); }}>
@@ -112,25 +113,33 @@ function Picture({ file, setting, onClose }: { file: string; setting: Setting; o
   );
 }
 
-export function SettingCard({ setting, mine, onSave, saveLabel }: { setting: Setting; mine: boolean; onSave?: (s: Setting) => void; saveLabel?: string }) {
-  const { id, data, say, change, owners, attempt, source, states, shot } = useSession(), [text, setText] = useState(setting.text ?? ''), [images, setImages] = useState(setting.images), was = useRef(setting), [big, setBig] = useState<string | null>(null);
-  if (was.current !== setting) { was.current = setting; setText(setting.text ?? ''); setImages(setting.images); }
-  const next: Setting = { ...setting, text: text.trim() || null, images }, changed = next.text !== setting.text || images.join() !== setting.images.join(), undecided = !setting.text && !setting.images.length;
-  const add = async (job: () => Promise<{ file: string }>) => { const r = await attempt(job); if (r) setImages(i => [...i, r.file]); };
+/** `scenes` = the scenes it can be chosen for, when it only holds in some. */
+/** What people usually need to see of a place, and of everything else. Any other words work too. */
+const VIEWS = { place: ['Main view', 'Looking back', 'To the left', 'To the right', 'From above', 'Outside', 'Detail'], other: ['Front', 'Side', 'Back', 'Full length', 'Face', 'From above', 'Inside', 'Detail'] };
+
+export function SettingCard({ setting, mine, onSave, saveLabel, scenes }: { setting: Setting; mine: boolean; onSave?: (s: Setting) => void; saveLabel?: string; scenes?: string[] }) {
+  const { id, data, say, change, owners, attempt, source, states, shot } = useSession(), [text, setText] = useState(setting.text ?? ''), [images, setImages] = useState(setting.images), [holds, setHolds] = useState(setting.scenes ?? []), [views, setViews] = useState(setting.views ?? {}), was = useRef(setting), [big, setBig] = useState<string | null>(null);
+  if (was.current !== setting) { was.current = setting; setText(setting.text ?? ''); setImages(setting.images); setHolds(setting.scenes ?? []); setViews(setting.views ?? {}); }
+  const next: Setting = { ...setting, text: text.trim() || null, images, views: Object.fromEntries(images.flatMap(f => (views[f]?.trim() ? [[f, views[f].trim()]] : []))), ...(scenes ? { scenes: scenes.filter(s => holds.includes(s)) } : {}) }, changed = next.text !== setting.text || images.join() !== setting.images.join() || images.some(f => (next.views![f] ?? '') !== (setting.views?.[f] ?? '')) || (!!scenes && [...holds].sort().join() !== [...setting.scenes ?? []].sort().join()), undecided = !setting.text && !setting.images.length;
+  const add = async (job: () => Promise<{ file: string }>, shows?: string | null) => { const r = await attempt(job); if (r) { setImages(i => [...i, r.file]); if (shows) setViews(v => ({ ...v, [r.file]: shows })); } };
+  const place = data.library.some(a => a.kind === 'place' && setting.appliesTo.includes(a.id)), offers = place ? VIEWS.place : VIEWS.other, list = `views-${setting.id}`, unnamed = unnamedViews(next, data.library).length;
   const take = data.takes.find(t => t.id === source) ?? data.takes.find(t => t.id === states[shot.id]?.entry.take), cut = take?.cuts.find(c => c.shot === shot.id);
   const save = () => (onSave ? onSave(next) : change({ op: 'setting', setting: next }));
   const things = setting.appliesTo.map(e => data.library.find(a => a.id === e)?.name ?? data.scene.characters.find(c => c.id === e)?.name ?? e);
   return (
     <div className={`setting ${undecided ? 'open' : ''}`}>
       <h4>{setting.title}{undecided && <em className="undecided">{say('undecided')}</em>}</h4>
-      {things.length > 0 && things.join() !== setting.title && <small className="muted">{say('Applies to {things}', { things: things.join(', ') })}</small>}
+      {!scenes && things.length > 0 && things.join() !== setting.title && <small className="muted">{say('Applies to {things}', { things: things.join(', ') })}</small>}
       {undecided && !onSave && <p className="muted">{say('Nobody has decided this yet, so the model invents it.')}</p>}
+      {scenes && <div className="chips" role="group" aria-label={say('Scenes')}>{scenes.map(s => <button key={s} type="button" className={`chip ${holds.includes(s) ? 'on' : ''}`} aria-pressed={holds.includes(s)} disabled={holds.length === 1 && holds[0] === s} title={say(holds.length === 1 && holds[0] === s ? 'A look needs at least one scene' : 'Does it hold in this scene?')} onClick={() => setHolds(h => (h.includes(s) ? h.filter(y => y !== s) : [...h, s]))}>{s}</button>)}</div>}
       <textarea aria-label={`${setting.title}: ${say('Describe')}`} placeholder={say('Describe')} rows={text.length > 160 ? 6 : 3} value={text} onChange={e => setText(e.target.value)} />
-      <div className="refs">{images.map(f => <figure key={f}><button className="pic" onClick={() => setBig(f)} title={say('Look at it large')}><img src={mediaUrl(id, f)} alt={setting.title} /></button><button className="quiet" onClick={() => setImages(i => i.filter(x => x !== f))}>{say('Remove')}</button></figure>)}</div>
-      {big && <Picture file={big} setting={setting} onClose={() => setBig(null)} />}
+      <div className="refs">{images.map(f => <figure key={f}><button className="pic" onClick={() => setBig(f)} title={say('Look at it large')}><img src={mediaUrl(id, f)} alt={views[f] || setting.title} /></button><input title={views[f]} className={place && images.length > 1 && !views[f]?.trim() ? 'open' : ''} list={list} value={views[f] ?? ''} maxLength={60} aria-label={say(place ? 'Which way it looks' : 'What it shows')} placeholder={say(place ? 'Which way it looks' : 'What it shows')} onChange={e => setViews(v => ({ ...v, [f]: e.target.value }))} /><small className="muted" title={f}>{f.replace('refs/', '')}</small><button className="quiet" onClick={() => setImages(i => i.filter(x => x !== f))}>{say('Remove')}</button></figure>)}</div>
+      {images.length > 0 && <datalist id={list}>{offers.map(o => <option key={o} value={say(o)} />)}</datalist>}
+      {unnamed > 0 && <p className="warn">{say('Pictures that do not say which way they look: {n}. The model gets them all and cannot tell them apart.', { n: unnamed })}</p>}
+      {big && <Picture file={big} view={views[big]} setting={setting} onClose={() => setBig(null)} />}
       {changed && <Affected change={{ op: 'setting', setting: next }} />}
       <div className="row">
-        <label className="button">{say('Add a picture')}<input type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void add(() => api.picture(id, setting.id, f)); }} /></label>
+        <label className="button">{say('Add a picture')}<input type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; const shows = f && viewFrom(f.name); if (f) void add(() => api.picture(id, shows ? `${setting.id}-${shows}` : setting.id, f), shows); }} /></label>
         {take?.file && cut && data.project.kind !== 'still' && <button onClick={() => add(() => api.grab(id, data.scene.id, take.id, Math.min(cut.out - 0.05, Math.max(cut.in, cut.in + playhead.t - shot.t0)), setting.id))}>{say('Take the current frame')}</button>}
         {(changed || onSave) && <button className="main" onClick={save}>{saveLabel ?? say(mine ? 'Save' : 'Send as a request')}</button>}
         {undecided && !changed && !mine && <button onClick={() => change({ op: 'setting', setting })}>{say('Ask {names} to decide', { names: owners(setting.layer) })}</button>}

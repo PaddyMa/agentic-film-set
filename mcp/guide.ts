@@ -1,7 +1,7 @@
 // Hands docs/AGENTS.md to an agent one part at a time. The file is the only place this is written down.
 import { readFile } from 'node:fs/promises';
 
-export const TOPICS = ['start', 'scene', 'models', 'poses', 'example', 'generate', 'revise'] as const;
+export const TOPICS = ['start', 'breakdown', 'scene', 'models', 'poses', 'example', 'generate', 'revise'] as const;
 
 export async function guide(topic: (typeof TOPICS)[number]): Promise<string> {
   const text = (await readFile(new URL('../docs/AGENTS.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');

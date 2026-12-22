@@ -2,6 +2,7 @@
 import type { Actor, Change, Cut, Event, FilmData, ModelProfile, SceneContent, SceneData } from '../../core/types.ts';
 import type { Action } from '../../core/actions.ts';
 
+import type { ClipParts } from '../../core/breakdown.ts';
 import type { DeletedProject, DeletedScene, NewProject, PrevisVersion, Reach, SceneLine } from '../../server/store.ts';
 
 /** `root` = the Film Set folder on this machine, for the command that starts the server again. */
@@ -47,6 +48,7 @@ export const api = {
   waiting: (id: string, role: string) => call<Record<string, number>>(at(id, `/todo?count=1&role=${encodeURIComponent(role)}`)),
   act: (id: string, scene: string | null, rev: number, actor: Actor, action: Action) => post<Record<string, unknown>>(scene ? inScene(id, scene, '/act') : at(id, '/act'), { rev, actor, action }),
   preview: (id: string, scene: string, change: Change) => post<{ affected: { shot: string }[]; film?: Reach[] }>(inScene(id, scene, '/preview'), { change }),
+  breakdown: (id: string, scene: string) => call<{ script: string; clips: ClipParts[] }>(inScene(id, scene, '/breakdown')),
   versions: (id: string, scene: string) => call<PrevisVersion[]>(inScene(id, scene, '/versions')),
   before: (id: string, scene: string, instruction: string) => call<SceneContent | null>(inScene(id, scene, `/before/${encodeURIComponent(instruction)}`)),
   renumberScenes: (id: string, actor: Actor) => post<{ renamed: Record<string, string> }>(at(id, '/act?renumber=scenes'), { actor }),

@@ -92,5 +92,15 @@
   "id": "platform",
   "kind": "place",
   "name": "The guard platform at Elsinore"
+ },
+ {
+  "id": "horatio",
+  "kind": "character",
+  "name": "Horatio"
+ },
+ {
+  "id": "marcellus",
+  "kind": "character",
+  "name": "Marcellus"
  }
 ]

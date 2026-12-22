@@ -4,13 +4,14 @@ import type { Material, Plan } from '../../core/types.ts';
 import { api } from './api.ts';
 import { useSession } from './session.ts';
 import { SceneDialog } from './film.tsx';
+import { Breakdown } from './breakdown.tsx';
 
 const KINDS: Record<Material['kind'], string> = { script: 'Script', picture: 'Picture', video: 'Video', sound: 'Sound', model: '3D model', folder: 'Folder', other: 'File' };
 const SKIP = /^(\.|thumbs\.db$|desktop\.ini$)/i, MANY = 500;
 
 export function Begin() {
   const { data } = useSession();
-  return <div className="begin">{data.project.start?.plan ? <Proposed plan={data.project.start.plan} /> : <Collect />}</div>;
+  return data.project.start?.plan ? <Proposed plan={data.project.start.plan} /> : <div className="begin"><Collect /></div>;
 }
 
 function Collect() {
@@ -56,10 +57,10 @@ function Collect() {
     try { const { path } = await api.folder(id, say('Choose the folder with your material')); setBusy(''); if (path) await run({ type: 'start', add: [{ name: '', path }] }, true); }
     catch (e) { setBusy(''); setTyping(''); tell((e as Error).message, true); }
   };
-  const command = [say('Set up the film "{name}" in Agentic Film Set ({folder}).', { name: data.project.name, folder: root }), say('Read docs/SETUP.md there and connect the film-set MCP server if you do not have its tools.'), say('Then call guide, and get_instructions for project "{id}": my material and wishes are in it.', { id }), say('Show me a scene list in the page before you build. Do not spend any money.')].join('\n');
+  const command = [say('Set up the film "{name}" in Agentic Film Set ({folder}).', { name: data.project.name, folder: root }), say('Read docs/SETUP.md there and connect the film-set MCP server if you do not have its tools.'), say('Then call guide, and get_instructions for project "{id}": my material and wishes are in it.', { id }), say('Show me a breakdown in the page before you build. Do not spend any money.')].join('\n');
   const hand = async (copy: boolean) => {
     if (copy) await navigator.clipboard.writeText(command).catch(() => tell(say('The browser did not let me copy. Mark the text and copy it yourself.'), true));
-    const r = await run({ type: 'start', wishes, begin: say('Read my material and wishes, then show me a list of scenes in the page. Build nothing before I agree, and do not spend any money.') }, true);
+    const r = await run({ type: 'start', wishes, begin: say('Read my material and wishes, then break it down in the page: the scenes, and the people, places and things in them. Build nothing before I agree, and do not spend any money.') }, true);
     if (r && copy) tell(say('Copied. Paste it into your agent.'));
   };
   return (
@@ -108,26 +109,28 @@ async function inside(dir: FileSystemDirectoryEntry, at: string): Promise<{ at: 
 export function Steps() {
   const { data, say, outline } = useSession(), plan = data.project.start?.plan, first = outline.find(x => !x.omitted);
   if (!plan) return null;
-  const steps: [string, boolean][] = [['Material read', true], [plan.agreed ? 'Scene list' : 'Scene list, waiting for you', !!plan.agreed], ['People and places', data.library.length > 0], ['First previs', !!first?.shots]], at = steps.findIndex(([, done]) => !done);
+  const steps: [string, boolean][] = [['Material read', true], [plan.agreed ? 'Breakdown' : 'Breakdown, waiting for you', !!plan.agreed], ['First scene divided into shots', !!first?.shots], ['First previs', !!first?.cast.length]], at = steps.findIndex(([, done]) => !done);
   return <div className="steps">{steps.map(([name, done], i) => <span key={name} className={done ? 'done' : i === at ? 'now' : ''}>{done ? '✓ ' : i === at ? '● ' : ''}{say(name)}</span>)}</div>;
 }
 
+/** The breakdown an agent proposes. The person says how far to go on. */
 function Proposed({ plan }: { plan: Plan }) {
-  const { say, run, can, data } = useSession(), [busy, setBusy] = useState(false), all = plan.scenes.length, still = data.project.kind === 'still';
-  const agree = async (build: 'first' | 'all') => {
+  const { say, run, can } = useSession(), [busy, setBusy] = useState(false), all = plan.scenes.length;
+  const agree = async (build: 'none' | 'first' | 'all') => {
     setBusy(true);
-    await run({ type: 'agree', plan: plan.id, build, text: build === 'first' ? say('The scene list is good. Build the first scene, "{name}": people, places and the previs. Show it to me before you go on with the next one. Do not spend any money.', { name: plan.scenes[0].name }) : say('The scene list is good. Build all scenes: people, places and the previs, one scene after the other. Do not spend any money.') }, true);
+    await run({ type: 'agree', plan: plan.id, build, text: build === 'none' ? undefined : build === 'first' ? say('The breakdown is good. Divide the first scene, "{name}", into clips and shots, then build its people, place and previs. Show it to me before you go on with the next one. Do not spend any money.', { name: plan.scenes[0].name }) : say('The breakdown is good. Divide all scenes into clips and shots, then build people, places and the previs, one scene after the other. Do not spend any money.') }, true);
     setBusy(false);
   };
-  const found: [string, string[]][] = [['People', plan.people], ['Places', plan.places], ['Missing', plan.missing]];
   return (
-    <>
-      <h2>{say('Your agent has a plan')}</h2>
-      <Steps />
-      <h3>{say('Scenes')}</h3>
-      <ol>{plan.scenes.map((s, i) => <li key={i}><b>s{String(i + 1).padStart(2, '0')}</b><div><b>{s.name}</b><p className="muted">{s.synopsis}</p></div><small className="muted num">{still ? say('{n} pictures', { n: s.clips }) : say(s.clips === 1 ? 'about {s} s · 1 clip' : 'about {s} s · {n} clips', { s: s.seconds, n: s.clips })}</small></li>)}</ol>
-      {found.some(([, l]) => l.length) && <><h3>{say('What it found')}</h3><dl>{found.filter(([, l]) => l.length).map(([name, l]) => <div key={name} className={name === 'Missing' ? 'missing' : ''}><dt>{say(name)}</dt><dd>{l.join(name === 'Missing' ? ' · ' : ', ')}</dd></div>)}</dl></>}
-      {can('edit', { layer: 'blocking' }) && <div className="row agree"><button className="main" disabled={busy} onClick={() => agree(all > 1 ? 'first' : 'all')}>{say(all > 1 ? 'Good, build scene 1' : 'Good, build it')}</button>{all > 1 && <button disabled={busy} onClick={() => agree('all')}>{say('Build all {n}', { n: all })}</button>}<span className="muted">{say('or say on the right what should be different')}</span></div>}
-    </>
+    <div className="scenes rows breakdown">
+      <div className="filmhead"><h2>{say('Your agent broke it down')}</h2></div>
+      <div className="filmhead"><Steps /></div>
+      {can('edit', { layer: 'blocking' }) && <div className="filmhead agree">
+        <button className="main" disabled={busy} onClick={() => agree(all > 1 ? 'first' : 'all')}>{say(all > 1 ? 'Good, go on with scene 1' : 'Good, go on')}</button>
+        <button disabled={busy} onClick={() => agree('none')}>{say('Good, but stop here for now')}</button>
+        {all > 1 && <button disabled={busy} onClick={() => agree('all')}>{say('All {n} scenes, down to the shots', { n: all })}</button>}
+        <span className="muted">{say('or leave a note where something should be different')}</span></div>}
+      <Breakdown plan={plan} />
+    </div>
   );
 }

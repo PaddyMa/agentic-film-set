@@ -1,6 +1,6 @@
 {
  "id": "s02",
- "rev": 1,
+ "rev": 3,
  "duration": 0,
  "environment": {
   "background": "#2a2e36",
@@ -15,5 +15,17 @@
  "props": [],
  "lights": [],
  "shots": [],
- "segments": []
+ "segments": [],
+ "place": "platform",
+ "breakdown": {
+  "script": "EXT. ELSINORE CASTLE, GUARD PLATFORM - LATER\n\nHORATIO and MARCELLUS have joined Barnardo at the fire. Horatio is not convinced.\n\nHORATIO\nTush, tush, 'twill not appear.\n\nMARCELLUS\nPeace, break thee off! Look where it comes again!\n\nThe armoured figure crosses the platform. No footsteps.\n\nBARNARDO\nIn the same figure like the King that's dead.\n\nMARCELLUS\nThou art a scholar. Speak to it, Horatio.\n\nHORATIO\nBy heaven, I charge thee, speak!\n\nThe figure turns its head. Then it walks on, into the wall of fog.\n\nMARCELLUS\n'Tis gone and will not answer.",
+  "people": [
+   "horatio",
+   "marcellus",
+   "barnardo",
+   "ghost"
+  ],
+  "seconds": 40,
+  "clips": 2
+ }
 }

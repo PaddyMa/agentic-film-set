@@ -1,6 +1,6 @@
 {
  "id": "s01",
- "rev": 46,
+ "rev": 47,
  "duration": 30,
  "environment": {
   "background": "#3a4652",
@@ -2726,5 +2726,13 @@
    ]
   }
  },
- "place": "platform"
+ "place": "platform",
+ "breakdown": {
+  "script": "EXT. ELSINORE CASTLE, GUARD PLATFORM - MIDNIGHT\n\nFog off the sea. A narrow stone platform, one iron brazier. A bell dies away.\n\nFRANCISCO, on guard since dusk, stands alone with his halberd.\n\nA step in the dark. A hooded figure stops where the firelight ends.\n\nBARNARDO\nWho's there?\n\nFrancisco spins round. The halberd comes down, point first.\n\nFRANCISCO\nNay, answer me. Stand and unfold yourself.\n\nThe figure opens both hands.\n\nBARNARDO\nLong live the King!\n\nFRANCISCO\nBarnardo?\n\nBARNARDO\nHe.\n\nThe point goes up. Both men breathe out.\n\nBARNARDO (CONT'D)\n'Tis now struck twelve. Get thee to bed, Francisco.\n\nFRANCISCO\nFor this relief much thanks. 'Tis bitter cold, and I am sick at heart.\n\nHe gives up his place by the fire.\n\nBARNARDO\nHave you had quiet guard?\n\nFRANCISCO\nNot a mouse stirring.\n\nBehind them, high on the tower, a man in full armour stands in the fog. Neither of them sees him.",
+  "people": [
+   "francisco",
+   "barnardo",
+   "ghost"
+  ]
+ }
 }

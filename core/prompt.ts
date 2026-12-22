@@ -51,10 +51,11 @@ export function buildPrompt(data: ProjectData, shotIds: string[], t0: number, t1
   const isPlace = (s: Setting) => s.layer === 'art' && s.appliesTo.some(id => id === scene.place || data.library.some(a => a.id === id && a.kind === 'place'));
   const line = (s: Setting) => {
     const cited = s.images.map(file => {
+      const view = s.views?.[file];
       refs.push(isPlace(s)
-        ? { file, use: `the room of ${s.title}: walls, furniture, materials and light`, ignore: 'its framing and any people in it' }
-        : { file, use: `how ${s.title} looks`, ignore: 'pose, framing, background and any text' });
-      return `see reference ${refs.length}`;
+        ? { file, use: `the room of ${s.title}${view ? `, view "${view}"` : ''}: walls, furniture, materials and light`, ignore: 'its framing and any people in it' }
+        : { file, use: `how ${s.title} looks${view ? `, "${view}"` : ''}`, ignore: 'pose, framing, background and any text' });
+      return `see reference ${refs.length}${view ? `: ${view}` : ''}`;
     });
     return `- ${s.title}: ${[s.text, cited.length && `(${cited.join(', ')})`].filter(Boolean).join(' ')}`;
   };

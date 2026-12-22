@@ -10,7 +10,7 @@ import { useSession } from './session.ts';
 export function Frame({ shot, take }: { shot: Shot; take: Take | null }) {
   const { id, sceneId } = useSession();
   if (!take?.file || !cutOf(take, shot.id) || !sceneId) return <Previs shot={shot} />;
-  return <div className="thumb"><img src={`/api/projects/${encodeURIComponent(id)}/scenes/${encodeURIComponent(sceneId)}/thumb?take=${encodeURIComponent(take.id)}&shot=${encodeURIComponent(shot.id)}`} alt="" loading="lazy" /></div>;
+  return <div className="thumb"><img src={thumbUrl(id, sceneId, take.id, shot.id)} alt="" loading="lazy" /></div>;
 }
 
 const isClip = (f: string) => !/\.(jpe?g|png|webp)$/i.test(f);
@@ -47,3 +47,6 @@ function Drawn({ shot }: { shot: Shot }) {
   }, [key]);
   return <div className="thumb previs">{src && <img src={src} alt="" />}</div>;
 }
+
+/** The small picture of a shot in a take. */
+export const thumbUrl = (id: string, scene: string, take: string, shot: string) => `/api/projects/${encodeURIComponent(id)}/scenes/${encodeURIComponent(scene)}/thumb?take=${encodeURIComponent(take)}&shot=${encodeURIComponent(shot)}`;

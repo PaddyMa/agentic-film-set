@@ -12,6 +12,7 @@ import { can } from '../core/permissions.ts';
 import { ROLE_PRESETS } from '../core/roles.ts';
 import { shotStates, statesFrom, workedOut, type ShotState, type Worked } from '../core/status.ts';
 import { todoFor, type Todo } from '../core/todo.ts';
+import { partsOf, type SceneParts } from '../core/breakdown.ts';
 import { reuse } from '../core/reuse.ts';
 import { safeJoin } from './paths.ts';
 
@@ -225,7 +226,7 @@ async function countRest(id: string) {
   } catch { /* the project was changed or removed; the next look starts again */ } finally { counting.delete(id); counted.forEach(f => f(id)); }
 }
 
-export interface SceneLine { /** The state of its shots is still being worked out. */ counting?: true; id: string; name: string; synopsis?: string; omitted?: boolean; seconds: number; segments: number; shots: number; takes?: number; status: Partial<Record<ShotStatus, number>>; cost: number; cast: string[]; thumb: string | null }
+export interface SceneLine { /** The state of its shots is still being worked out. */ counting?: true; id: string; name: string; synopsis?: string; omitted?: boolean; seconds: number; segments: number; shots: number; takes?: number; status: Partial<Record<ShotStatus, number>>; cost: number; cast: string[]; thumb: string | null; parts: SceneParts }
 
 export async function outline(id: string): Promise<SceneLine[]> {
   const { project } = await film(id), out: SceneLine[] = [], since = Date.now();
@@ -237,7 +238,7 @@ export async function outline(id: string): Promise<SceneLine[]> {
     const status: SceneLine['status'] = {};
     for (const x of Object.values(states ?? {})) status[x.status] = (status[x.status] ?? 0) + 1;
     const seconds = data.scene.shots.reduce((n, x) => n + (x.kind === 'video' ? x.t1 - x.t0 : 0), 0), first = data.scene.shots.map(x => states?.[x.id].take ?? states?.[x.id].candidate).find(t => t?.thumb) ?? data.takes.findLast(t => t.thumb && !t.void);
-    out.push({ ...s, seconds, segments: data.scene.segments.length, shots: data.scene.shots.length, takes: data.takes.length, status, cost: data.takes.reduce((n, t) => n + (t.cost ?? 0), 0), cast: data.scene.characters.map(c => c.id), thumb: first?.thumb ?? null, ...(states ? {} : { counting: true as const }) });
+    out.push({ ...s, seconds, segments: data.scene.segments.length, shots: data.scene.shots.length, takes: data.takes.length, status, cost: data.takes.reduce((n, t) => n + (t.cost ?? 0), 0), cast: data.scene.characters.map(c => c.id), thumb: first?.thumb ?? null, parts: partsOf(data.scene, data.library), ...(states ? {} : { counting: true as const }) });
     // Let other requests through between scenes of a long film.
     await new Promise(r => setImmediate(r));
   }

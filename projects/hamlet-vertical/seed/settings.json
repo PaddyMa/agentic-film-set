@@ -58,5 +58,25 @@
   "title": "Voices",
   "text": "Both speak English with quiet British voices, close and unprojected, as people speak at night. Francisco: low, rough, slow. Barnardo: deeper, firm, a little faster. No music.",
   "images": []
+ },
+ {
+  "id": "horatio-costume",
+  "layer": "styling",
+  "appliesTo": [
+   "horatio"
+  ],
+  "title": "Horatio",
+  "text": null,
+  "images": []
+ },
+ {
+  "id": "marcellus-costume",
+  "layer": "styling",
+  "appliesTo": [
+   "marcellus"
+  ],
+  "title": "Marcellus",
+  "text": null,
+  "images": []
  }
 ]

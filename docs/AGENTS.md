@@ -70,7 +70,7 @@ When the script changed, or somebody wants the film itself different (its name, 
 ## Starting a film from nothing
 
 1. If the person made the project in the page, `get_instructions` holds `start`: their material with its places on this computer, and their wishes. Read all of it. What says `readOnly` you only read, there; what you need from it goes into `inbox/` as a copy, then `add_file`. If there is no project yet: `create_project`, and the person opens it at the address it returns. Some page has to be open anyway: it draws the pictures you check your work with.
-2. `propose_scenes`: names, one or two sentences each, seconds and number of clips, the people and places you found, and what is missing. It appears in the page. Then answer the instruction, with `asking` if you need something, and **wait**. If they want it different, propose again. When they agree, the scenes exist, and a new instruction says whether to build the first one or all of them. Usually it is the first: finish its previs and show it before you go on. A scene that comes later: `edit_film` with `sceneAdd`.
+2. **Break the script down**, guide `breakdown`: scenes, people, places and things, for the whole film, with `propose_scenes`. It appears in the page. Then answer the instruction, with `asking` if you need something, and **wait**. If they want it different, propose again. When they agree, all of it exists in the project, and a new instruction says what to build. Usually it is the first scene: divide it into clips and shots, finish its previs, and show it before you go on. A scene that comes later: `edit_film` with `sceneAdd`.
 3. Set the look, the people and the places: `change` with `setting` and `asset`. They hold for every scene.
 4. For each scene decide how much previs it needs:
    - **3D**: figures, blocks or models, and cameras. Best for action, for geography, and for anything with several people. Read guide `scene`.
@@ -78,6 +78,68 @@ When the script changed, or somebody wants the film itself different (its name, 
    - **Words and reference pictures only**: shots with `desc`, `notes` and `cast`. Fine for close-ups and simple moments.
 5. Divide into segments that a model can make: `models` in `get_project` says how long a clip may be. **Put several shots into one segment, and do not generate shots one by one.** Within one generation a video model holds faces, clothes, light, sound and movement together, and the cuts flow; between two generations all of that can jump. So fill the length a model allows, keep shots together that cut on a movement, a look or a line, and end a segment where a break does the least harm: a change of place, time or mood, or a pause.
 6. `look`, correct, `look` again. Show the person before anything is generated.
+
+<!-- topic: breakdown -->
+## Breaking a script down
+
+The page **Breakdown** shows the whole film in one place: on one side the story, scene by scene, with clips and shots inside; on the other side the people, places and things. It is always up to date, because it reads the project itself. It starts as a list of words, and pictures and states appear in it as the work goes on. People come here to see what is there and what is missing, and leave notes on any line.
+
+If somebody hands you a script and does not say what to do with it, ask first whether you should break it down. **Begin with an overview**: the whole film in scenes, people, places and things. Clips and shots come scene by scene, right before you build one, because where a cut falls depends on the staging and on the scene before. Go down to every shot at once only when they ask for it, or when the film is a few minutes long.
+
+### A new film
+
+`propose_scenes` takes the overview. A name in a scene has to be the same as in the lists:
+
+```json
+{
+  "scenes": [
+    {"name": "Kitchen, dawn", "synopsis": "Mei finds the letter.", "seconds": 40, "clips": 3, "place": "Kitchen", "people": ["Mei"], "things": ["Letter"], "script": "INT. KITCHEN - DAWN\n\nMei puts the kettle on. A letter lies under the cup."},
+    {"name": "Station, night", "synopsis": "She misses the train.", "seconds": 30, "clips": 2, "place": "Station", "people": ["Mei", "Guard"], "things": ["Letter"]}
+  ],
+  "people": [
+    {"name": "Mei", "text": "About 30, short black hair. There is a photo in the material.", "looks": [{"name": "Nightdress", "scenes": [1]}, {"name": "Travelling coat", "text": "Grey, too big for her", "scenes": [2]}]},
+    {"name": "Guard"}
+  ],
+  "places": [{"name": "Kitchen"}, {"name": "Station"}],
+  "things": [{"name": "Letter", "type": "prop", "text": "Folded twice, no stamp"}],
+  "missing": ["What does the letter say?"]
+}
+```
+
+- **`script`** is the text of the script for that scene, word for word. The person compares your breakdown with it. Do not shorten it and do not write your own.
+- **`text`** says what the script and the material say. What nobody decided stays empty: then the page shows it as undecided.
+- **Things** are everything else somebody has to design or keep an eye on. `type` says what kind: `prop`, `animal`, `vehicle`, `weapon`, `machine`, `effect`, or a word of your own such as `food`. Leave out furniture.
+- Names without Latin letters need an `id`: `{"id": "linmei", "name": "林梅"}`.
+
+When they agree, every person, place and thing is in the library with a setting to fill.
+
+### Looks: one person, several costumes
+
+What never changes (face, hair, build) goes into one `setting` without `scenes`. Every costume or state is a setting of its own that names its `scenes`. A model gets both. When a person has looks, every scene they are in needs exactly one: `looksToDecide` in `get_project` lists the scenes with none or with two.
+
+### A film that has its scenes already
+
+`change` with `breakdown` writes down what the script asks for in a scene. Only what you name is changed:
+
+```json
+[
+  {"op": "asset", "asset": {"id": "mei", "kind": "character", "name": "Mei"}},
+  {"op": "asset", "asset": {"id": "letter", "kind": "prop", "type": "prop", "name": "Letter"}},
+  {"op": "setting", "setting": {"id": "mei-face", "layer": "styling", "appliesTo": ["mei"], "title": "Mei", "text": "About 30, short black hair.", "images": []}},
+  {"op": "setting", "setting": {"id": "mei-coat", "layer": "styling", "appliesTo": ["mei"], "scenes": ["s01"], "title": "Mei, travelling coat", "text": "Grey, too big for her.", "images": []}},
+  {"op": "breakdown", "set": {"script": "INT. KITCHEN - DAWN\n\nMei puts the kettle on.", "people": ["mei"], "things": ["letter"], "seconds": 40, "clips": 3}}
+]
+```
+
+`notInTheSceneYet` in `get_scene` names what the script asks for and nobody put into the scene.
+
+### Dividing one scene into clips and shots
+
+Do it in words first: `shot.add` with `desc`, `cast` and `lines`, then `segments`. Then compare with the script: is every line said by somebody, is everything that happens in some shot? The person sees the result in the breakdown and can stop you before you build anything in 3D.
+
+### Notes on the breakdown
+
+`aboutAsset` in `get_instructions` means the note is about that person, place or thing, in the whole film. Find the scenes it is in, and say in your answer which finished shots your change reaches. `aboutPlan` means a line of the plan before they agreed: change the plan and call `propose_scenes` again with all of it. If they agreed in the meantime, change the film instead.
 
 <!-- topic: scene -->
 ## Building a scene
@@ -123,7 +185,9 @@ Walking is about 1.3 m/s, running 4 to 6. Move the path and play a matching clip
 
 A `setting` says in words and pictures what something looks like, and goes into every prompt that shows it. `text: null` means nobody has decided yet. `images` are files that `add_file` returned, like `"refs/mei.jpg"`. With `"scenes": ["s03"]` it counts only there, for a different costume, say. The first `look` setting becomes the look in use; `{"op": "look", "look": "id"}` switches. `{"op": "forget", "what": "setting", "id": "..."}` removes one.
 
-A thing that needs a description, such as a pet or a car, is an asset too: `"kind": "character", "figure": {"rig": "object", "body": [...]}`, with a `setting` that applies to it. The library describes; it puts nothing into a scene. `add` a character with the same `id` to do that.
+**Say what every picture shows.** `views` names the pictures of a setting: for a place which way each one looks, named after something one can see in the room, for people and things which side it is. `{"images": ["refs/hall-1.jpg", "refs/hall-2.jpg"], "views": {"refs/hall-1.jpg": "Towards the windows", "refs/hall-2.jpg": "Towards the door, windows behind us"}}`. The names go into the prompt next to each reference; without them a model cannot tell four pictures of one room apart. `picturesWithoutDirection` in `get_project` lists the ones that are missing. Naming a picture sends no shot back for a redo. When you send a setting without `views`, the names stay.
+
+Props, animals, vehicles and everything else that needs a design are assets too, with a `setting` that applies to them: `{"id": "cab", "kind": "prop", "type": "vehicle", "name": "Hansom cab"}`. `type` can be any word. What moves by itself, such as a dog or a car that drives, needs `"kind": "character"` with `"figure": {"rig": "object", "body": [...]}`; with its `type` it still stands among the things. You may change `kind` from `prop` to `character` later. The library describes; it puts nothing into a scene. `add` a character with the same `id` to do that.
 
 **The place**
 
@@ -429,7 +493,7 @@ If a request is declined, read the answer, change what it asks for, and ask agai
 
 ### Pictures of people and places
 
-Under **People, places, look** a person can ask you to prepare the art: read the scenes, list the people, places and things that need a picture, and make a `setting` for each. Asking for pictures that cost something goes through the same approval as clips. Put a finished picture into the inbox, `add_file` with kind `picture`, and add its name to `images` of the setting. People open it large and write notes on it; those reach you as instructions. A changed picture is a new file and a new entry, so the finished shots that show it are marked.
+Under **People, places, look** a person can ask you to prepare the art: read the scenes, list the people, places and things that need a picture, and make a `setting` for each. Asking for pictures that cost something goes through the same approval as clips. Put a finished picture into the inbox, `add_file` with kind `picture` and a `name` that says what it shows (`hall-towards-windows`), add the file to `images` of the setting, and write the same in `views`. A place needs its main view and the other directions; an animal, a vehicle or an important prop needs its front and its side. People open it large and write notes on it; those reach you as instructions. A changed picture is a new file and a new entry, so the finished shots that show it are marked.
 
 <!-- topic: revise -->
 ## When the script changes
@@ -447,6 +511,7 @@ What to use for what:
 | In the new script | What you do |
 |---|---|
 | The scene has another title or summary | `edit_film` with `{"type":"sceneSet","scene":"s02","set":{"name":"...","synopsis":"..."}}` |
+| Any change in a scene | First the text: `change` with `breakdown` and `script`, and `people` and `things` if somebody or something is new or gone (guide `breakdown`) |
 | Other lines | `change` with `shot.set` and `lines`. Then `get_voices`: do the new lines still fit their shots? |
 | Other action | `desc`, `notes` and the previs of those shots. Start from what is there and do not rebuild the scene |
 | A new moment inside a scene | `shot.add` with `"push": true`, then put it into a segment |

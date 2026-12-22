@@ -1,6 +1,7 @@
 // The other panels on the right: what to decide, the library, generating, history, delivery, team.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Change, DeliveryTemplate, Event, GenerationRequest, Layer, Request, Role } from '../../core/types.ts';
+import { sectionOf, type Group } from '../../core/breakdown.ts';
 import { LAYERS, LENDABLE, PROJECT_PERMISSIONS } from '../../core/types.ts';
 import { VoiceCast } from './voice.tsx';
 import { applyChange, undoOf } from '../../core/changes.ts';
@@ -15,7 +16,7 @@ import { has3D } from '../../core/evaluate.ts';
 import { buildPrompt } from '../../core/prompt.ts';
 import { api, type Delivered, type Reference } from './api.ts';
 import { seconds, useSession } from './session.ts';
-import { Affected, Cancel, ChangeView, when, who } from './bits.tsx';
+import { Affected, Cancel, ChangeView, when, who, NewAsset } from './bits.tsx';
 import { SettingCard } from './shot.tsx';
 
 // ---------- What waits for you ----------
@@ -87,9 +88,9 @@ function RequestCard({ r, mine }: { r: Request; mine?: boolean }) {
 
 // ---------- Library ----------
 
-const ALL: [Layer, string][] = [['look', 'Look'], ['styling', 'People'], ['art', 'Places and things'], ['sound', 'Voices and sound']];
+const ALL: [Group | 'look' | 'sound', Layer, string][] = [['look', 'look', 'Look'], ['people', 'styling', 'People'], ['places', 'art', 'Places'], ['things', 'art', 'Props, animals, vehicles and other things'], ['sound', 'sound', 'Voices and sound']];
 /** What the whole film shares: how it looks, who is in it, where it plays. */
-const ART_JOB = 'Prepare the art for this film. Read the scenes, list every person, place and thing that matters, and write a setting for each one that is still undecided. Then make reference pictures: people from the front, the side and full length on a plain grey background; places as one main view, then the other directions with the main view as reference. Put them in the settings. Ask me before anything costs money.';
+const ART_JOB = 'Prepare the art for this film. Read the scenes, list every person, place and thing that matters, and write a setting for each one that is still undecided. Then make reference pictures: people from the front, the side and full length on a plain grey background; places as one main view, then the other directions with the main view as reference; animals, vehicles and important props from the front and the side. Put them in the settings and write under each picture which way it looks or what it shows. Ask me before anything costs money.';
 
 export function LibraryPanel() {
   const { data, say, can, change, run, tell, listening, open } = useSession(), { project, library, settings } = data, [adding, setAdding] = useState<Layer | null>(null), [title, setTitle] = useState('');
@@ -97,8 +98,7 @@ export function LibraryPanel() {
     const name = title.trim(), base = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || layer;
     let id = base;
     for (let n = 2; settings.some(s => s.id === id) || library.some(a => a.id === id); n++) id = `${base}-${n}`;
-    if (layer !== 'look' && layer !== 'sound' && !(await run({ type: 'change', change: { op: 'asset', asset: { id, kind: layer === 'styling' ? 'character' : 'place', name } } }, true))) return;
-    if (await run({ type: 'change', change: { op: 'setting', setting: { id, layer, appliesTo: layer === 'look' || layer === 'sound' ? [] : [id], title: name, text: null, images: [] } } }, true)) { setAdding(null); setTitle(''); }
+    if (await run({ type: 'change', change: { op: 'setting', setting: { id, layer, appliesTo: [], title: name, text: null, images: [] } } }, true)) { setAdding(null); setTitle(''); }
   };
   const prepare = async () => { if (await run({ type: 'instruct', text: say(ART_JOB) }, true)) { tell(say(listening ? 'Your agent has it.' : 'Written down. Tell your agent "go", and it reads everything that is waiting.')); open('talk'); } };
   const undecided = settings.filter(s => s.layer !== 'look' && !s.text && !s.images.length).length;
@@ -110,13 +110,13 @@ export function LibraryPanel() {
         <button className="main" onClick={prepare}>{say('Ask my agent to prepare the art')}</button>
       </div>
       <p className="muted">{say('These hold for every scene. A change shows first how far it reaches.')}</p>
-      {ALL.map(([layer, name]) => {
-        const list = settings.filter(s => s.layer === layer), mine = can('edit', { layer });
+      {ALL.map(([section, layer, name]) => {
+        const list = settings.filter(s => sectionOf(s, library) === section), mine = can('edit', { layer });
         return (
-          <details key={layer} className="layer" open><summary><b>{say(name)}</b><span>{list.length}</span></summary>
+          <details key={section} className="layer" open><summary><b>{say(name)}</b><span>{list.length}</span></summary>
             {layer === 'look' && list.length > 1 && <label className="field"><span>{say('Look in use')}</span><select value={project.look} onChange={e => change({ op: 'look', look: e.target.value })}>{list.map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>}
             {list.map(s => <SettingCard key={s.id} setting={s} mine={mine} />)}
-            {mine && (adding === layer ? <form className="row" onSubmit={e => { e.preventDefault(); if (title.trim()) void add(layer); }}><input autoFocus value={title} maxLength={60} aria-label={say('Name')} placeholder={say('Name')} onChange={e => setTitle(e.target.value)} /><button className="main" disabled={!title.trim()}>{say('Add')}</button><Cancel onClick={() => setAdding(null)} /></form>
+            {mine && (section !== 'look' && section !== 'sound' ? <NewAsset group={section} /> : adding === layer ? <form className="row" onSubmit={e => { e.preventDefault(); if (title.trim()) void add(layer); }}><input autoFocus value={title} maxLength={60} aria-label={say('Name')} placeholder={say('Name')} onChange={e => setTitle(e.target.value)} /><button className="main" disabled={!title.trim()}>{say('Add')}</button><Cancel onClick={() => setAdding(null)} /></form>
               : <button className="quiet" onClick={() => { setAdding(layer); setTitle(''); }}>+ {say('Add')}</button>)}
           </details>
         );

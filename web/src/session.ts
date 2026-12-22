@@ -38,6 +38,9 @@ export interface Session {
   waiting: Record<string, number>;
   sceneId: string | null;
   openScene: (scene: string | null, shot?: string, t?: number) => void;
+  /** The scene somebody has open in the breakdown, while the whole film is shown. */
+  looking: string | null;
+  setLooking: (scene: string | null) => void;
   reload: () => Promise<void>;
   /** Width divided by height. */
   aspect: number;

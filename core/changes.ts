@@ -14,6 +14,8 @@ type Kind = 'characters' | 'set' | 'props' | 'lights';
 const KINDS: Kind[] = ['characters', 'set', 'props', 'lights'];
 
 const PLAIN: Scene['environment'] = { background: '#2a2e36', fog: { color: '#2a2e36', density: 0.01 }, exposure: 1 };
+/** Characters of script one scene may hold. */
+export const SCRIPT_LIMIT = 60000;
 export const blankScene = (id = ''): Scene => ({ id, rev: 1, duration: 0, environment: PLAIN, characters: [], set: [], props: [], lights: [], shots: [], segments: [] });
 export const contentOf = ({ id: _i, rev: _r, ...content }: Scene): SceneContent => content;
 
@@ -213,7 +215,7 @@ export function layersOf(data: ProjectData, c: Change): Layer[] {
   switch (c?.op) {
     case 'shot.camera': case 'shot.option': return ['camera'];
     case 'shot.time': case 'segments': return ['edit'];
-    case 'shot.add': case 'shot.remove': case 'duration': case 'pose': return ['blocking'];
+    case 'shot.add': case 'shot.remove': case 'duration': case 'pose': case 'breakdown': return ['blocking'];
     case 'shot.set': return one(Object.keys(c.set ?? {}), [['blocking', ['desc', 'cast']], ['edit', ['continues']], ['camera', ['previs']], ['sound', ['lines']]]);
     case 'segment.set': return one(Object.keys(c.set ?? {}), [['edit', ['name']], ['camera', ['previs']]]);
     case 'shot.notes': case 'segment.notes': if (!LAYERS.includes(c.layer)) throw new Error(`no layer "${c.layer}"`); return [c.layer];
@@ -272,6 +274,7 @@ export function valueBefore(data: ProjectData, c: Change): unknown {
     case 'pose': return scene.poses?.[c.name] ?? null;
     case 'environment': return { environment: scene.environment, place: scene.place ?? null };
     case 'duration': return scene.duration;
+    case 'breakdown': return pick(scene.breakdown ?? {}, Object.keys(c.set ?? {}));
     case 'shot.add': case 'shot.remove': case 'scene': return { shots: scene.shots.map(s => s.id) };
   }
 }
@@ -284,10 +287,10 @@ export function undoOf(c: Change, before: unknown): Change | null {
     case 'shot.notes': case 'segment.notes': return { ...c, text: before as string };
     case 'shot.time': return { ...c, ...(before as { t0: number; t1: number }) };
     case 'shot.option': return before ? { ...c, option: before as string } : null;
-    case 'shot.set': case 'segment.set': case 'entity': return { ...c, set: before } as Change;
+    case 'shot.set': case 'segment.set': case 'entity': case 'breakdown': return { ...c, set: before } as Change;
     case 'segments': return { ...c, segments: before as Segment[] };
     case 'look': return before ? { ...c, look: before as string } : null;
-    case 'setting': return before ? { ...c, setting: before as Setting } : { op: 'forget', what: 'setting', id: c.setting.id };
+    case 'setting': return before ? { ...c, setting: { views: {}, ...before as Setting } } : { op: 'forget', what: 'setting', id: c.setting.id };
     case 'asset': return before ? { ...c, asset: before as Asset } : { op: 'forget', what: 'asset', id: c.asset.id };
     case 'forget': return c.what === 'asset' ? { op: 'asset', asset: before as Asset } : { op: 'setting', setting: before as Setting };
     case 'add': return before ? null : { op: 'remove', id: c.item.id };
@@ -384,7 +387,7 @@ export function applyChange(data: ProjectData, c: Change, building = false): Pro
       if (!data.settings.some(s => s.layer === 'look' && s.id === c.look)) throw new Error(`no look "${c.look}"`);
       return { ...data, project: { ...data.project, look: c.look } };
     case 'setting': {
-      const { id, layer, appliesTo = [], scenes, title, text = null, images = [], look } = c.setting;
+      const { id, layer, appliesTo = [], scenes, title, text = null, images = [], views, look } = c.setting;
       if (!/^[a-z0-9-]{1,40}$/.test(id)) throw new Error('a setting id uses small letters, digits and dashes');
       if (typeof title !== 'string' || !title.trim() || title.length > 80) throw new Error('a setting needs a short title');
       if (text !== null && (typeof text !== 'string' || text.length > TEXT_LIMIT)) throw new Error('text is too long');
@@ -392,20 +395,27 @@ export function applyChange(data: ProjectData, c: Change, building = false): Pro
       if (!list(isId)(appliesTo) || (scenes && !list(isId)(scenes))) throw new Error('appliesTo and scenes are lists of ids');
       for (const s of scenes ?? []) if (!data.project.scenes.some(x => x.id === s)) throw new Error(`no scene "${s}"`);
       const old = data.settings.find(s => s.id === id);
+      if (views !== undefined && !(obj(views) && Object.values(views).every(v => typeof v === 'string' && v.length <= 60))) throw new Error('views says what each picture shows, in at most 60 characters: {"refs/hall-1.jpg": "Towards the windows"}');
+      const stray = Object.keys(views ?? {}).find(f => !images.includes(f));
+      if (stray) throw new Error(`views names "${stray}", which is not in images. This setting has: ${images.join(', ') || 'no pictures'}`);
+      // Whoever sends a setting without them has not looked at them. They stay.
+      const shows = Object.fromEntries(Object.entries(views ?? old?.views ?? {}).filter(([f, v]) => images.includes(f) && v.trim()).map(([f, v]) => [f, v.trim()]));
       for (const e of appliesTo) if (!old?.appliesTo.includes(e) && !data.library.some(a => a.id === e) && !find(scene, e)) throw new Error(`"${e}" is neither in the library nor in this scene`);
-      const clean: Setting = { id, layer, appliesTo, ...(scenes?.length ? { scenes } : {}), title: title.trim(), text: text?.trim() || null, images, ...(look ? { look } : {}) };
+      const clean: Setting = { id, layer, appliesTo, ...(scenes?.length ? { scenes } : {}), title: title.trim(), text: text?.trim() || null, images, ...(Object.keys(shows).length ? { views: shows } : {}), ...(look ? { look } : {}) };
       const settings = old ? data.settings.map(s => (s === old ? clean : s)) : [...data.settings, clean];
       // The first look of a film is the one in use.
       return { ...data, settings, ...(layer === 'look' && !data.project.look ? { project: { ...data.project, look: id } } : {}) };
     }
     case 'asset': {
-      const { id, kind, name, figure, voice } = c.asset, old = data.library.find(a => a.id === id);
+      const { id, kind, name, type, figure, voice } = c.asset, old = data.library.find(a => a.id === id);
       if (voice !== undefined && !(obj(voice) && typeof voice.voice === 'string' && voice.voice.length <= 120 && (voice.provider === undefined || isId(voice.provider)) && (voice.rate === undefined || (num(voice.rate) && voice.rate >= 0.5 && voice.rate <= 2)))) throw new Error('voice is {"voice": a name from get_voices, "provider": "windows", "rate": 1}');
       if (!isId(id) || !['character', 'place', 'prop'].includes(kind) || !str(60)(name)) throw new Error('an asset needs an id, a kind (character, place or prop) and a name');
-      if (old && old.kind !== kind) throw new Error(`"${id}" is already a ${old.kind}`);
+      // A dog that was written down as a thing may start to walk. A place stays a place.
+      if (old && old.kind !== kind && (old.kind === 'place' || kind === 'place')) throw new Error(`"${id}" is already a ${old.kind}`);
+      if (type !== undefined && (!str(30)(type) || kind === 'place')) throw new Error('type is what kind of thing it is, like "animal" or "vehicle", in at most 30 characters. A place has none');
       const wrong = figure && problem(figure, { must: {}, may: FIGURE });
       if (wrong) throw new Error(`figure: ${wrong}`);
-      const clean: Asset = { id, kind, name: name.trim(), ...(figure ? { figure } : {}), ...(voice ? { voice } : {}) }, library = old ? data.library.map(a => (a === old ? clean : a)) : [...data.library, clean];
+      const clean: Asset = { id, kind, ...(type ? { type: type.trim() } : {}), name: name.trim(), ...(figure ? { figure } : {}), ...(voice ? { voice } : {}) }, library = old ? data.library.map(a => (a === old ? clean : a)) : [...data.library, clean];
       const characters = kind === 'character' ? scene.characters.map(x => (x.id === id ? { ...follow(x, old?.figure, figure), ...(old && x.name === old.name ? { name: clean.name } : {}) } : x)) : scene.characters;
       next = { ...data, library, ...(canonical(characters) === canonical(scene.characters) ? {} : { scene: { ...scene, characters } }) };
       break;
@@ -455,15 +465,30 @@ export function applyChange(data: ProjectData, c: Change, building = false): Pro
       next = withScene({ duration: c.duration });
       break;
     }
+    case 'breakdown': {
+      const set = c.set ?? {}, strange = Object.keys(set).find(k => !['script', 'people', 'things', 'seconds', 'clips'].includes(k)), library = (ids: unknown, kinds: string[], what: string) => {
+        if (ids === undefined || ids === null) return;
+        if (!list(isId)(ids)) throw new Error(`${what} is a list of ids from the library`);
+        for (const id of ids as string[]) if (!data.library.some(a => a.id === id && kinds.includes(a.kind))) throw new Error(`the library has no ${what === 'people' ? 'person' : 'thing'} "${id}". Add it first: {"op":"asset","asset":{"id":"${id}","kind":"${kinds[0]}","name":"..."}}`);
+      };
+      if (strange || !Object.keys(set).length) throw new Error(strange ? `a breakdown has no "${strange}". It can have script, people, things, seconds and clips. The place is set with "environment"` : 'nothing to change');
+      if (set.script && !str(SCRIPT_LIMIT)(set.script)) throw new Error(`the script of one scene has at most ${SCRIPT_LIMIT} characters`);
+      library(set.people, ['character'], 'people'); library(set.things, ['prop', 'character'], 'things');
+      if (set.seconds && !(num(set.seconds) && set.seconds > 0)) throw new Error('seconds is your estimate, a number above 0');
+      if (set.clips && !(Number.isInteger(set.clips) && set.clips > 0)) throw new Error('clips is your estimate, a whole number above 0');
+      const breakdown = merge(scene.breakdown ?? {}, { ...set, ...(set.script === '' ? { script: null } : {}) });
+      next = withScene({ breakdown: Object.keys(breakdown).length ? breakdown : undefined });
+      break;
+    }
     case 'scene': {
       const x = c.content;
       if (!obj(x)) throw new Error('the content of the scene is missing');
       for (const k of [...KINDS, 'shots'] as const) if (x[k] !== undefined && !list(obj, 2000)(x[k])) throw new Error(`"${k}" must be a list`);
       // Built up piece by piece, so everything passes the same checks as single changes.
       if (x.aspect && !(nums(2)(x.aspect) && x.aspect.every(size))) throw new Error('aspect is two numbers, like [16, 9]');
-      const strange = Object.keys(x).find(k => ![...KINDS, 'shots', 'segments', 'poses', 'environment', 'place', 'aspect', 'duration'].includes(k as Kind));
+      const strange = Object.keys(x).find(k => ![...KINDS, 'shots', 'segments', 'poses', 'environment', 'place', 'aspect', 'duration', 'breakdown'].includes(k as Kind));
       if (strange) throw new Error(`a scene has no "${strange}"`);
-      let d: ProjectData = { ...data, scene: { ...blankScene(scene.id), rev: scene.rev, ...(x.aspect ? { aspect: x.aspect } : {}) } };
+      let d: ProjectData = { ...data, scene: { ...blankScene(scene.id), rev: scene.rev, ...(x.aspect ? { aspect: x.aspect } : {}), ...(scene.breakdown ? { breakdown: scene.breakdown } : {}) } };
       const step = (change: Change) => { d = applyChange(d, change, true); };
       if (x.environment || x.place) step({ op: 'environment', environment: x.environment, place: x.place });
       for (const [name, pose] of Object.entries(x.poses ?? {})) step({ op: 'pose', name, pose });
@@ -471,6 +496,7 @@ export function applyChange(data: ProjectData, c: Change, building = false): Pro
       for (const shot of x.shots ?? []) step({ op: 'shot.add', shot });
       if (x.segments?.length) step({ op: 'segments', segments: x.segments });
       for (const g of x.segments ?? []) for (const [layer, text] of Object.entries(g.notes ?? {})) step({ op: 'segment.notes', segment: g.id, layer: layer as Layer, text });
+      if (x.breakdown) step({ op: 'breakdown', set: x.breakdown });
       if (x.duration && x.duration > d.scene.duration) step({ op: 'duration', duration: x.duration });
       next = d;
       break;

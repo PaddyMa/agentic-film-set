@@ -12,7 +12,13 @@
    "refs/live-canteen-b.jpg",
    "refs/live-canteen-c.jpg",
    "refs/live-canteen-d.jpg"
-  ]
+  ],
+  "views": {
+   "refs/live-canteen-a.jpg": "Towards the windows",
+   "refs/live-canteen-b.jpg": "Towards the door",
+   "refs/live-canteen-c.jpg": "Towards the left wall",
+   "refs/live-canteen-d.jpg": "Towards the right wall"
+  }
  },
  {
   "id": "vivian-look",

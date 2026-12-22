@@ -237,6 +237,7 @@
  {
   "id": "jp-planes",
   "kind": "character",
+  "type": "vehicle",
   "name": "Japanese carrier planes",
   "figure": {
    "rig": "object",

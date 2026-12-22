@@ -6,6 +6,7 @@ import path from 'node:path';
 import type { Actor, Change, SceneContent } from '../core/types.ts';
 import { neverStale, previewChange, Refused, type Action } from '../core/actions.ts';
 import { filmWide } from '../core/changes.ts';
+import { clipParts } from '../core/breakdown.ts';
 import * as ff from './ffmpeg.ts';
 import * as jobs from './jobs.ts';
 import * as material from './material.ts';
@@ -87,6 +88,7 @@ async function inScene(req: Req, res: Res, url: URL, id: string, scene: string, 
     const { scene: s, takes, board, requests, comments, snapshots } = data;
     return { data: { scene: s, takes, board, requests, comments, snapshots }, filmRev: data.project.rev, events: log.events.slice(-300), originals };
   }
+  if (get && what === 'breakdown') { const [data, { states }] = await Promise.all([store.load(id, scene), store.sceneStates(id, scene)]); return { script: data.scene.breakdown?.script ?? '', clips: clipParts(data, states) }; }
   if (get && what === 'versions') return store.previsVersions(id, scene);
   if (get && what === 'before') return store.sceneBefore(id, extra ?? '', scene);
   if (get && what === 'voice') return voice.sceneVoices(id, scene, null, { provider: url.searchParams.get('provider') ?? undefined });

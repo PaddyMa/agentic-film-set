@@ -8,6 +8,7 @@ import { clock, useSession } from './session.ts';
 import type { Say } from './text.ts';
 import { Cancel, Dialog } from './bits.tsx';
 import { Begin, Steps } from './begin.tsx';
+import { Breakdown } from './breakdown.tsx';
 
 const ORDER: ShotStatus[] = ['locked', 'review', 'generating', 'stale', 'draft'];
 
@@ -43,33 +44,35 @@ export function SceneDialog({ line, onClose }: { line?: SceneLine; onClose: () =
 const LONG = 13;
 type Which = 'all' | 'waiting' | SceneStage;
 const PICKS: Which[] = ['all', 'waiting', 'redo', 'look', 'making', 'finished', 'empty'];
+type View = 'pictures' | 'list' | 'breakdown';
+const VIEWS: [View, string][] = [['pictures', 'Pictures'], ['list', 'List'], ['breakdown', 'Breakdown']];
 /** What was searched for stays while scenes are opened and left again. */
-const kept: { words: string; pick: Which; cards: boolean | null } = { words: '', pick: 'all', cards: null };
+const kept: { words: string; pick: Which; view: View | null } = { words: '', pick: 'all', view: null };
 
 /** Every scene, as a card or in a long film as a row. */
 export function FilmView({ onManage }: { onManage: () => void }) {
   const { waiting, id, data, outline, openScene, say, can, run, attempt, actor, reload } = useSession(), still = data.project.kind === 'still', [editing, setEditing] = useState<SceneLine | null>(null), mine = can('edit', { layer: 'blocking' });
-  const long = outline.length >= LONG, [words, setWords] = useState(kept.words), [pick, setPick] = useState(kept.pick), [cards, setCards] = useState(kept.cards ?? !long), [adding, setAdding] = useState(false), typed = useDeferredValue(words);
-  kept.words = words; kept.pick = pick; kept.cards = cards;
+  const long = outline.length >= LONG, [words, setWords] = useState(kept.words), [pick, setPick] = useState(kept.pick), [view, setView] = useState<View>(kept.view ?? (outline.every(x => !x.shots) ? 'breakdown' : long ? 'list' : 'pictures')), cards = view === 'pictures', [adding, setAdding] = useState(false), typed = useDeferredValue(words);
+  kept.words = words; kept.pick = pick;
   const fits = (x: SceneLine, p: Which) => p === 'all' || (p === 'waiting' ? waiting[x.id] > 0 : !x.omitted && !x.counting && sceneStage(x) === p);
   const found = useMemo(() => (long ? findScenes(outline, typed) : outline), [outline, typed, long]), picks = PICKS.map(p => [p, found.filter(x => fits(x, p)).length] as const), now = long && picks.some(([p, n]) => p === pick && n) ? pick : 'all', shown = found.filter(x => fits(x, now));
   const total = outline.filter(x => !x.omitted), counting = outline.filter(x => x.counting).length;
   const move = (i: number, by: -1 | 1) => run({ type: 'sceneMove', scene: outline[i].id, after: outline[by < 0 ? i - 2 : i + 1]?.id ?? null }, true);
   if (!outline.length) return <Begin />;
   return (
-    <div className={`scenes ${cards ? '' : 'rows'}`}>
+    <div className={`scenes ${cards ? '' : 'rows'} ${view}`}>
       {data.project.start?.plan && !outline.some(x => x.shots) && <div className="filmhead"><Steps /></div>}
-      {(can('manage') || long) && <div className="filmhead"><h2>{data.project.name}</h2>{can('manage') && <button className="quiet" onClick={onManage}>{say('Manage project')}</button>}
+      <div className="filmhead title"><h2>{data.project.name}</h2><div className="views" role="group" aria-label={say('View')}>{VIEWS.map(([v, name]) => <button key={v} aria-pressed={view === v} onClick={() => { kept.view = v; setView(v); }}>{say(name)}</button>)}</div>{can('manage') && <button className="quiet" onClick={onManage}>{say('Manage project')}</button>}
         {long && <small className="num">{[say('{n} scenes', { n: total.length }), still ? null : clock(total.reduce((n, x) => n + x.seconds, 0)), counting ? say('{n} still being counted', { n: counting }) : null].filter(Boolean).join(' · ')}</small>}
-        <span className="space" />{long && mine && <button onClick={() => setAdding(true)}>+ {say('New scene')}</button>}{adding && <SceneDialog onClose={() => setAdding(false)} />}</div>}
-      {long && <div className="filmhead find">
+        <span className="space" />{long && mine && <button onClick={() => setAdding(true)}>+ {say('New scene')}</button>}{adding && <SceneDialog onClose={() => setAdding(false)} />}</div>
+      {view === 'breakdown' && <Breakdown />}
+      {long && view !== 'breakdown' && <div className="filmhead find">
         <input type="search" value={words} aria-label={say('Find a scene')} placeholder={say('Find a scene')} onChange={e => setWords(e.target.value)} />
         <div className="chips">{picks.map(([p, n]) => (p === 'all' || n > 0) && <button key={p} className={`chip ${p === now ? 'on' : ''}`} aria-pressed={p === now} onClick={() => setPick(p)}>{say(`stage:${p}`)} <span className="num">{n}</span></button>)}</div>
-        <span className="space" /><button className="quiet" onClick={() => setCards(c => !c)}>{say(cards ? 'As a list' : 'As pictures')}</button>
       </div>}
-      {!shown.length && <p className="muted filmhead">{say('No scene fits.')}</p>}
+      {!shown.length && view !== 'breakdown' && <p className="muted filmhead">{say('No scene fits.')}</p>}
       {mine && outline.some((x, i) => x.id !== `s${String(i + 1).padStart(2, '0')}`) && <div className="filmhead"><p className="muted">{say('The scene numbers no longer follow the film.')}</p><button onClick={async () => { const r = await attempt(() => api.renumberScenes(id, actor)); if (r) await reload(); }}>{say('Number the scenes in film order')}</button></div>}
-      {!cards && shown.map(x => (
+      {view === 'list' && shown.map(x => (
         <article key={x.id} className={x.omitted ? 'omitted' : ''}>
           <button className="cover" title={x.synopsis} onClick={() => openScene(x.id)}><div className="thumb">{x.thumb && <img src={mediaUrl(id, x.thumb)} alt="" loading="lazy" />}</div>
             <span className="name"><b>{x.id}</b> {x.name}</span><span className="what">{x.synopsis}</span><span className="num">{say('{n} shots', { n: x.shots })}</span><span className="num">{still ? '' : clock(x.seconds)}</span><Bar s={x} />{waiting[x.id] > 0 ? <sup title={say('For you to decide')}>{waiting[x.id]}</sup> : <i />}</button>

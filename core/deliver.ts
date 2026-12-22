@@ -189,7 +189,7 @@ export function deliveryPlan(data: ProjectData, tpl: DeliveryTemplate, date: str
   }
   if (tpl.references) for (const s of settings) for (const f of s.images) {
     if (files.some(x => x.from === f)) continue;
-    const name = f.replace(/^.*\//, '').replace(/\.\w+$/, '');
+    const name = [f.replace(/^.*\//, '').replace(/\.\w+$/, ''), s.views?.[f]].filter(Boolean).join(' ');
     files.push({ scene: sid, to: unique(fillPattern(tpl.references, { project: project.id, scene: sid, date, layer: s.layer, name }), ext(f)), from: f, kind: 'reference', take: null, piece: null });
   }
   return { folder: fillPattern(tpl.folder, { project: project.id, date }), files, clips, markers, frames: at, warnings };

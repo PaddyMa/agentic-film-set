@@ -2,10 +2,11 @@
 // Nothing here touches files: it takes the data, and returns the new data plus what to write in the log.
 import type {
   Actor, BoardEntry, Change, ChangeRequest, Comment, Cut, Delegation, DeliveryTemplate, Done, Event, GenerationRequest,
-  Instruction, Layer, ModelProfile, PlaybookRequest, Project, ProjectData, Request, Role, SceneContent, SceneRef, Take, Material, MaterialKind, Plan, PlannedScene, Start, FilmData, Setting } from './types.ts';
+  Instruction, Layer, ModelProfile, PlaybookRequest, Project, ProjectData, Request, Role, SceneContent, SceneRef, Take, Material, MaterialKind, Plan, PlannedScene, PlannedThing, Start, FilmData, Setting } from './types.ts';
 import { LAYERS, LAYER_PERMISSIONS, PROJECT_PERMISSIONS } from './types.ts';
 import { can, holders, isLendable, roleHas, roleOf, type Permission, type Scope } from './permissions.ts';
-import { applyChange, blankScene, contentOf, filmWide, layerOf, layersOf, shotsOf, structural, undoOf, valueBefore } from './changes.ts';
+import { assetsFrom, plannedThing } from './breakdown.ts';
+import { applyChange, blankScene, contentOf, filmWide, layerOf, layersOf, shotsOf, structural, undoOf, valueBefore, SCRIPT_LIMIT } from './changes.ts';
 import { canonical, fingerprintAll, hash, hashesOf, sceneShot, snapshotsOf } from './fingerprint.ts';
 import { cutOf, entryOf, outOfDate, shotStates } from './status.ts';
 import { checkCuts } from './cuts.ts';
@@ -60,12 +61,13 @@ export type Action =
   /** Material and wishes of the person. `begin` = the words that hand them over to an agent. */
   | { type: 'start'; add?: (Pick<Material, 'name' | 'file' | 'path'> & { folder?: boolean })[]; remove?: string; wishes?: string; begin?: string }
   /** The agent proposes the scenes. */
-  | ({ type: 'plan' } & Pick<Plan, 'scenes'> & Partial<Pick<Plan, 'people' | 'places' | 'missing'>>)
-  /** The person agrees: the scenes are made, empty, and `text` tells the agent what to build. */
-  | { type: 'agree'; plan: string; build: 'first' | 'all'; text: string }
+  | ({ type: 'plan' } & Pick<Plan, 'scenes'> & Partial<Pick<Plan, 'people' | 'places' | 'things' | 'missing'>>)
+  /** The person agrees: scenes, people, places and things are made, and `text` tells the agent what to build. build none = stop there. */
+  | { type: 'agree'; plan: string; build: 'none' | 'first' | 'all'; text?: string }
   // Instructions for agents.
+  /** `asset` = about a person, place or thing of the film. `planned` = about a part of the plan, before anybody agreed. */
   /** `whole` = about the whole clip the shot is in. `take` = the one the person was looking at. */
-  | { type: 'instruct'; shot?: string | null; t?: number | null; whole?: boolean; take?: string | null; text: string; box?: Instruction['box']; picked?: string }
+  | { type: 'instruct'; shot?: string | null; t?: number | null; whole?: boolean; take?: string | null; text: string; box?: Instruction['box']; picked?: string; asset?: string; planned?: string }
   /** The agent says how it is going. */
   | { type: 'answer'; instruction: string; state: 'working' | 'asking' | 'done'; text?: string }
   /** The person says more. It goes back on the list. */
@@ -129,7 +131,7 @@ export function targetOf(c: Change): string {
   switch (c.op) {
     case 'entity': return c.id;
     case 'setting': return c.setting.title;
-    case 'look': case 'environment': case 'duration': case 'segments': case 'scene': return c.op;
+    case 'look': case 'environment': case 'duration': case 'segments': case 'scene': case 'breakdown': return c.op;
     case 'asset': return c.asset.name;
     case 'forget': case 'remove': return c.id;
     case 'add': return c.item.id;
@@ -160,7 +162,7 @@ export function spread(before: ProjectData, change: Change, by: Actor, note: str
 }
 
 /** Big contents are not written into the log, only what kind of change it was. */
-const forLog = (c: Change): unknown => (c.op === 'scene' ? { op: c.op, shots: c.content.shots?.length ?? 0 } : c);
+const forLog = (c: Change): unknown => (c.op === 'breakdown' ? { op: c.op, set: Object.keys(c.set) } : c.op === 'scene' ? { op: c.op, shots: c.content.shots?.length ?? 0 } : c);
 
 /** Hash of what a change left behind, to see later whether somebody else has changed it since. */
 export const mark = (data: ProjectData, c: Change): string => hash(canonical(structural(c) ? contentOf(data.scene) : valueBefore(data, c)));
@@ -598,16 +600,41 @@ export function act(data: ProjectData, actor: Actor, action: Action, ctx: Contex
     }
     case 'plan': {
       need('edit', { layer: 'blocking' });
-      if (project.start?.plan?.agreed || project.scenes.length) throw new Error('This film has its scenes already. Add to them or change them with edit_film.');
-      const list = (v: unknown, what: string) => { if (v === undefined) return []; if (!Array.isArray(v) || v.length > 100) throw new Error(`${what} is a list of short texts`); return v.map(s => text(s, 300)).filter(Boolean); };
+      if (project.start?.plan?.agreed || project.scenes.length) throw new Error('This film has its scenes already. Add to them or change them with edit_film, and write down what the script asks for with the change "breakdown".');
+      const list = (v: unknown, what: string) => { if (v === undefined) return []; if (!Array.isArray(v) || v.length > 200) throw new Error(`${what} is a list`); return v; };
       if (!Array.isArray(action.scenes) || !action.scenes.length || action.scenes.length > 200) throw new Error('propose at least one scene');
+      const all = action.scenes.length, found = (v: unknown, what: string): PlannedThing[] => {
+        const out = list(v, what).map((x: string | PlannedThing): PlannedThing => {
+          const { id, name: n, type, text: t, looks } = plannedThing(x ?? ''), name = text(n, 60), about = text(t);
+          if (!name) throw new Error(`${what}: every entry needs a name of at most 60 characters`);
+          if (id !== undefined && !/^[a-z0-9][a-z0-9-]{0,29}$/.test(id)) throw new Error(`${what}: "${id}" is not a valid id: small letters, digits and dashes`);
+          if (type !== undefined && (what !== 'things' || typeof type !== 'string' || !type.trim() || type.length > 30)) throw new Error(`${name}: type is for things, like "animal" or "vehicle", in at most 30 characters`);
+          const each = list(looks, 'looks').map((l: { name: string; text?: string; scenes: number[] }) => {
+            const called = text(l?.name, 60), says = text(l?.text);
+            if (!called || !Array.isArray(l.scenes) || !l.scenes.length || !l.scenes.every(q => Number.isInteger(q) && q >= 1 && q <= all)) throw new Error(`${name}: a look needs a name and the numbers of its scenes, from 1 to ${all}`);
+            return { name: called, ...(says ? { text: says } : {}), scenes: [...new Set(l.scenes)] };
+          });
+          return { ...(id ? { id } : {}), name, ...(type ? { type: type.trim() } : {}), ...(about ? { text: about } : {}), ...(each.length ? { looks: each } : {}) };
+        });
+        const double = out.find((x, i) => out.some((y, k) => k < i && y.name === x.name));
+        if (double) throw new Error(`"${double.name}" is in ${what} twice`);
+        return out;
+      };
+      const people = found(action.people, 'people'), places = found(action.places, 'places'), things = found(action.things, 'things');
       const scenes = action.scenes.map((s, i): PlannedScene => {
-        const name = text(s?.name, 80), synopsis = text(s?.synopsis);
+        const name = text(s?.name, 80), synopsis = text(s?.synopsis), script = text(s?.script, SCRIPT_LIMIT);
         if (!name || !synopsis) throw new Error(`scene ${i + 1} needs a name and one or two sentences about what happens`);
         if (!(Number.isFinite(s.seconds) && s.seconds > 0) || !(Number.isInteger(s.clips) && s.clips > 0)) throw new Error(`scene ${i + 1}: estimate its seconds and the number of clips it takes`);
-        return { name, synopsis, seconds: Math.round(s.seconds), clips: s.clips };
+        const known = (names: unknown, from: PlannedThing[], what: string) => [...new Set(list(names, what).map(n => {
+          const x = from.find(y => y.name === n || y.id === n);
+          if (!x) throw new Error(`scene ${i + 1}: "${n}" is not in ${what}. ${from.length ? `That list has: ${from.map(y => y.name).join(', ')}. ` : ''}Use the same name, or add it there`);
+          return x.name;
+        }))];
+        const who = known(s.people, people, 'people'), what = known(s.things, things, 'things'), [place] = known(s.place ? [s.place] : [], places, 'places');
+        return { name, synopsis, seconds: Math.round(s.seconds), clips: s.clips, ...(who.length ? { people: who } : {}), ...(what.length ? { things: what } : {}), ...(place ? { place } : {}), ...(script ? { script } : {}) };
       });
-      const plan: Plan = { id: ctx.id(), by: actor, time: ctx.now, scenes, people: list(action.people, 'people'), places: list(action.places, 'places'), missing: list(action.missing, 'missing') };
+      const missing = list(action.missing, 'missing').map(s => text(s, 300)).filter(Boolean);
+      const plan: Plan = { id: ctx.id(), by: actor, time: ctx.now, scenes, people, places, things, missing };
       log('plan', project.id, null, scenes.map(s => s.name).join(', ').slice(0, 500));
       return done(withProject({ start: { ...(project.start ?? { material: [], wishes: '' }), plan } }), { plan: plan.id, scenes: scenes.length });
     }
@@ -617,18 +644,23 @@ export function act(data: ProjectData, actor: Actor, action: Action, ctx: Contex
       if (!start || !plan) throw new Error('there is no scene list to agree to');
       if (plan.agreed) throw new Error('this scene list was agreed to already');
       if (plan.id !== action.plan) throw new Error('Your agent has changed the list in the meantime. Look at it again.');
-      if (action.build !== 'first' && action.build !== 'all') throw new Error('build is "first" or "all"');
+      if (!['none', 'first', 'all'].includes(action.build)) throw new Error('build is "none", "first" or "all"');
       const body = text(action.text), scenes = [...project.scenes], made: string[] = [];
-      if (!body) throw new Error('say what your agent should build');
+      if (!body && action.build !== 'none') throw new Error('say what your agent should build');
       for (const s of plan.scenes) {
         let n = scenes.length + 1;
         while (scenes.some(x => x.id === `s${String(n).padStart(2, '0')}`)) n++;
         const id = `s${String(n).padStart(2, '0')}`;
         scenes.push({ id, name: s.name, synopsis: s.synopsis }); made.push(id);
       }
-      const x = told(body);
+      const { library, settings, breakdowns } = assetsFrom(plan, data.library, data.settings, made, layer => check('edit', { layer }).ok), x = body && action.build !== 'none' ? told(body) : null;
+      // From now on the scenes hold the script. Two copies would drift apart.
+      const lighter = { ...plan, scenes: plan.scenes.map(({ script: _s, ...s }) => s), agreed: { by: actor.name, build: action.build } };
       log('agree', project.id, null, { build: action.build, scenes: made });
-      return { ...done({ ...withProject({ scenes, start: { ...start, plan: { ...plan, agreed: { by: actor.name, build: action.build } } } }), instructions: [...data.instructions.map(i => (i.id === start.asked && i.state === 'done' ? { ...i, state: 'kept' as const } : i)), x] }, { scenes: made, instruction: x.id }), created: made.map(id => blankScene(id)) };
+      return {
+        ...done({ ...withProject({ scenes, start: { ...start, plan: lighter } }), library, settings, instructions: [...data.instructions.map(i => ((i.id === start.asked || i.planned) && i.state === 'done' ? { ...i, state: 'kept' as const } : i)), ...(x ? [x] : [])] }, { scenes: made, ...(x ? { instruction: x.id } : {}) }),
+        created: made.map((id, i) => ({ ...blankScene(id), ...breakdowns[i] })),
+      };
     }
 
     // Whoever may lay out the action also divides the story into scenes.
@@ -695,8 +727,10 @@ export function act(data: ProjectData, actor: Actor, action: Action, ctx: Contex
       if (shot) sceneShot(scene, shot);
       const clip = shot ? segmentOf(scene, shot) : undefined, start = clip ? sceneShot(scene, clip.shots[0]).t0 : 0;
       if (action.take) theTake(action.take);
+      if (action.asset && !data.library.some(a => a.id === action.asset)) throw new Error(`the library has no "${action.asset}"`);
+      const planned = text(action.planned, 200);
       if (box && !(Array.isArray(box) && box.length === 4 && box.every(n => Number.isFinite(n) && n >= 0 && n <= 1))) throw new Error('that area is not in the picture');
-      const x: Instruction = { id: ctx.id(), time: ctx.now, by: actor, scene: scene.id || null, shot, t: Number.isFinite(action.t) ? action.t! : null, ...(clip ? { segment: clip.id } : {}), ...(clip && Number.isFinite(action.t) && project.kind !== 'still' ? { at: Math.max(0, Math.round((action.t! - start) * 100) / 100) } : {}), ...(clip && action.whole ? { whole: true as const } : {}), ...(action.take ? { take: action.take } : {}), text: body, ...(box ? { box } : {}), ...(picked ? { picked: text(picked, 80) } : {}), state: 'waiting', replies: [], did: [] };
+      const x: Instruction = { id: ctx.id(), time: ctx.now, by: actor, scene: scene.id || null, shot, t: Number.isFinite(action.t) ? action.t! : null, ...(clip ? { segment: clip.id } : {}), ...(clip && Number.isFinite(action.t) && project.kind !== 'still' ? { at: Math.max(0, Math.round((action.t! - start) * 100) / 100) } : {}), ...(clip && action.whole ? { whole: true as const } : {}), ...(action.take ? { take: action.take } : {}), ...(action.asset ? { asset: action.asset } : {}), ...(planned ? { planned } : {}), text: body, ...(box ? { box } : {}), ...(picked ? { picked: text(picked, 80) } : {}), state: 'waiting', replies: [], did: [] };
       log('instruct', (action.whole ? clip?.id : null) ?? shot ?? (scene.id || project.id), null, body.slice(0, 500));
       return done({ ...data, instructions: [...data.instructions, x] }, { instruction: x.id });
     }

@@ -18,6 +18,8 @@ Three things carry it:
 
 ![A scene in the page: the previs beside the rough cut, a row of clips with their takes, and the notes for the agent.](docs/images/page.jpg)
 
+**It starts with a breakdown.** Give the agent a script, and before it builds anything it lists the scenes, and the people, places, things and costumes each of them needs. You correct that list with notes, and you can come back to it at any time to see the whole film on one page.
+
 **What it saves.** There is no broad comparison behind this, only one filmmaker's experience: a scene gets done clearly faster than by hand across the usual platforms. Part of that is the previs, where a wrong position or angle is corrected without generating anything. The larger part is that the tedious work goes to the agent: uploading, downloading, naming, sorting, assembling prompts and references, keeping track of versions. What stays with you is the creative side: what the scene should be, and whether it is there yet.
 
 It is a working prototype, made by a filmmaker for their own films, and it runs on your own computer.
