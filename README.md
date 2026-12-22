@@ -24,7 +24,7 @@ It is a working prototype, made by a filmmaker for their own films, and it runs 
 
 You need [Node 24 or newer](https://nodejs.org) and [ffmpeg](https://ffmpeg.org). The easiest way is to let your agent do it. Open Claude Code in an empty folder and paste:
 
-> Install Agentic Film Set from https://github.com/PaddyMa/agentic-film-set for me: clone it, read docs/SETUP.md and follow it.
+> Get PaddyMa/agentic-film-set from GitHub and follow docs/SETUP.md to install it and connect yourself. Then open a demo project and show me how to leave you a note on a shot. Ask me before you install anything else or spend any money.
 
 By hand:
 
@@ -103,4 +103,4 @@ You can delete any demo you do not need, in **Manage project** or by deleting it
 
 The code is under the [MIT licence](LICENSE). The demo material in `projects/`, and the pictures in `docs/images/`, are under CC BY-NC 4.0: use and change them with credit, but not commercially, see [projects/LICENSE.md](projects/LICENSE.md). All pictures and video were generated with AI models.
 
-© 2026 Entropy Cat Studio
+© 2026 Wendi “Paddy” Ma, Entropy Cat Studio

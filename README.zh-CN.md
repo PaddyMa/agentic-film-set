@@ -28,7 +28,7 @@ Agentic Film Set 把整条流程放进同一个工作台，创作者和 agent �
 
 最简单的方式是让 agent 来装。在空文件夹里打开 Claude Code，把下面这句话发给它：
 
-> 请帮我安装 Agentic Film Set：克隆 https://github.com/PaddyMa/agentic-film-set ，阅读 docs/SETUP.md，按里面的步骤完成。
+> 从 GitHub 获取 PaddyMa/agentic-film-set，照 docs/SETUP.md 装好，把你自己接上。然后打开一个演示项目，教我怎么在镜头上给你写批注。要装别的东西或者花钱之前，先问我。
 
 也可以手动安装：
 
@@ -117,4 +117,4 @@ npm start
 
 代码采用 [MIT 许可](LICENSE)。`projects/` 中的演示素材和 `docs/images/` 中的图片采用 CC BY-NC 4.0 许可：注明出处即可使用和改编，不得用于商业用途，详见 [projects/LICENSE.md](projects/LICENSE.md)。所有图片和视频均由 AI 模型生成。
 
-© 2026 Entropy Cat Studio
+© 2026 Wendi “Paddy” Ma, Entropy Cat Studio
