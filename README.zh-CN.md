@@ -1,5 +1,7 @@
 # Agentic Film Set
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-paddyma-agentic-film-set-497880eb/badge.svg)](https://www.tensorblock.co/mcp/servers/github-paddyma-agentic-film-set-497880eb)
+
 [English](README.md) | 中文
 
 **以 3D 预演和 MCP 为核心，让创作者与 AI agent 协作的影视制作框架。**

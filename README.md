@@ -1,5 +1,7 @@
 # Agentic Film Set
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-paddyma-agentic-film-set-497880eb/badge.svg)](https://www.tensorblock.co/mcp/servers/github-paddyma-agentic-film-set-497880eb)
+
 English | [中文](README.zh-CN.md)
 
 **A filmmaking harness for humans and AI agents working together, built around 3D previs and MCP.**
