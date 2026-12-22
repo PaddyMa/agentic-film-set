@@ -46,8 +46,8 @@ async function listen(id: string) {
 try {
   const ids = only ? [only] : (await get<{ id: string }[]>('')).map(p => p.id);
   await Promise.race(ids.map(listen));
-  line('LISTENER ENDED: the project server stopped. Start it again with "npm run dev", then start the listener again.');
+  line('LISTENER ENDED: the project server stopped. Start it again with "npm start", then start the listener again.');
 } catch (e) {
-  line(`LISTENER ENDED: ${e instanceof TypeError ? `no project server at ${base}, or it stopped. Start it with "npm run dev", then start the listener again.` : (e as Error).message}`);
+  line(`LISTENER ENDED: ${e instanceof TypeError ? `no project server at ${base}, or it stopped. Start it with "npm start", then start the listener again.` : (e as Error).message}`);
 }
 process.exit(0);

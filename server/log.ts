@@ -2,7 +2,7 @@
 import { appendFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 
-export const LOG_FILE = path.resolve(import.meta.dirname, '..', 'logs', 'server.log');
+export const LOG_FILE = process.env.FILMSET_LOG ?? path.resolve(import.meta.dirname, '..', 'logs', 'server.log');
 
 export function logLine(text: string): void {
   try {

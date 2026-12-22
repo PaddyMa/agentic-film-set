@@ -15,7 +15,13 @@ npm install
 npm start
 ```
 
-Run `npm start` in a terminal window of its own: a server started by an agent's tool is stopped when that tool or session ends. It starts the server again if it falls over, and the reason is in `logs/`. (`npm run dev` runs it without that.)
+Run `npm start` in a terminal window of its own: a server started by an agent's tool is stopped when that tool or session ends. It starts the server again if it falls over, and the reason is in `logs/`. (`npm run dev` runs it without that.) An agent can open that window, with the real path:
+
+- **Windows:** `powershell -Command "Start-Process cmd -ArgumentList '/k','npm start' -WorkingDirectory 'C:\path\to\agentic-film-set'"`
+- **Mac:** `osascript -e 'tell app "Terminal" to do script "cd /path/to/agentic-film-set && npm start"'`
+- **Linux:** ask the person to open a terminal and run it.
+
+Tell the person to leave that window open.
 
 Open <http://localhost:5180> and leave the page open: it draws the pictures and previs videos an agent asks for.
 
@@ -27,7 +33,11 @@ If ffmpeg is installed but not found, set `FFMPEG_PATH` to the program file befo
 
 The MCP server talks to the local server from step 1, so that has to be running.
 
-**Claude Code.** `.mcp.json` in this folder is already set up. Start Claude Code here and approve the server when asked.
+**Claude Code.** `.mcp.json` in this folder is already set up, but Claude Code reads it only when it starts, and only in the folder it starts in. So if you installed this just now from another folder, you cannot use the tools yet. Tell the person, with the real path:
+
+1. Close Claude Code and open it again in the folder `agentic-film-set`, the one with `package.json`.
+2. Approve the server `film-set` when asked.
+3. Write: *Film Set is installed and running. Call `guide`, then show me how to leave you a note on a shot.*
 
 **Codex.** Add this to `~/.codex/config.toml`, with the real path:
 
@@ -73,7 +83,7 @@ Keep keys in an environment variable or the tool's own settings, never in this f
 
 ## 5. Try it without spending anything
 
-Open **The Alley**, open its clip G1, choose **Previs**, and click shot S6. Mark the figure, and write: *the red light should be brighter*. Send it, and tell the agent "go". It should answer under your words, and the picture changes. **Before** shows how it was, **Take back** undoes it, and the shots lock again.
+Open **The Alley**, open its clip G1, choose **Previs**, and click shot S6. Mark the figure, and write: *the red light should be brighter*. Send it, and tell the agent "go". It should answer under your words, and the picture changes. S5 and S7 are marked for a redo too, because the light can also be seen in them. **Before** shows how it was, **Take back** undoes it, and the shots lock again.
 
 Then start from nothing: choose **New project** in the project menu at the top, and tell the agent what happens in the first scene.
 
@@ -93,6 +103,7 @@ Five demos come along, about 90 MB: The Stars · Book One (60 MB), The Alley (14
 
 ## Problems
 
+- **Port 5180 is taken by another program**: set the environment variable `PORT`, for example to 5280, before `npm start`, and `FILMSET_URL` to `http://127.0.0.1:5280` in `.mcp.json`.
 - **"The project server is not running"**: start `npm start`. If it stops again, the reason is in `logs/`.
 - **"Pictures and previs are drawn by the web page"**: open the page in a browser and keep the tab open.
 - **"Someone else changed ... first"**: read it again, look at what changed, then retry.

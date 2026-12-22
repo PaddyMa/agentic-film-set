@@ -167,5 +167,126 @@
   "text": "QC: a red patch of light sits on Satchel's ear and cheek. Nothing in the plan lights him red; it looks like a leftover of the fire light from another shot.",
   "resolvedBy": null,
   "take": "s02-seedance-2-5-r5"
+ },
+ {
+  "id": "90d6573b",
+  "time": "2026-12-21T21:11:22.177Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A05c",
+  "take": "s02-seedance-2-5-r2",
+  "t": 13.5,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "Vivienne's tapping reads wrong. Her whole hand taps, because the 3D hand moves as one block, and the model copied it. It should be one finger tapping lightly while the hand stays still. Fix the hand in the previs (finger only), then regenerate.",
+  "resolvedBy": null
+ },
+ {
+  "id": "730843c9",
+  "time": "2026-12-21T21:11:22.184Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A05f",
+  "take": "s02-seedance-2-5-r2",
+  "t": 27.5,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "One of her eyes glows orange like a machine. \"One tiny point of fire in her eyes\" was taken literally: drop that line and ask for a plain reflection, or none.",
+  "resolvedBy": null
+ },
+ {
+  "id": "7bb3e72f",
+  "time": "2026-12-21T21:11:22.190Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A06b",
+  "take": "s02-seedance-2-5-r3",
+  "t": 7.958,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "The whisper between Vivienne and Satchel is staged wrong. She should lean back and turn her head toward him; he bends down close to her ear. Here he stands upright next to her chair and she leans away with her eyes closed. Fix the blocking in the previs and regenerate.",
+  "resolvedBy": null
+ },
+ {
+  "id": "ac9c90a2",
+  "time": "2026-12-21T21:11:22.197Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A06c",
+  "take": "s02-seedance-2-5-r3",
+  "t": 14.458,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "She rolls her eyes up until the whites show. It reads as contempt or a seizure. It should be a flat sideways glance toward Satchel, almost no movement.",
+  "resolvedBy": null
+ },
+ {
+  "id": "81eece0f",
+  "time": "2026-12-21T21:11:22.203Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A05a",
+  "whole": true,
+  "take": "s02-seedance-2-5-r2",
+  "t": 4.299999999999997,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "A05 as a whole is a no-go for now (hand, eye, the oversized fireball). Regenerate the whole setup once the notes on it are fixed.",
+  "resolvedBy": null
+ },
+ {
+  "id": "78c6958d",
+  "time": "2026-12-22T07:41:53.716Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A02c",
+  "whole": true,
+  "take": "s02-seedance-2-5-lovart-r2",
+  "t": 8.003999999999998,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "The man with the phone should not be using it. The phone is a fake: he only fidgets with it, turning it over in his hand like a toy.",
+  "resolvedBy": null
+ },
+ {
+  "id": "5e7d6dfd",
+  "time": "2026-12-22T07:43:51.007Z",
+  "by": {
+   "kind": "human",
+   "name": "Solo",
+   "role": "solo"
+  },
+  "shot": "A02e",
+  "take": "s02-seedance-2-5-lovart-r2",
+  "t": 19.604,
+  "layer": null,
+  "x": null,
+  "y": null,
+  "text": "His acting looks very unnatural: he keeps moving his hand.",
+  "resolvedBy": null
  }
 ]

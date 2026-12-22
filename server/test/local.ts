@@ -9,7 +9,7 @@ export const ROOT = path.resolve(import.meta.dirname, '../..');
 export async function startLocal(port: number, projects: string[]) {
   const dir = mkdtempSync(path.join(tmpdir(), 'filmset-test-')), base = `http://127.0.0.1:${port}`;
   for (const p of projects) for (const d of ['seed', ...['takes', 'refs', 'previs', 'thumbs', 'models'].map(x => `media/${x}`)]) if (existsSync(path.join(ROOT, 'projects', p, d))) cpSync(path.join(ROOT, 'projects', p, d), path.join(dir, p, d), { recursive: true });
-  const server = spawn(process.execPath, [path.join(ROOT, 'server/index.ts')], { env: { ...process.env, PORT: String(port), FILMSET_PROJECTS: dir }, stdio: 'ignore' });
+  const server = spawn(process.execPath, [path.join(ROOT, 'server/index.ts')], { env: { ...process.env, PORT: String(port), FILMSET_PROJECTS: dir, FILMSET_LOG: path.join(dir, 'server.log') }, stdio: 'ignore' });
   const stop = () => { server.kill(); rmSync(dir, { recursive: true, force: true }); };
   for (let i = 0; i < 150; i++) { if (await fetch(`${base}/api/projects`).then(r => r.ok, () => false)) return { base, dir, stop }; await new Promise(r => setTimeout(r, 100)); }
   stop();

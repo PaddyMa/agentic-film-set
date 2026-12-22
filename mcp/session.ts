@@ -13,7 +13,7 @@ export type Looking = { project: string; actor: Actor; scene: string | null; sho
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try { r = await fetch(`${URL_BASE}/api/${path}`, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
-  catch { throw new Error(`The project server is not running at ${URL_BASE}. Start it with "npm run dev" in the agentic-film-set folder, and keep it running.`); }
+  catch { throw new Error(`The project server is not running at ${URL_BASE}. Start it with "npm start" in the agentic-film-set folder, and keep it running.`); }
   const out = await r.json().catch(() => null);
   if (!r.ok) throw new Error(out?.error ?? `The server answered ${r.status}.`);
   return out as T;

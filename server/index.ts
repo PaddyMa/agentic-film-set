@@ -30,7 +30,7 @@ server.on('request', (req, res) => {
 });
 server.on('error', e => {
   logLine(`could not start: ${e.message}`);
-  console.error((e as NodeJS.ErrnoException).code === 'EADDRINUSE' ? `Port ${PORT} is in use. Is Film Set running already? Open http://localhost:${PORT}` : e.message);
+  console.error((e as NodeJS.ErrnoException).code === 'EADDRINUSE' ? `Port ${PORT} is in use. Is Film Set running already? Open http://localhost:${PORT}. If something else has it, choose another one, see "Problems" in docs/SETUP.md.` : e.message);
   // 2 = do not start again: another copy has the port.
   process.exit(2);
 });

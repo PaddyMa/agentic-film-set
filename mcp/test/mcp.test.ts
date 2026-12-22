@@ -125,7 +125,7 @@ test('mistakes come back as readable answers', async () => {
   await refused('change', { changes: [{ op: 'shot.notes', shot: 'S1', layer: 'camera', text: 'x' }, { op: 'entity', id: 'crate-1', set: { position: [0, 0, 0] } }] }, /Change 2 of 2.*"position" is not known here. It can have: .*pos.*The 1 before it is done/s);
   const lost = new Client({ name: 'test', version: '1' });
   await lost.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(ROOT, 'mcp/index.ts')], env: { ...process.env as Record<string, string>, FILMSET_URL: 'http://127.0.0.1:9', FILMSET_PROJECT: 'alley' }, stderr: 'ignore' }));
-  await refused('get_project', {}, /not running.*npm run dev/, lost);
+  await refused('get_project', {}, /not running.*npm start/, lost);
   await lost.close();
 });
 
