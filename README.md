@@ -12,7 +12,7 @@ One AI-generated scene goes through dozens of files and half a dozen programs: t
 
 Three things carry it:
 
-- **3D previs.** Where people stand, what the camera sees and when it cuts is settled in 3D, before anything is paid for. The video model gets it as a reference.
+- **3D previs.** Words are a poor way to describe a space. From a prompt and a few pictures, a video model has to guess who sits on the left, how far apart two people are, and what stands behind them once the camera turns around, and it guesses anew every time. Here the scene is built once, as a real space with real distances, and every shot is a camera inside it. Positions, eyelines, angles and backgrounds agree from shot to shot and from clip to clip, because they all come from the same room. You settle this, and the rhythm of the cuts, before anything is paid for. The video model then gets the previs as its reference.
 - **Clips, not single shots.** A video model is most consistent within one generation. Faces, clothes, light and movement carry over from shot to shot, and the cuts between them flow. Shots made one by one have to be matched afterwards, and it shows. So several shots are planned, staged and generated together, and the page is built around that clip, with its takes, references, prompt, notes and costs beside it. It also saves time and money.
 - **MCP.** The agent can reach everything the page shows. You point at the picture and say what is wrong; it knows which shot, which take and which second you mean.
 
