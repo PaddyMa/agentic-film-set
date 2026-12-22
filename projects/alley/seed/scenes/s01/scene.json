@@ -1,0 +1,300 @@
+{
+  "id": "s01",
+  "place": "alley",
+  "duration": 10.5,
+  "environment": {"background":"#2a3550","fog":{"color":"#1c2538","density":0.03},"exposure":1.3},
+  "characters": [
+    {
+      "id": "gliese",
+      "name": "Gliese",
+      "layer": "blocking",
+      "rig": "mannequin",
+      "height": 1.7,
+      "yaw": 3.141592653589793,
+      "colors": {"body":"#d9d4c8","torso":"#3b3f4a","arm":"#3b3f4a","head":"#5a3020","face":"#f0d8c8","hair":"#5a3020"},
+      "attach": ["face","gown","braid"],
+      "path": [{"t":0,"v":[-0.2,0,-0.5]},{"t":3,"v":[-0.15,0,-8.5],"ease":"linear"},{"t":3.4,"v":[-0.12,0,-8.8]},{"t":4.2,"v":[-0.2,0,-7.6]}],
+      "actions": [
+        {"t0":0,"clip":"run","params":{"rate":2.6,"lean":0.3}},
+        {"t0":2.9,"clip":"lunge","blend":0.2},
+        {"t0":3.45,"clip":"lookUp","blend":0.75},
+        {"t0":5.6,"clip":"frozen","blend":0.4},
+        {"t0":7.5,"clip":"lookUp","blend":0.8}
+      ]
+    },
+    {
+      "id": "effie",
+      "name": "Effie",
+      "layer": "blocking",
+      "rig": "mannequin",
+      "height": 1.48,
+      "yaw": 3.141592653589793,
+      "colors": {"body":"#2a2b2e","eyes":"#ffb030","tail":"#c8ccd4"},
+      "attach": ["cloak","hood","eyes","tail"],
+      "path": [
+        {"t":0,"v":[0.2,0,-4]},
+        {"t":1.8,"v":[0.1,0,-8.9],"ease":"linear"},
+        {"t":2.2,"v":[0.2,0.6,-9.3]},
+        {"t":2.6,"v":[0.1,1.2,-9.55]},
+        {"t":2.9,"v":[0,1.8,-9.7]},
+        {"t":3.2,"v":[0.35,3.37,-10.2]},
+        {"t":4.6,"v":[0.35,3.37,-10.2]},
+        {"t":4.8,"v":[0.35,3.7,-10.6]},
+        {"t":5.1,"v":[0.35,1,-11.2]}
+      ],
+      "actions": [
+        {"t0":0,"clip":"run","params":{"rate":3.2,"lean":0.4}},
+        {"t0":1.7,"clip":"climb","blend":0.2,"params":{"rate":3.2}},
+        {"t0":3,"clip":"crouch","blend":0.3},
+        {"t0":4.6,"clip":"jump","blend":0.25}
+      ],
+      "headTurn": [{"t":3.4,"v":[0]},{"t":3.8,"v":[2.5132741228718345]},{"t":4.4,"v":[2.5132741228718345]},{"t":4.6,"v":[0]}],
+      "tail": [{"t":0,"v":[0.3]},{"t":3.3,"v":[1],"ease":"step"}],
+      "visible": [0,5.15]
+    },
+    {
+      "id": "drone",
+      "name": "Drone",
+      "layer": "blocking",
+      "rig": "drone",
+      "colors": {"body":"#8a93a6","ring":"#ff2020","fans":"#6fa8ff"},
+      "path": [
+        {"t":4,"v":[1.6,8.4,-5.5]},
+        {"t":4.8,"v":[0.4,4.8,-9.6]},
+        {"t":5.4,"v":[0.3,4.6,-10]},
+        {"t":6,"v":[0.15,4.2,-10]},
+        {"t":7.4,"v":[0.15,4.2,-10]},
+        {"t":8,"v":[0.3,4.9,-10.6]},
+        {"t":9.2,"v":[0.4,7.5,-15]}
+      ],
+      "rot": [
+        {"t":4,"v":[0.35,0.6,-0.3]},
+        {"t":4.8,"v":[0.1,0.2,0]},
+        {"t":5.4,"v":[0,0.2,0]},
+        {"t":6,"v":[-0.25,1.4,0]},
+        {"t":7.4,"v":[-0.25,1.4,0]},
+        {"t":8,"v":[0.2,1.4,0]},
+        {"t":9.2,"v":[0.3,1.4,0]}
+      ],
+      "bob": {"amp":0.04,"rate":3},
+      "visible": [4,9.3]
+    }
+  ],
+  "set": [
+    {"id":"ground","layer":"art","shape":"plane","size":[2.6,22],"pos":[0,0,-4],"material":"cobble","repeat":[4,24]},
+    {"id":"puddle-1","layer":"art","shape":"disc","radius":0.35,"stretch":1.6,"pos":[0.3,0.005,-1.2],"material":"puddle"},
+    {"id":"puddle-2","layer":"art","shape":"disc","radius":0.5,"stretch":1.6,"pos":[-0.5,0.005,-5.5],"material":"puddle"},
+    {"id":"puddle-3","layer":"art","shape":"disc","radius":0.3,"stretch":1.6,"pos":[0.4,0.005,-7.4],"material":"puddle"},
+    {"id":"wall-left","layer":"art","shape":"box","size":[0.3,8,17],"pos":[-1.45,4,-2],"material":"brick","repeat":[10,5]},
+    {"id":"wall-right","layer":"art","shape":"box","size":[0.3,8,17],"pos":[1.45,4,-2],"material":"brick","repeat":[10,5]},
+    {"id":"wall-end","layer":"art","shape":"box","size":[2.6,3.2,0.35],"pos":[0,1.6,-10.2],"material":"brick","repeat":[2,2]},
+    {"id":"eave","layer":"art","shape":"box","size":[0.4,0.15,17],"pos":[1.25,7.9,-2],"material":"metal"},
+    {"id":"far-building","layer":"art","shape":"box","size":[12,6,1],"pos":[0,3,-18],"material":"brick","repeat":[6,3]}
+  ],
+  "props": [
+    {
+      "id": "crate-1",
+      "layer": "art",
+      "shape": "box",
+      "size": [0.6,0.6,0.6],
+      "pos": [-0.65,0.3,-9.75],
+      "material": "wood",
+      "fall": {"t0":3.25,"dur":0.55,"pos":[-0.75,0.3,-9.7],"rot":[0,0.1,0]}
+    },
+    {
+      "id": "crate-2",
+      "layer": "art",
+      "shape": "box",
+      "size": [0.6,0.6,0.6],
+      "pos": [0,0.3,-9.75],
+      "material": "wood",
+      "fall": {"t0":3.25,"dur":0.55,"pos":[0.1,0.3,-8.9],"rot":[0.2,0.5,0]}
+    },
+    {
+      "id": "crate-3",
+      "layer": "art",
+      "shape": "box",
+      "size": [0.6,0.6,0.6],
+      "pos": [0.65,0.3,-9.75],
+      "material": "wood",
+      "fall": {"t0":3.3,"dur":0.55,"pos":[0.65,0.28,-9.4],"rot":[0,0.9,0.35]}
+    },
+    {
+      "id": "crate-4",
+      "layer": "art",
+      "shape": "box",
+      "size": [0.6,0.6,0.6],
+      "pos": [-0.33,0.9,-9.75],
+      "material": "wood",
+      "fall": {"t0":3.35,"dur":0.55,"pos":[-0.75,0.9,-9.75],"rot":[0,-0.15,0]}
+    },
+    {
+      "id": "crate-5",
+      "layer": "art",
+      "shape": "box",
+      "size": [0.6,0.6,0.6],
+      "pos": [0.33,0.9,-9.75],
+      "material": "wood",
+      "fall": {"t0":3.35,"dur":0.55,"pos":[0.8,0.3,-7.1],"rot":[0,-0.4,0]}
+    },
+    {
+      "id": "crate-6",
+      "layer": "art",
+      "shape": "box",
+      "size": [0.6,0.6,0.6],
+      "pos": [0,1.5,-9.75],
+      "material": "wood",
+      "fall": {"t0":3.4,"dur":0.55,"pos":[0.5,0.25,-8.3],"rot":[0.6,0.3,1.2]}
+    }
+  ],
+  "lights": [
+    {
+      "id": "rim",
+      "layer": "lighting",
+      "type": "spot",
+      "color": "#a8c0ff",
+      "intensity": 60,
+      "pos": [0.4,5.5,-13.5],
+      "target": [0.35,3.6,-10.2],
+      "distance": 10,
+      "angle": 0.3,
+      "penumbra": 0.5,
+      "decay": 1.5
+    },
+    {"id":"sky","layer":"lighting","type":"sky","color":"#5068a0","ground":"#151515","intensity":0.9},
+    {"id":"gas","layer":"lighting","type":"point","color":"#ffb36b","intensity":60,"pos":[0.9,3.2,5],"distance":30,"decay":1.6,"shadow":1024},
+    {"id":"moon","layer":"lighting","type":"sun","color":"#8fa8ff","intensity":0.8,"pos":[-3,12,-4],"target":[0,0,-6],"shadow":2048},
+    {
+      "id": "scan",
+      "layer": "lighting",
+      "type": "beam",
+      "color": "#ff2a2a",
+      "intensity": 140,
+      "from": "drone",
+      "to": "gliese",
+      "height": [{"t":6,"v":[0.05]},{"t":7.2,"v":[1.62]}],
+      "width": 0.12,
+      "visible": [5.95,7.35]
+    }
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "kind": "video",
+      "t0": 0,
+      "t1": 2.6,
+      "desc": "Wide, tracking behind. She chases into the alley.",
+      "camera": {"fov":45,"pos":{"follow":"gliese","offset":[0.35,1.6,4.5]},"look":{"follow":"gliese","axes":"z","offset":[0,1.3,-6]}},
+      "notes": {
+        "camera": "Slight handheld shake. The urgency of a chase.",
+        "blocking": "She runs flat out, coat hem and braid flying, boots splashing through puddles. Ten metres ahead the small hooded figure reaches the crates and scrambles up on hands and feet.",
+        "lighting": "Warm gaslight from the street behind outlines her."
+      }
+    },
+    {
+      "id": "S2",
+      "kind": "video",
+      "t0": 2.6,
+      "t1": 3.3,
+      "desc": "Medium wide, from behind right. She lunges and misses, crates fall.",
+      "camera": {
+        "fov": 48,
+        "pos": {"keys":[{"t":2.6,"v":[1.05,1.3,-5.9]},{"t":3.3,"v":[1,1.25,-6.1]}]},
+        "look": {"keys":[{"t":2.6,"v":[-0.1,2.2,-9.4]},{"t":3.3,"v":[0,2.3,-9.4]}]}
+      },
+      "notes": {
+        "camera": "Almost still.",
+        "blocking": "She throws herself at the crates and grabs for the cloak. She misses by an inch. The stack comes down, she staggers back two steps. In the same instant the small one leaps from the top onto the wall."
+      }
+    },
+    {
+      "id": "S3",
+      "kind": "video",
+      "t0": 3.3,
+      "t1": 4.3,
+      "desc": "Close-up, long lens from below. Effie looks back from the wall.",
+      "camera": {"fov":16,"pos":{"keys":[{"t":3.3,"v":[-0.95,1.6,-7.6]}]},"look":{"lookAt":"effie.head","offset":[0,0.05,0]}},
+      "notes": {
+        "blocking": "Crouched on the wall, body already turned away, looking back over her shoulder. They hold each other's eyes for one second. The tail stands high with every hair on end, its tip twitching.",
+        "lighting": "Cold moonlight edges the tail. The face stays black except for two amber points."
+      }
+    },
+    {
+      "id": "S4",
+      "kind": "video",
+      "t0": 4.3,
+      "t1": 5,
+      "desc": "Medium close-up, front. Gliese stares up at the wall.",
+      "camera": {"fov":34,"pos":{"keys":[{"t":4.3,"v":[0.35,2.1,-9.7]},{"t":5,"v":[0.3,2.05,-9.6]}]},"look":{"lookAt":"gliese.head","offset":[0,0.1,0]}},
+      "notes": {
+        "blocking": "She stands among the fallen crates, head tipped back, chest heaving, breath steaming. Startled and stubborn at once. Off screen the small one drops over the wall."
+      }
+    },
+    {
+      "id": "S5",
+      "kind": "video",
+      "t0": 5,
+      "t1": 6,
+      "desc": "Wide, low angle from behind. The drone drops in and turns to her.",
+      "camera": {"fov":50,"pos":{"keys":[{"t":5,"v":[0.6,0.6,-4.5]}]},"look":{"keys":[{"t":5,"v":[0.35,3.6,-9.7]},{"t":6,"v":[0.15,3.1,-9.6]}]}},
+      "notes": {
+        "blocking": "A hum overhead. The machine dives from the right-hand eaves, stops where the small one vanished, sways as if searching, then slowly turns to face her. She is a small back at the bottom of the frame. Its wash stirs her hair and coat."
+      }
+    },
+    {
+      "id": "S6",
+      "kind": "video",
+      "t0": 6,
+      "t1": 6.7,
+      "desc": "Wide, front. The red scan climbs from her feet.",
+      "camera": {"fov":50,"pos":{"keys":[{"t":6,"v":[0.25,1.1,-9.85]}]},"look":{"keys":[{"t":6,"v":[-0.2,1,-7.6]}]}},
+      "notes": {
+        "blocking": "She freezes, hands half open, and does not dare to move.",
+        "lighting": "One thin red beam climbs from her boots up the nightgown, a moving bright line on the damp cloth. Red in front, warm gaslight behind."
+      }
+    },
+    {
+      "id": "S7",
+      "kind": "video",
+      "t0": 6.7,
+      "t1": 7.4,
+      "desc": "Close-up. The red scan crosses her face.",
+      "camera": {"fov":20,"pos":{"keys":[{"t":6.7,"v":[0.1,1.55,-9.6]}]},"look":{"lookAt":"gliese.head","offset":[0,0.05,0]}},
+      "notes": {
+        "blocking": "She holds her breath. Pupils tighten, lashes tremble. She does not blink.",
+        "lighting": "The red crosses lips, nose and blue eyes until the whole face is red."
+      }
+    },
+    {
+      "id": "S8",
+      "kind": "video",
+      "t0": 7.4,
+      "t1": 9,
+      "desc": "Wide, low angle from behind. The drone leaves over the wall.",
+      "camera": {
+        "fov": 48,
+        "pos": {"keys":[{"t":7.4,"v":[0.5,1,-4.8]}]},
+        "look": {"keys":[{"t":7.4,"v":[0.1,3.2,-9.8]},{"t":8.6,"v":[0.3,4.8,-13]},{"t":9,"v":[0.3,5.2,-13.5]}]}
+      },
+      "notes": {
+        "blocking": "The machine tilts up, its hum rises in pitch, and it clears the wall after the small one and sinks into the fog. She watches it go.",
+        "lighting": "The red goes out."
+      }
+    },
+    {
+      "id": "S9",
+      "kind": "video",
+      "t0": 9,
+      "t1": 10.5,
+      "desc": "Medium, front, slow push. She is alone.",
+      "camera": {"fov":36,"pos":{"keys":[{"t":9,"v":[0.3,1.5,-9.6]},{"t":10.5,"v":[0.2,1.5,-9.25]}]},"look":{"lookAt":"gliese.head","offset":[0,-0.15,0]}},
+      "notes": {
+        "camera": "Slow push in.",
+        "blocking": "Alone among broken crates. Lips pale, eyes still wide, she lowers her hands, shivers with cold, and looks back at the dark above the wall.",
+        "lighting": "Gaslight in the puddles."
+      }
+    }
+  ],
+  "segments": [{"id":"G1","shots":["S1","S2","S3","S4","S5","S6","S7","S8","S9"]}],
+  "rev": 1
+}

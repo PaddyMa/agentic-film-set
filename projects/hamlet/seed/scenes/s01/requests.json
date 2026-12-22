@@ -1,0 +1,172 @@
+[
+ {
+  "id": "f15f81cb",
+  "time": "2026-12-22T09:02:24.684Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "note": "A test of the whole path: HappyWan on LibTV, 16:9, 480p, 30 s, with sound, one version. Asked for by the director in the chat. The MCP gives no price, so 0 is a placeholder.",
+  "decidedBy": "Solo",
+  "decidedAt": "2026-12-22T09:02:42.125Z",
+  "answer": null,
+  "kind": "generation",
+  "status": "done",
+  "shots": [
+   "A01a",
+   "A01b",
+   "A01c",
+   "A01d",
+   "A01e",
+   "A01f",
+   "A01g",
+   "A01h"
+  ],
+  "redo": [
+   "A01a",
+   "A01b",
+   "A01c",
+   "A01d",
+   "A01e",
+   "A01f",
+   "A01g",
+   "A01h"
+  ],
+  "t0": 0,
+  "t1": 30,
+  "cost": 0,
+  "plan": [
+   {
+    "shot": "A01a",
+    "t0": 0,
+    "t1": 3.5
+   },
+   {
+    "shot": "A01b",
+    "t0": 3.5,
+    "t1": 5.8
+   },
+   {
+    "shot": "A01c",
+    "t0": 5.8,
+    "t1": 10.1
+   },
+   {
+    "shot": "A01d",
+    "t0": 10.1,
+    "t1": 12.8
+   },
+   {
+    "shot": "A01e",
+    "t0": 12.8,
+    "t1": 15.2
+   },
+   {
+    "shot": "A01f",
+    "t0": 15.2,
+    "t1": 19.5
+   },
+   {
+    "shot": "A01g",
+    "t0": 19.5,
+    "t1": 24.7
+   },
+   {
+    "shot": "A01h",
+    "t0": 24.7,
+    "t1": 30
+   }
+  ],
+  "model": "HappyWan",
+  "prompt": "Look\nLive action, photographed on a real location at night. Natural skin, cold breath, fine grain, muted colours: blue-grey fog against one orange fire. Medieval Denmark, worn and practical, nothing ornamental.\n\nCharacters\n- The Ghost: The dead King: tall, white beard, full plate armour of an older fashion, pale and without shine, a long pale cloak. Solid like a living man, not transparent and not glowing.\n- Francisco: A soldier in his fifties, weathered face, short grey-brown beard, tired eyes. Plain steel helmet with a narrow brim, slate-blue wool cloak over a padded jacket, leather belt, high boots. Carries a halberd, a long wooden shaft with axe blade and spike. (see Image 1)\n- Barnardo: A soldier in his thirties, broad, dark moustache, watchful. Dark red wool cloak with the hood up, padded jacket, leather belt, high boots. No weapon in his hands. (see Image 2)\n\nPlace and objects\n- The guard platform at Elsinore: A Danish sea fortress: rough grey granite, worn edges, damp from the fog, moss in the joints. One iron brazier with a wood fire. The sea is heard, not seen.\n\nVoices and sound\n- Voices: Both speak English with quiet British voices, close and unprojected, as people speak at night. Francisco: low, rough, slow. Barnardo: deeper, firm, a little faster. No music.\n\nIn the whole clip\nIn the previs the blue figure is Francisco, the red one Barnardo, the pale one the Ghost. Two men on the platform, never more. The Ghost is seen only in the last shot, from its first frame on.\nThe fire is the only warm light and comes from the right. Everything else is blue-grey night fog. Faces turned away from the fire fall into shadow.\n\nShots, 30.0 seconds in total\n- 0.0–3.5 s: Wide: a narrow guard platform between battlements and fog. Francisco stands alone with his back to us and looks out over the sea, his halberd upright, one iron brazier burning to his right. A round tower rises out of the fog far behind; its top is empty. Nothing moves but his cloak in the wind and the flames. Sea far below. The last stroke of a great bell dies away. Wind. The fire ticks.\n- 3.5–5.8 s: Barnardo comes out of the dark doorway of the tower, hood up, face in shadow, and stops where the firelight ends. He has seen somebody, but not who. He asks too early: it is the guard's question, and he is not the guard yet. One boot on stone, then nothing. Eyes: Barnardo looks at Francisco. Dialogue: Barnardo: \"Who's there?\"\n- 5.8–10.1 s: Francisco spins round from the parapet. The halberd comes down level, its point towards the stranger off screen left. Fear first, drill second. The point trembles a little and stays up. The butt of the halberd scrapes, cloth snaps. Eyes: Francisco looks at Barnardo. Dialogue: Francisco: \"Nay, answer me. Stand and unfold yourself.\"\n- 10.1–12.8 s: Over Francisco's shoulder and along the shaft: Barnardo stands still and opens both hands, empty, so that they can be seen. The password, said clearly and not too loud. Wind only. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Barnardo: \"Long live the King!\"\n- 12.8–15.2 s: Close on Francisco: he knows the voice and does not trust it yet. At the answer the halberd goes up again. His jaw loosens, his shoulders come down. He breathes out. Eyes: Francisco looks at Barnardo. Dialogue: Francisco: \"Barnardo?\" Barnardo: \"He.\"\n- 15.2–19.5 s: Both men in profile by the fire. Barnardo steps up to him, one arm's length away. Two tired men, no smile. Barnardo's breath shows in the cold. The fire ticks. Steps on stone. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Barnardo: \"'Tis now struck twelve. Get thee to bed, Francisco.\"\n- 19.5–24.7 s: Close on Francisco past Barnardo's hood. His eyes drop for a moment, then come back. He means the last words and is ashamed to have said them. Wind. Almost a whisper. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Francisco: \"For this relief much thanks. 'Tis bitter cold, and I am sick at heart.\"\n- 24.7–30.0 s: Francisco goes off to the left past the camera. Barnardo stays and looks after him. Behind them, small and high on the far tower that was empty before, the Ghost stands, a man in full armour, in the fog. Neither of them sees him. The camera drifts very slowly towards the far tower, as if it had noticed first. The armoured man does not move at all, not even his cloak. Steps going away. Under them the wind drops to nothing. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Barnardo: \"Have you had quiet guard?\" Francisco: \"Not a mouse stirring.\"\n\nReferences\nVideo 1, the previs: use it only for camera, framing, cut points, and where everyone stands, faces and moves. Ignore how anything looks: grey shapes and white name labels are placeholders.\nImage 1: use it only for how Francisco looks. Ignore pose, framing, background and any text.\nImage 2: use it only for how Barnardo looks. Ignore pose, framing, background and any text.\n\nNever\n- Text, captions, labels or watermarks in the picture.",
+  "refs": [
+   "previs/s01_A01.mp4",
+   "refs/francisco.jpg",
+   "refs/barnardo.jpg"
+  ],
+  "inputs": {
+   "A01a": {
+    "blocking": "16l0y1gafue",
+    "camera": "16b363sgkap",
+    "lighting": "1vyi4b0voxw",
+    "art": "1sc9tf3p3el",
+    "styling": "1z1wo3vzins",
+    "sound": "1azr6ij3rcz",
+    "edit": "214q8ahkl0c",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01b": {
+    "blocking": "0ciwezaq4wg",
+    "camera": "0mkjsv8ss0x",
+    "lighting": "1vyi4b0voxw",
+    "art": "0bk9u1ef642",
+    "styling": "289sikue5vu",
+    "sound": "16069wpnu6v",
+    "edit": "26mr0own2bf",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01c": {
+    "blocking": "1pcmnv3qpf9",
+    "camera": "0tpq2p64peb",
+    "lighting": "1vyi4b0voxw",
+    "art": "1sc9tf3p3el",
+    "styling": "1z1wo3vzins",
+    "sound": "05aiiiqz7uc",
+    "edit": "22it6frn390",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01d": {
+    "blocking": "1zlwmfbfyjf",
+    "camera": "14u8p8qd5oh",
+    "lighting": "1vyi4b0voxw",
+    "art": "0bk9u1ef642",
+    "styling": "138l4g5rkdr",
+    "sound": "15o6xo3wt2o",
+    "edit": "1fy97vggbkx",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01e": {
+    "blocking": "0wtjy79v806",
+    "camera": "1rw6sj5qtyj",
+    "lighting": "1vyi4b0voxw",
+    "art": "0c9zu4khdkz",
+    "styling": "1z1wo3vzins",
+    "sound": "1mrx798xewz",
+    "edit": "06eknbu4zfj",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01f": {
+    "blocking": "1ix7b1to0oa",
+    "camera": "29xb8xjt2fr",
+    "lighting": "1vyi4b0voxw",
+    "art": "1azoqqu6zaf",
+    "styling": "138l4g5rkdr",
+    "sound": "0xf0lpn9tnl",
+    "edit": "22it6frn390",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01g": {
+    "blocking": "1plxsleepkj",
+    "camera": "0x3ezve8yqu",
+    "lighting": "1vyi4b0voxw",
+    "art": "0c9zu4khdkz",
+    "styling": "138l4g5rkdr",
+    "sound": "27m4ijshp6c",
+    "edit": "1yxsssxe9xi",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01h": {
+    "blocking": "1xkxv9utgq2",
+    "camera": "2293405kfqx",
+    "lighting": "1vyi4b0voxw",
+    "art": "1azoqqu6zaf",
+    "styling": "2979qpf4hw5",
+    "sound": "1q2t3szborh",
+    "edit": "2d87yrl8x8a",
+    "look": "0zhh9rfm3u2"
+   }
+  },
+  "take": "s01-happywan-r1"
+ }
+]

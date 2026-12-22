@@ -1,0 +1,427 @@
+{
+ "id": "s01",
+ "rev": 39,
+ "duration": 29,
+ "environment": {
+  "background": "#2a2e36",
+  "fog": {
+   "color": "#2a2e36",
+   "density": 0.01
+  },
+  "exposure": 1
+ },
+ "characters": [],
+ "set": [],
+ "props": [],
+ "lights": [],
+ "shots": [
+  {
+   "id": "A01a",
+   "kind": "video",
+   "t0": 0,
+   "t1": 4,
+   "desc": "Before dawn. The wooden deck of an aircraft carrier is crowded with men. A line of pilots stands in a row, white cloth bands around their foreheads with a red circle in the middle. They raise small porcelain cups, tip back their heads and drain them.",
+   "notes": {
+    "camera": "Wide shot. Low, close to the deck planks, slowly tracking from left to right.",
+    "blocking": "Throats move before they drink. Faces are tight. One gulp, and several men draw a sharp breath together. Eyes: Before drinking they all look to screen right, toward the bow. As they drink their faces tip up to the sky. Sound: Sea wind, headbands snapping in it. The men are silent.",
+    "lighting": "Light: Deep blue before sunrise, one thin bright line on the horizon, a few dim deck lamps."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 0,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 0,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "jp-pilots",
+    "carrier"
+   ]
+  },
+  {
+   "id": "A01b",
+   "kind": "video",
+   "t0": 4,
+   "t1": 6,
+   "desc": "Porcelain cups smash on the deck, one after another. Pieces bounce everywhere between several pairs of flight boots.",
+   "notes": {
+    "camera": "Close-up. At floor level, fixed. The camera jolts when the cups hit.",
+    "blocking": "Sound: Porcelain breaking, one cup after another.",
+    "lighting": "Light: Cold blue light along the floor. Each shard gives one white glint."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 4,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 4,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "jp-pilots",
+    "carrier"
+   ]
+  },
+  {
+   "id": "A01c",
+   "kind": "video",
+   "t0": 6,
+   "t1": 9.5,
+   "desc": "Propeller planes rush off the deck one after another, from screen left to screen right, and fly toward the pale light on the horizon.",
+   "notes": {
+    "camera": "Full shot. Low at the edge of the deck. The planes brush past the camera and the camera pans right with them.",
+    "blocking": "Sound: Engines roaring past one by one, near, then far.",
+    "lighting": "Light: The sky ahead of the planes keeps getting brighter. The planes are dark silhouettes."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 6,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 6,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "jp-planes",
+    "carrier"
+   ]
+  },
+  {
+   "id": "A01d",
+   "kind": "video",
+   "t0": 9.5,
+   "t1": 12.5,
+   "desc": "Early morning. The clouds part and a bay appears below, with a row of grey warships at anchor. Everything is quiet and the water is like glass. The shadows of the planes slide over the clouds.",
+   "notes": {
+    "camera": "Extreme wide shot. Aerial, looking down, flying forward and right with the formation, coming out of the clouds.",
+    "blocking": "Sound: Engines muffled by cloud. Silence from the bay.",
+    "lighting": "Light: Fresh gold sunlight on top of the clouds. The bay below is still in pale blue shadow."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 9.5,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 9.5,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "jp-planes",
+    "pearl-harbor"
+   ]
+  },
+  {
+   "id": "A01e",
+   "kind": "video",
+   "t0": 12.5,
+   "t1": 15.5,
+   "desc": "The lead plane in the clouds. The pilot in the cockpit shouts into his microphone. Pilot: \"Tora! Tora! Tora!\"",
+   "notes": {
+    "camera": "Close shot. Flying level outside the cockpit, shaking lightly with the plane, slowly pushing in.",
+    "blocking": "The cords in his neck stand out, his mouth opens as wide as it goes, then he gasps for air. Eyes: He faces screen right and looks at the bay ahead and below. Sound: Wind and engine in the cockpit. He shouts with everything he has, distorted by the microphone.",
+    "lighting": "Light: Sun from ahead at screen right. The shadows of the canopy frame slide back and forth across his face as the plane shakes."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 12.5,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 12.5,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "jp-pilots",
+    "jp-planes"
+   ]
+  },
+  {
+   "id": "A01f",
+   "kind": "video",
+   "t0": 15.5,
+   "t1": 20,
+   "desc": "Sunday morning on a battleship. A Navy band stands in formation. A color guard holds a folded American flag, waiting to raise it at eight o'clock. Some sailors lean on the rail and smoke, others scrub the deck.",
+   "notes": {
+    "camera": "Wide shot. Slowly pushing forward along the deck of a battleship, past the smoking and scrubbing sailors, toward the band.",
+    "blocking": "The smokers bend over laughing. A man scrubbing straightens up and thumps his lower back. The musicians loosen their fingers. Eyes: The band looks at the conductor in front. The two smokers look at each other as they talk. The men scrubbing look down at the deck. Sound: Seagulls, brushes on wood, sailors joking, musicians tuning up.",
+    "lighting": "Light: Clean golden morning light, a very blue sky."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 15.5,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 15.5,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "us-sailors",
+    "pearl-harbor"
+   ]
+  },
+  {
+   "id": "A01g",
+   "kind": "video",
+   "t0": 20,
+   "t1": 23.5,
+   "desc": "The conductor raises his hand and the band lifts the brass to their lips, about to begin the national anthem, when a droning in the sky interrupts them. In the foreground a sailor looks up, the cigarette still in his mouth.",
+   "notes": {
+    "camera": "Medium close shot. Slightly low, slowly pushing in on the sailor with the cigarette.",
+    "blocking": "The conductor's hand stops in mid-air. A trumpeter's cheeks fill, then empty. The sailor narrows his eyes and the cigarette bobs. Eyes: The sailor looks up to the upper left of the frame, where the planes come from. Behind him the musicians lift their heads one after another in the same direction. Sound: Two taps of the baton, half a second of silence, and the drone in the sky growing louder.",
+    "lighting": "Light: Bright morning light. The shadow of a plane sweeps quickly across his face once."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 20,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 20,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "us-sailors",
+    "pearl-harbor"
+   ]
+  },
+  {
+   "id": "A01h",
+   "kind": "video",
+   "t0": 23.5,
+   "t1": 25.5,
+   "desc": "The first bomb drops from under a plane and falls toward the camera, getting bigger and bigger.",
+   "notes": {
+    "camera": "Full shot. From below, then tilting down fast with the bomb to the deck of the battleship.",
+    "blocking": "Sound: The rising whistle of the bomb, cut off dead at the cut.",
+    "lighting": "Light: The bomb is black against the sky. For an instant it covers the sun and the picture darkens."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 23.5,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 23.5,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "jp-planes",
+    "pearl-harbor"
+   ]
+  },
+  {
+   "id": "A01j",
+   "kind": "video",
+   "t0": 25.5,
+   "t1": 29,
+   "desc": "A grey battleship bursts open in the middle. A huge fireball climbs into the sky, black smoke rolls up after it, and the shock wave races over the water toward the camera.",
+   "notes": {
+    "camera": "Extreme wide shot. From the shore across the water. Completely still at first, then the shock wave rocks the camera backward.",
+    "blocking": "Sound: Half a second of complete silence. The fireball comes first, the boom a second later, then a deep roar as the shock wave arrives.",
+    "lighting": "Light: In one instant orange-red fire covers the blue morning."
+   },
+   "camera": {
+    "fov": 40,
+    "pos": {
+     "keys": [
+      {
+       "t": 25.5,
+       "v": [
+        0,
+        1.5,
+        5
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 25.5,
+       "v": [
+        0,
+        1.2,
+        0
+       ]
+      }
+     ]
+    }
+   },
+   "cast": [
+    "us-sailors",
+    "pearl-harbor"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": "A01",
+   "name": "Attack on Pearl Harbor",
+   "shots": [
+    "A01a",
+    "A01b",
+    "A01c",
+    "A01d",
+    "A01e",
+    "A01f",
+    "A01g",
+    "A01h",
+    "A01j"
+   ],
+   "notes": {
+    "lighting": "One morning that keeps getting brighter: deep blue before sunrise on the carrier, gold above the clouds, clear golden light over the harbor. In the last instant orange-red fire covers all of it.",
+    "blocking": "From strain to ease to shock: tight faces on the carrier, a lazy Sunday on the battleship, then the bomb."
+   }
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+[
+ {
+  "id": "a553bdec",
+  "time": "2026-12-22T09:24:11.267Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A01a",
+  "whole": true,
+  "take": "s01-happywan-r1",
+  "layer": null,
+  "t": 0,
+  "x": null,
+  "y": null,
+  "text": "Checked against the plan: all eight cuts sit within a tenth of a second, everyone who should be there is there and only once, faces and clothes match the two character sheets, and the Ghost is on the tower from the first frame of A01h. There is sound where every line should be, but the words and voices still need a person to listen.",
+  "resolvedBy": null
+ },
+ {
+  "id": "3c2d65ba",
+  "time": "2026-12-22T09:24:11.342Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A01a",
+  "take": "s01-happywan-r1",
+  "layer": null,
+  "t": 1,
+  "x": null,
+  "y": null,
+  "text": "The wind spreads Francisco's cloak like a tent, and the figure is so dark that he is hard to read as a man. Ask for a cloak that hangs and only moves at the hem, and a little more light on his back.",
+  "resolvedBy": null
+ },
+ {
+  "id": "d6e73cbc",
+  "time": "2026-12-22T09:24:11.405Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A01c",
+  "take": "s01-happywan-r1",
+  "layer": null,
+  "t": 7.6,
+  "x": null,
+  "y": null,
+  "text": "He has a sword at his belt that is not on his character sheet. His halberd also became a double axe; the sheet has a blade on one side and a hook on the other. The same axe shows in A01a, A01d and A01h.",
+  "resolvedBy": null
+ },
+ {
+  "id": "31a5fb1c",
+  "time": "2026-12-22T09:24:11.465Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A01h",
+  "take": "s01-happywan-r1",
+  "layer": null,
+  "t": 29,
+  "x": null,
+  "y": null,
+  "text": "When Francisco has passed, a dark round shape is left behind Barnardo's hood, like a leftover of the helmet. It stays to the last frame.",
+  "resolvedBy": null
+ }
+]

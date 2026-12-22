@@ -1,0 +1,19 @@
+{
+ "id": "s02",
+ "rev": 1,
+ "duration": 0,
+ "environment": {
+  "background": "#2a2e36",
+  "fog": {
+   "color": "#2a2e36",
+   "density": 0.01
+  },
+  "exposure": 1
+ },
+ "characters": [],
+ "set": [],
+ "props": [],
+ "lights": [],
+ "shots": [],
+ "segments": []
+}

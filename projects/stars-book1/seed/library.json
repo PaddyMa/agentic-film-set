@@ -1,0 +1,285 @@
+[
+ {
+  "id": "vivian",
+  "kind": "character",
+  "name": "Vivienne",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.72,
+   "colors": {
+    "body": "#2b2d33",
+    "head": "#e2bfa4",
+    "face": "#e2bfa4",
+    "hair": "#7a1f2e"
+   },
+   "attach": [
+    "face",
+    "braid"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft Zira Desktop"
+  }
+ },
+ {
+  "id": "elder",
+  "kind": "character",
+  "name": "Old Gentleman",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.72,
+   "colors": {
+    "body": "#3a4a78",
+    "head": "#d9b99c",
+    "face": "#d9b99c"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft David Desktop (high)"
+  }
+ },
+ {
+  "id": "host",
+  "kind": "character",
+  "name": "WWII Boss",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.78,
+   "colors": {
+    "body": "#b39a62",
+    "head": "#c99b74",
+    "face": "#c99b74"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft David Desktop"
+  }
+ },
+ {
+  "id": "ww1",
+  "kind": "character",
+  "name": "WWI Boss",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.8,
+   "colors": {
+    "body": "#6d7678",
+    "head": "#cfa585",
+    "face": "#cfa585"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft David Desktop (deep)"
+  }
+ },
+ {
+  "id": "spy",
+  "kind": "character",
+  "name": "Trench Coat",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.86,
+   "colors": {
+    "body": "#6b4f35",
+    "head": "#dcb898",
+    "face": "#dcb898"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft David Desktop (deep)",
+   "rate": 1.15
+  }
+ },
+ {
+  "id": "puffer",
+  "kind": "character",
+  "name": "Puffer Jacket",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.74,
+   "colors": {
+    "body": "#6b3fa0",
+    "head": "#cfa07c",
+    "face": "#cfa07c"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft David Desktop (high)",
+   "rate": 1.15
+  }
+ },
+ {
+  "id": "boy",
+  "kind": "character",
+  "name": "Satchel",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.7,
+   "colors": {
+    "body": "#5f7a4a",
+    "head": "#e4c2a6",
+    "face": "#e4c2a6"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft Zira Desktop (high)"
+  }
+ },
+ {
+  "id": "cook",
+  "kind": "character",
+  "name": "Cook",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.75,
+   "colors": {
+    "body": "#e8e6df",
+    "head": "#d3a888",
+    "face": "#d3a888"
+   },
+   "attach": [
+    "face"
+   ]
+  },
+  "voice": {
+   "provider": "windows",
+   "voice": "Microsoft David Desktop"
+  }
+ },
+ {
+  "id": "canteen",
+  "kind": "place",
+  "name": "Navy mess hall, Pearl Harbor"
+ },
+ {
+  "id": "leader-a",
+  "kind": "character",
+  "name": "Man in brown",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.76,
+   "colors": {
+    "body": "#565149",
+    "head": "#cda383"
+   },
+   "attach": [
+    "face"
+   ]
+  }
+ },
+ {
+  "id": "leader-b",
+  "kind": "character",
+  "name": "Man in grey",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.76,
+   "colors": {
+    "body": "#454a50",
+    "head": "#cda383"
+   },
+   "attach": [
+    "face"
+   ]
+  }
+ },
+ {
+  "id": "jp-pilots",
+  "kind": "character",
+  "name": "Japanese pilots",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.7,
+   "colors": {
+    "body": "#59605a",
+    "head": "#d8b49a"
+   }
+  }
+ },
+ {
+  "id": "us-sailors",
+  "kind": "character",
+  "name": "US sailors and band",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.7,
+   "colors": {
+    "body": "#59605a",
+    "head": "#d8b49a"
+   }
+  }
+ },
+ {
+  "id": "jp-planes",
+  "kind": "character",
+  "name": "Japanese carrier planes",
+  "figure": {
+   "rig": "object",
+   "body": [
+    {
+     "shape": "box",
+     "size": [
+      0.8,
+      0.7,
+      8
+     ],
+     "pos": [
+      0,
+      0.6,
+      0
+     ],
+     "material": "#4c5350"
+    },
+    {
+     "shape": "box",
+     "size": [
+      10,
+      0.15,
+      1.8
+     ],
+     "pos": [
+      0,
+      0.6,
+      0.6
+     ],
+     "material": "#4c5350"
+    }
+   ]
+  }
+ },
+ {
+  "id": "carrier",
+  "kind": "place",
+  "name": "Carrier deck"
+ },
+ {
+  "id": "pearl-harbor",
+  "kind": "place",
+  "name": "Pearl Harbor bay"
+ }
+]

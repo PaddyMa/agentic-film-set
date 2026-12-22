@@ -1,0 +1,45 @@
+[
+  {
+    "id": "look-live",
+    "layer": "look",
+    "appliesTo": [],
+    "title": "Live action",
+    "images": [],
+    "text": "Live-action film, 35 mm grain, shallow depth of field, low-key night light. Real skin, cloth, fur and wet stone. Cold blue against warm gaslight, fog in the air. The red scan is the strongest colour in the second half. No animation, illustration or CG feel."
+  },
+  {
+    "id": "look-anime",
+    "layer": "look",
+    "appliesTo": [],
+    "title": "Painted anime",
+    "images": [],
+    "text": "Animated film with a painterly finish: thin dark linework, layered shading with visible brushstrokes, soft fog, cold blue against warm gaslight. No photographic or CG feel."
+  },
+  {
+    "id": "gliese-live",
+    "layer": "styling",
+    "appliesTo": ["gliese"],
+    "title": "Gliese",
+    "images": ["refs/gliese-live.jpg"],
+    "look": "look-live",
+    "text": "170 cm, slim. Dark brown hair in one loose braid down her back, bright blue eyes, a little pale. White ankle-length cotton nightgown with a high ruffled collar, open charcoal wool overcoat one size too big, worn brown lace-up boots."
+  },
+  {
+    "id": "effie-live",
+    "layer": "styling",
+    "appliesTo": ["effie"],
+    "title": "Effie",
+    "images": ["refs/effie-live.jpg"],
+    "look": "look-live",
+    "text": "148 cm, small and slight. Patched grey-brown hooded cloak, frayed at the hem. The hood stays up: the face is in shadow, only two amber eyes show. A long, thick silver-grey tail with real fur."
+  },
+  {
+    "id": "alley-place",
+    "layer": "art",
+    "appliesTo": ["alley"],
+    "title": "The alley",
+    "images": [],
+    "text": "London, 1888, a foggy winter night. A very narrow back alley between tall soot-black brick walls, wet uneven cobbles with puddles, rotten boards and rubbish along the walls, a 3 m brick wall closing the far end with old crates stacked against it. Chimneys and roofs beyond."
+  },
+  {"id":"drone-design","layer":"art","appliesTo":["drone"],"title":"Drone","images":[],"text":null}
+]

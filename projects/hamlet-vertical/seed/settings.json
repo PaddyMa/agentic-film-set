@@ -1,0 +1,62 @@
+[
+ {
+  "id": "look",
+  "layer": "look",
+  "appliesTo": [],
+  "title": "Cold and quiet",
+  "text": "Live action, photographed on a real location at night. Natural skin, cold breath, fine grain, muted colours: blue-grey fog against one orange fire. Medieval Denmark, worn and practical, nothing ornamental.",
+  "images": []
+ },
+ {
+  "id": "francisco-costume",
+  "layer": "styling",
+  "appliesTo": [
+   "francisco"
+  ],
+  "title": "Francisco",
+  "text": "A soldier in his fifties, weathered face, short grey-brown beard, tired eyes. Plain steel helmet with a narrow brim, slate-blue wool cloak over a padded jacket, leather belt, high boots. Carries a halberd, a long wooden shaft with axe blade and spike. The halberd has one axe blade, a hook behind it and a spike on top. No sword.",
+  "images": [
+   "refs/francisco.jpg"
+  ]
+ },
+ {
+  "id": "barnardo-costume",
+  "layer": "styling",
+  "appliesTo": [
+   "barnardo"
+  ],
+  "title": "Barnardo",
+  "text": "A soldier in his thirties, broad, dark moustache, watchful. Dark red wool cloak with the hood up, padded jacket, leather belt, high boots. No weapon in his hands.",
+  "images": [
+   "refs/barnardo.jpg"
+  ]
+ },
+ {
+  "id": "ghost-costume",
+  "layer": "styling",
+  "appliesTo": [
+   "ghost"
+  ],
+  "title": "The Ghost",
+  "text": "The dead King: tall, white beard, full plate armour of an older fashion, pale and without shine, a long pale cloak. Solid like a living man, not transparent and not glowing.",
+  "images": []
+ },
+ {
+  "id": "platform-look",
+  "layer": "art",
+  "appliesTo": [
+   "platform"
+  ],
+  "title": "The guard platform at Elsinore",
+  "text": "A Danish sea fortress: rough grey granite, worn edges, damp from the fog, moss in the joints. One iron brazier with a wood fire. The sea is heard, not seen.",
+  "images": []
+ },
+ {
+  "id": "voices",
+  "layer": "sound",
+  "appliesTo": [],
+  "title": "Voices",
+  "text": "Both speak English with quiet British voices, close and unprojected, as people speak at night. Francisco: low, rough, slow. Barnardo: deeper, firm, a little faster. No music.",
+  "images": []
+ }
+]

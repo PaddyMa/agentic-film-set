@@ -1,0 +1,33 @@
+node_modules/
+dist/
+.env*
+.render/
+
+# Why the server stopped, one line per start and stop
+logs/
+
+# Services of your own that Film Set may call. See docs/PROVIDERS.md
+providers.json
+
+# Your own projects stay on this machine. Only the demos that come with Film Set are in the repository.
+projects/.trash/
+projects/*/
+!projects/stars-book1/
+!projects/hamlet/
+!projects/hamlet-vertical/
+!projects/alley/
+!projects/illustrations/
+
+# Working files of the demos. A demo starts from its seed/ and can be reset at any time.
+projects/*/*.*
+projects/*/.*/
+projects/*/inbox/
+projects/*/exports/
+projects/*/scenes/
+projects/*/undo/
+
+# Original clips are a separate download, see docs/SETUP.md
+projects/*/media/originals/
+
+# Small pictures of single shots, made again when somebody looks
+projects/*/media/thumbs/*/*__*.jpg

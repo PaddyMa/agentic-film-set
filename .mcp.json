@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "film-set": {
+      "command": "node",
+      "args": ["mcp/index.ts"],
+      "env": { "FILMSET_NAME": "claude" }
+    }
+  }
+}

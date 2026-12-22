@@ -1,0 +1,1173 @@
+[
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/live-happywan-1.mp4",
+  "original": "originals/s01/live-happywan-1.mp4",
+  "duration": 11.042,
+  "thumb": "thumbs/live-happywan-1.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": "Import",
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "1xp4cxu591h",
+    "edit": "0yoszj4qvsa",
+    "look": "0elnzmsytt1"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "1xp4cxu591h",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "1xp4cxu591h",
+    "edit": "05997a870pf",
+    "look": "0elnzmsytt1"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "18wzm1yvdqt",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "0k26fchmu96",
+    "edit": "05997a870pf",
+    "look": "0elnzmsytt1"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "18wzm1yvdqt",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "18wzm1yvdqt",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "0yl74qfdl9t",
+    "edit": "1oq5k635ru0",
+    "look": "0elnzmsytt1"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "18wzm1yvdqt",
+    "edit": "22cyrurxrsv",
+    "look": "0elnzmsytt1"
+   }
+  },
+  "id": "live-happywan-1",
+  "model": "HappyWan",
+  "look": "look-live",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 2.625
+   },
+   {
+    "shot": "S2",
+    "in": 2.625,
+    "out": 3.333
+   },
+   {
+    "shot": "S3",
+    "in": 3.333,
+    "out": 4.333
+   },
+   {
+    "shot": "S4",
+    "in": 4.333,
+    "out": 5.042
+   },
+   {
+    "shot": "S5",
+    "in": 5.042,
+    "out": 6.042
+   },
+   {
+    "shot": "S6",
+    "in": 6.042,
+    "out": 6.708
+   },
+   {
+    "shot": "S7",
+    "in": 6.708,
+    "out": 7.458
+   },
+   {
+    "shot": "S8",
+    "in": 7.458,
+    "out": 9.042
+   },
+   {
+    "shot": "S9",
+    "in": 9.042,
+    "out": 11.042
+   }
+  ]
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/live-seedance-1.mp4",
+  "original": "originals/s01/live-seedance-1.mov",
+  "duration": 11.042,
+  "thumb": "thumbs/live-seedance-1.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": "Import",
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "1xp4cxu591h",
+    "edit": "0yoszj4qvsa",
+    "look": "0elnzmsytt1"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "1xp4cxu591h",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "1xp4cxu591h",
+    "edit": "05997a870pf",
+    "look": "0elnzmsytt1"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "18wzm1yvdqt",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "0k26fchmu96",
+    "edit": "05997a870pf",
+    "look": "0elnzmsytt1"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "18wzm1yvdqt",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "18wzm1yvdqt",
+    "edit": "13aiydkkxcz",
+    "look": "0elnzmsytt1"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "0yl74qfdl9t",
+    "edit": "1oq5k635ru0",
+    "look": "0elnzmsytt1"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "18wzm1yvdqt",
+    "edit": "22cyrurxrsv",
+    "look": "0elnzmsytt1"
+   }
+  },
+  "id": "live-seedance-1",
+  "model": "Seedance 2.6",
+  "look": "look-live",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 2.458
+   },
+   {
+    "shot": "S2",
+    "in": 2.458,
+    "out": 3.333
+   },
+   {
+    "shot": "S3",
+    "in": 3.333,
+    "out": 4.292
+   },
+   {
+    "shot": "S4",
+    "in": 4.292,
+    "out": 4.958
+   },
+   {
+    "shot": "S5",
+    "in": 4.958,
+    "out": 6.042
+   },
+   {
+    "shot": "S6",
+    "in": 6.042,
+    "out": 6.75
+   },
+   {
+    "shot": "S7",
+    "in": 6.75,
+    "out": 7.458
+   },
+   {
+    "shot": "S8",
+    "in": 7.458,
+    "out": 9.042
+   },
+   {
+    "shot": "S9",
+    "in": 9.042,
+    "out": 11.042
+   }
+  ]
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/anime-seedance-1.mp4",
+  "original": "originals/s01/anime-seedance-1.mov",
+  "duration": 11.042,
+  "thumb": "thumbs/anime-seedance-1.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": null,
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "26ltljhgm6o",
+    "edit": "0yoszj4qvsa",
+    "look": "0aa99636f7c"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "26ltljhgm6o",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "26ltljhgm6o",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "12kc4j6x9qn",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "1np1fvvkijb",
+    "edit": "1oq5k635ru0",
+    "look": "0aa99636f7c"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "15c6dw3mi9m",
+    "edit": "22cyrurxrsv",
+    "look": "0aa99636f7c"
+   }
+  },
+  "id": "anime-seedance-1",
+  "model": "Seedance (version not recorded)",
+  "look": "look-anime",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 1.458
+   },
+   {
+    "shot": null,
+    "in": 1.458,
+    "out": 2.625
+   },
+   {
+    "shot": "S2",
+    "in": 2.625,
+    "out": 3.292
+   },
+   {
+    "shot": "S3",
+    "in": 3.292,
+    "out": 4.292
+   },
+   {
+    "shot": "S4",
+    "in": 4.292,
+    "out": 5
+   },
+   {
+    "shot": "S5",
+    "in": 5,
+    "out": 6
+   },
+   {
+    "shot": "S6",
+    "in": 6,
+    "out": 6.667
+   },
+   {
+    "shot": "S7",
+    "in": 6.667,
+    "out": 7.333
+   },
+   {
+    "shot": "S8",
+    "in": 7.333,
+    "out": 9
+   },
+   {
+    "shot": "S9",
+    "in": 9,
+    "out": 11.042
+   }
+  ],
+  "note": "The model added a side angle of the lunge before S2."
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/anime-seedance-2.mp4",
+  "original": "originals/s01/anime-seedance-2.mov",
+  "duration": 11.042,
+  "thumb": "thumbs/anime-seedance-2.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": null,
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "26ltljhgm6o",
+    "edit": "0yoszj4qvsa",
+    "look": "0aa99636f7c"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "26ltljhgm6o",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "26ltljhgm6o",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "12kc4j6x9qn",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "1np1fvvkijb",
+    "edit": "1oq5k635ru0",
+    "look": "0aa99636f7c"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "15c6dw3mi9m",
+    "edit": "22cyrurxrsv",
+    "look": "0aa99636f7c"
+   }
+  },
+  "id": "anime-seedance-2",
+  "model": "Seedance (version not recorded)",
+  "look": "look-anime",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 2.625
+   },
+   {
+    "shot": "S2",
+    "in": 2.625,
+    "out": 3.292
+   },
+   {
+    "shot": "S3",
+    "in": 3.292,
+    "out": 4.292
+   },
+   {
+    "shot": "S4",
+    "in": 4.292,
+    "out": 5
+   },
+   {
+    "shot": "S5",
+    "in": 5,
+    "out": 6
+   },
+   {
+    "shot": "S6",
+    "in": 6,
+    "out": 6.75
+   },
+   {
+    "shot": "S7",
+    "in": 6.75,
+    "out": 7.417
+   },
+   {
+    "shot": "S8",
+    "in": 7.417,
+    "out": 9
+   },
+   {
+    "shot": "S9",
+    "in": 9,
+    "out": 11.042
+   }
+  ]
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/anime-seedance-3.mp4",
+  "original": "originals/s01/anime-seedance-3.mov",
+  "duration": 5.042,
+  "thumb": "thumbs/anime-seedance-3.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": null,
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "26ltljhgm6o",
+    "edit": "0yoszj4qvsa",
+    "look": "0aa99636f7c"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "26ltljhgm6o",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "26ltljhgm6o",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "12kc4j6x9qn",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   }
+  },
+  "id": "anime-seedance-3",
+  "model": "Seedance (version not recorded)",
+  "look": "look-anime",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 1.458
+   },
+   {
+    "shot": "S2",
+    "in": 1.458,
+    "out": 2.042
+   },
+   {
+    "shot": "S3",
+    "in": 2.042,
+    "out": 2.583
+   },
+   {
+    "shot": "S4",
+    "in": 2.583,
+    "out": 3.208
+   },
+   {
+    "shot": "S5",
+    "in": 3.208,
+    "out": 4.042
+   },
+   {
+    "shot": "S6",
+    "in": 4.042,
+    "out": 4.375
+   },
+   {
+    "shot": "S7",
+    "in": 4.375,
+    "out": 4.958
+   }
+  ],
+  "note": "A 5 second version of the whole scene. S8 and S9 are missing."
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/anime-seedance-4.mp4",
+  "original": "originals/s01/anime-seedance-4.mov",
+  "duration": 11.042,
+  "thumb": "thumbs/anime-seedance-4.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": null,
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "26ltljhgm6o",
+    "edit": "0yoszj4qvsa",
+    "look": "0aa99636f7c"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "26ltljhgm6o",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "26ltljhgm6o",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "12kc4j6x9qn",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "1np1fvvkijb",
+    "edit": "1oq5k635ru0",
+    "look": "0aa99636f7c"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "15c6dw3mi9m",
+    "edit": "22cyrurxrsv",
+    "look": "0aa99636f7c"
+   }
+  },
+  "id": "anime-seedance-4",
+  "model": "Seedance (version not recorded)",
+  "look": "look-anime",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 1.458
+   },
+   {
+    "shot": "S2",
+    "in": 1.458,
+    "out": 2.625
+   },
+   {
+    "shot": "S3",
+    "in": 2.625,
+    "out": 3.458
+   },
+   {
+    "shot": "S4",
+    "in": 3.458,
+    "out": 4.292
+   },
+   {
+    "shot": "S5",
+    "in": 4.292,
+    "out": 5.958
+   },
+   {
+    "shot": "S6",
+    "in": 5.958,
+    "out": 6.667
+   },
+   {
+    "shot": "S7",
+    "in": 6.667,
+    "out": 7.292
+   },
+   {
+    "shot": "S8",
+    "in": 7.292,
+    "out": 8.958
+   },
+   {
+    "shot": "S9",
+    "in": 8.958,
+    "out": 11.042
+   }
+  ],
+  "note": "S2 starts more than a second early and is shot from the side."
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/anime-seedance-draft.mp4",
+  "original": null,
+  "duration": 11.042,
+  "thumb": "thumbs/anime-seedance-draft.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": null,
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "26ltljhgm6o",
+    "edit": "0yoszj4qvsa",
+    "look": "0aa99636f7c"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "26ltljhgm6o",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "26ltljhgm6o",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "12kc4j6x9qn",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "1np1fvvkijb",
+    "edit": "1oq5k635ru0",
+    "look": "0aa99636f7c"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "15c6dw3mi9m",
+    "edit": "22cyrurxrsv",
+    "look": "0aa99636f7c"
+   }
+  },
+  "id": "anime-seedance-draft",
+  "model": "Seedance 2.5 draft",
+  "look": "look-anime",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 1.458
+   },
+   {
+    "shot": null,
+    "in": 1.458,
+    "out": 2.625
+   },
+   {
+    "shot": "S2",
+    "in": 2.625,
+    "out": 3.292
+   },
+   {
+    "shot": "S3",
+    "in": 3.292,
+    "out": 4.292
+   },
+   {
+    "shot": "S4",
+    "in": 4.292,
+    "out": 4.958
+   },
+   {
+    "shot": "S5",
+    "in": 4.958,
+    "out": 6
+   },
+   {
+    "shot": "S6",
+    "in": 6,
+    "out": 6.708
+   },
+   {
+    "shot": "S7",
+    "in": 6.708,
+    "out": 7.375
+   },
+   {
+    "shot": "S8",
+    "in": 7.375,
+    "out": 9
+   },
+   {
+    "shot": "S9",
+    "in": 9,
+    "out": 11.042
+   }
+  ],
+  "note": "480p draft. The model added a side angle of the lunge before S2."
+ },
+ {
+  "t0": 0,
+  "t1": 10.5,
+  "file": "takes/anime-unknown-1.mp4",
+  "original": null,
+  "duration": 11.042,
+  "thumb": "thumbs/anime-unknown-1.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": null,
+  "inputs": {
+   "S1": {
+    "blocking": "19fmmyvksd9",
+    "camera": "0ss6tu08ltl",
+    "lighting": "1o38ochux6i",
+    "art": "0r1rfx57ifo",
+    "styling": "26ltljhgm6o",
+    "edit": "0yoszj4qvsa",
+    "look": "0aa99636f7c"
+   },
+   "S2": {
+    "blocking": "273ywu23071",
+    "camera": "0kopvv54y3j",
+    "lighting": "2384ld6x41n",
+    "art": "0a5b5mnq6yp",
+    "styling": "26ltljhgm6o",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S3": {
+    "blocking": "01fkxxyx8l6",
+    "camera": "0x2wp0m0j75",
+    "lighting": "071kvhan55r",
+    "art": "04z9wzvj21f",
+    "styling": "26ltljhgm6o",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S4": {
+    "blocking": "0n6msv3kpeq",
+    "camera": "00dz2bs1zpp",
+    "lighting": "2384ld6x41n",
+    "art": "0n9nz2ckk53",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S5": {
+    "blocking": "17qmnailwr5",
+    "camera": "082xpvmtxsh",
+    "lighting": "0gzqjnetu6y",
+    "art": "1diy9zghvg4",
+    "styling": "12kc4j6x9qn",
+    "edit": "05997a870pf",
+    "look": "0aa99636f7c"
+   },
+   "S6": {
+    "blocking": "13o72enmhu2",
+    "camera": "01rdngcmcnl",
+    "lighting": "28mm99rji0u",
+    "art": "06fezd1g523",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S7": {
+    "blocking": "0y7skf1wgie",
+    "camera": "01d9wowvcce",
+    "lighting": "0yo6qt3tayt",
+    "art": "1tmzk6na3se",
+    "styling": "15c6dw3mi9m",
+    "edit": "13aiydkkxcz",
+    "look": "0aa99636f7c"
+   },
+   "S8": {
+    "blocking": "1k2sicpr4ai",
+    "camera": "0inkgvm77z4",
+    "lighting": "2et0rffzsls",
+    "art": "2f0vqz2ajux",
+    "styling": "1np1fvvkijb",
+    "edit": "1oq5k635ru0",
+    "look": "0aa99636f7c"
+   },
+   "S9": {
+    "blocking": "19zyzn7dxrn",
+    "camera": "17cdmlob09j",
+    "lighting": "051x1uit3ld",
+    "art": "248nct31ifx",
+    "styling": "15c6dw3mi9m",
+    "edit": "22cyrurxrsv",
+    "look": "0aa99636f7c"
+   }
+  },
+  "id": "anime-unknown-1",
+  "model": "HappyWan",
+  "look": "look-anime",
+  "cuts": [
+   {
+    "shot": "S1",
+    "in": 0,
+    "out": 1.625
+   },
+   {
+    "shot": "S2",
+    "in": 1.625,
+    "out": 2.625
+   },
+   {
+    "shot": "S3",
+    "in": 2.625,
+    "out": 3.333
+   },
+   {
+    "shot": "S4",
+    "in": 3.333,
+    "out": 4.333
+   },
+   {
+    "shot": "S5",
+    "in": 4.333,
+    "out": 5.042
+   },
+   {
+    "shot": "S6",
+    "in": 5.042,
+    "out": 6
+   },
+   {
+    "shot": "S7",
+    "in": 6,
+    "out": 6.708
+   },
+   {
+    "shot": "S8",
+    "in": 6.708,
+    "out": 7.417
+   },
+   {
+    "shot": "S9",
+    "in": 7.417,
+    "out": 11.042
+   }
+  ],
+  "note": "Every shot after S1 lands one slot early. Cutting it by the planned times would file each piece under the wrong shot."
+ }
+]

@@ -1,0 +1,76 @@
+[
+ {
+  "t0": 0,
+  "t1": 1,
+  "file": null,
+  "original": null,
+  "duration": null,
+  "thumb": null,
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": "Import",
+  "inputs": {
+   "P1": {
+    "blocking": "1eafj53yjxq",
+    "camera": "1p36lfx81hm",
+    "lighting": "099vu765z74",
+    "art": "1s1ull2uf02",
+    "styling": "0s2az0vn3o4",
+    "edit": "05997a870pf",
+    "look": "1mgqo80siyq"
+   }
+  },
+  "id": "ch14-first",
+  "model": null,
+  "look": "look-novel",
+  "cuts": [
+   {
+    "shot": "P1",
+    "in": 0,
+    "out": 1
+   }
+  ],
+  "note": "The first version. Best acting, but the carriage looked like a tram and stood across the lane. The picture was not kept."
+ },
+ {
+  "t0": 0,
+  "t1": 1,
+  "file": "takes/ch14-final.jpg",
+  "original": null,
+  "duration": null,
+  "thumb": "thumbs/ch14-final.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": "Import",
+  "inputs": {
+   "P1": {
+    "blocking": "1eafj53yjxq",
+    "camera": "1p36lfx81hm",
+    "lighting": "099vu765z74",
+    "art": "1s1ull2uf02",
+    "styling": "0s2az0vn3o4",
+    "edit": "05997a870pf",
+    "look": "1mgqo80siyq"
+   }
+  },
+  "id": "ch14-final",
+  "model": null,
+  "look": "look-novel",
+  "cuts": [
+   {
+    "shot": "P1",
+    "in": 0,
+    "out": 1
+   }
+  ],
+  "note": "Made with eight references. The previs decided camera, street and places; an earlier version decided only acting and paint style."
+ }
+]

@@ -1,0 +1,11 @@
+[
+  {"id":"gliese","kind":"character","name":"Gliese"},
+  {"id":"effie","kind":"character","name":"Effie"},
+  {"id":"rob","kind":"character","name":"Rob"},
+  {"id":"heckler","kind":"character","name":"Heckler"},
+  {"id":"dog-man-1","kind":"character","name":"Dog man 1"},
+  {"id":"dog-man-2","kind":"character","name":"Dog man 2"},
+  {"id":"white-woman","kind":"character","name":"White woman"},
+  {"id":"old-clothes-street","kind":"place","name":"Old Clothes Street"},
+  {"id":"arch-market","kind":"place","name":"The market in the arch"}
+]

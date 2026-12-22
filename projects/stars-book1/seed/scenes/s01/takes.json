@@ -1,0 +1,231 @@
+[
+ {
+  "id": "s01-happywan-lovart-r1",
+  "t0": 0,
+  "t1": 29,
+  "file": "takes/s01/s01-happywan-lovart-r1.mp4",
+  "original": "originals/s01/s01-happywan-lovart-r1.mp4",
+  "duration": 29.042,
+  "thumb": "thumbs/s01/s01-happywan-lovart-r1.jpg",
+  "look": "look-live",
+  "model": "HappyWan",
+  "prompt": "Generate a 29-second live-action film clip with 9 shots joined by hard cuts. December 1941, an aircraft carrier in the Pacific and Pearl Harbor.\n\nLive-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy.\n\nPEOPLE AND THINGS\nPilots: adult men in brown flight suits with fur collars, leather flying helmets with the ear flaps up, a white cloth band around the forehead with one red circle in the middle. Every face is different, all of them ordinary invented people.\nCarrier planes: single-engine propeller planes of 1941, dark grey-green, framed glass canopies, no numbers or text on the fuselage.\nSailors: adult men in white US Navy uniforms of 1941 with small round white caps. The band wears the same white uniform and carries brass instruments and drums.\nBattleships: grey, tripod masts, big gun turrets, wooden aft decks scrubbed bright.\nThe planes fly toward screen right in every shot.\n\nSHOTS\nThe seconds given count from the start of that shot.\n\n[0–4s, Wide shot] Before dawn. The wooden deck of an aircraft carrier is crowded with men. A line of pilots stands in a row, white cloth bands around their foreheads with a red circle in the middle. They raise small porcelain cups, tip back their heads and drain them.\nCamera: Low, close to the deck planks, slowly tracking from left to right.\nActing: Throats move before they drink. Faces are tight. One gulp, and several men draw a sharp breath together.\nEyes: Before drinking they all look to screen right, toward the bow. As they drink their faces tip up to the sky.\nLight: Deep blue before sunrise, one thin bright line on the horizon, a few dim deck lamps.\nSound: Sea wind, headbands snapping in it. The men are silent.\n\n[4–6s, Close-up] Porcelain cups smash on the deck, one after another. Pieces bounce everywhere between several pairs of flight boots.\nCamera: At floor level, fixed. The camera jolts when the cups hit.\nLight: Cold blue light along the floor. Each shard gives one white glint.\nSound: Porcelain breaking, one cup after another.\n\n[6–9.5s, Full shot] Propeller planes rush off the deck one after another, from screen left to screen right, and fly toward the pale light on the horizon.\nCamera: Low at the edge of the deck. The planes brush past the camera and the camera pans right with them.\nLight: The sky ahead of the planes keeps getting brighter. The planes are dark silhouettes.\nSound: Engines roaring past one by one, near, then far.\n\n[9.5–12.5s, Extreme wide shot] Early morning. The clouds part and a bay appears below, with a row of grey warships at anchor. Everything is quiet and the water is like glass. The shadows of the planes slide over the clouds.\nCamera: Aerial, looking down, flying forward and right with the formation, coming out of the clouds.\nLight: Fresh gold sunlight on top of the clouds. The bay below is still in pale blue shadow.\nSound: Engines muffled by cloud. Silence from the bay.\n\n[12.5–15.5s, Close shot] The lead plane in the clouds. The pilot in the cockpit shouts into his microphone. Pilot: \"Tora! Tora! Tora!\"\nCamera: Flying level outside the cockpit, shaking lightly with the plane, slowly pushing in.\nActing: The cords in his neck stand out, his mouth opens as wide as it goes, then he gasps for air.\nEyes: He faces screen right and looks at the bay ahead and below.\nLight: Sun from ahead at screen right. The shadows of the canopy frame slide back and forth across his face as the plane shakes.\nSound: Wind and engine in the cockpit. He shouts with everything he has, distorted by the microphone.\n\n[15.5–20s, Wide shot] Sunday morning on a battleship. A Navy band stands in formation. A color guard holds a folded American flag, waiting to raise it at eight o'clock. Some sailors lean on the rail and smoke, others scrub the deck.\nCamera: Slowly pushing forward along the deck of a battleship, past the smoking and scrubbing sailors, toward the band.\nActing: The smokers bend over laughing. A man scrubbing straightens up and thumps his lower back. The musicians loosen their fingers.\nEyes: The band looks at the conductor in front. The two smokers look at each other as they talk. The men scrubbing look down at the deck.\nLight: Clean golden morning light, a very blue sky.\nSound: Seagulls, brushes on wood, sailors joking, musicians tuning up.\n\n[20–23.5s, Medium close shot] The conductor raises his hand and the band lifts the brass to their lips, about to begin the national anthem, when a droning in the sky interrupts them. In the foreground a sailor looks up, the cigarette still in his mouth.\nCamera: Slightly low, slowly pushing in on the sailor with the cigarette.\nActing: The conductor's hand stops in mid-air. A trumpeter's cheeks fill, then empty. The sailor narrows his eyes and the cigarette bobs.\nEyes: The sailor looks up to the upper left of the frame, where the planes come from. Behind him the musicians lift their heads one after another in the same direction.\nLight: Bright morning light. The shadow of a plane sweeps quickly across his face once.\nSound: Two taps of the baton, half a second of silence, and the drone in the sky growing louder.\n\n[23.5–25.5s, Full shot] The first bomb drops from under a plane and falls toward the camera, getting bigger and bigger.\nCamera: From below, then tilting down fast with the bomb to the deck of the battleship.\nLight: The bomb is black against the sky. For an instant it covers the sun and the picture darkens.\nSound: The rising whistle of the bomb, cut off dead at the cut.\n\n[25.5–29s, Extreme wide shot] A grey battleship bursts open in the middle. A huge fireball climbs into the sky, black smoke rolls up after it, and the shock wave races over the water toward the camera.\nCamera: From the shore across the water. Completely still at first, then the shock wave rocks the camera backward.\nLight: In one instant orange-red fire covers the blue morning.\nSound: Half a second of complete silence. The fireball comes first, the boom a second later, then a deep roar as the shock wave arrives.\n\nThe pilot's shout is Japanese, in the distortion of a cockpit microphone. The last shot shows only the ship and the fire, with no people in sight. The picture carries no subtitles, name tags or other text. The sound is only voices, sound from the place itself and the distant war. No music, no narration.",
+  "refs": [],
+  "seed": null,
+  "cost": 0,
+  "cuts": [
+   {
+    "shot": "A01a",
+    "in": 0,
+    "out": 4.042
+   },
+   {
+    "shot": "A01b",
+    "in": 4.042,
+    "out": 6.083
+   },
+   {
+    "shot": "A01c",
+    "in": 6.083,
+    "out": 9.542
+   },
+   {
+    "shot": "A01d",
+    "in": 9.542,
+    "out": 12.542
+   },
+   {
+    "shot": "A01e",
+    "in": 12.542,
+    "out": 15.542
+   },
+   {
+    "shot": "A01f",
+    "in": 15.542,
+    "out": 20.042
+   },
+   {
+    "shot": "A01g",
+    "in": 20.042,
+    "out": 23.583
+   },
+   {
+    "shot": "A01h",
+    "in": 23.583,
+    "out": 25.542
+   },
+   {
+    "shot": "A01j",
+    "in": 25.542,
+    "out": 29.042
+   }
+  ],
+  "note": "Generated on Lovart, HappyWan, 720P, English dialogue. One generation, first take.",
+  "inputs": {
+   "A01a": {
+    "blocking": "27b5if08zx2",
+    "camera": "2875mrrqk6p",
+    "lighting": "08yu34f41jo",
+    "art": "1yva47kdgxs",
+    "styling": "0977hl91e4i",
+    "sound": "0ut0dmqdavc",
+    "edit": "0n3wgak3am7",
+    "look": "0a87tvla340"
+   },
+   "A01b": {
+    "blocking": "08ttf396a4g",
+    "camera": "16ww9ehnicn",
+    "lighting": "14dqk3ry3uf",
+    "art": "1yva47kdgxs",
+    "styling": "0977hl91e4i",
+    "sound": "0ut0dmqdavc",
+    "edit": "28k8w92nvnf",
+    "look": "0a87tvla340"
+   },
+   "A01c": {
+    "blocking": "0h22xmka7be",
+    "camera": "17svs7w2tcc",
+    "lighting": "1iatmjkpktx",
+    "art": "1yva47kdgxs",
+    "styling": "1uhpctn4ufd",
+    "sound": "0ut0dmqdavc",
+    "edit": "214q8ahkl0c",
+    "look": "0a87tvla340"
+   },
+   "A01d": {
+    "blocking": "07s2lw3e529",
+    "camera": "1h7n9ncklk1",
+    "lighting": "24xc0cpx51k",
+    "art": "2dyya6civhp",
+    "styling": "1uhpctn4ufd",
+    "sound": "0ut0dmqdavc",
+    "edit": "1kwiuezxna8",
+    "look": "0a87tvla340"
+   },
+   "A01e": {
+    "blocking": "25e4ohbt7yk",
+    "camera": "1l8829qq2j7",
+    "lighting": "1baf6t7kiqv",
+    "art": "14s5mb8y12u",
+    "styling": "0gzj69wxw0e",
+    "sound": "0ut0dmqdavc",
+    "edit": "1kwiuezxna8",
+    "look": "0a87tvla340"
+   },
+   "A01f": {
+    "blocking": "1ar8yhjjkeh",
+    "camera": "247hktu04tj",
+    "lighting": "1kvf3tw7mq2",
+    "art": "2dyya6civhp",
+    "styling": "16787ng50el",
+    "sound": "0ut0dmqdavc",
+    "edit": "10v7k2f11ci",
+    "look": "0a87tvla340"
+   },
+   "A01g": {
+    "blocking": "19funm4xmqx",
+    "camera": "290egfbmbo9",
+    "lighting": "04i8hwswcmt",
+    "art": "2dyya6civhp",
+    "styling": "16787ng50el",
+    "sound": "0ut0dmqdavc",
+    "edit": "214q8ahkl0c",
+    "look": "0a87tvla340"
+   },
+   "A01h": {
+    "blocking": "1mxpz5fqsqv",
+    "camera": "1nx53duskhi",
+    "lighting": "0pi6xz3qnaa",
+    "art": "2dyya6civhp",
+    "styling": "1uhpctn4ufd",
+    "sound": "0ut0dmqdavc",
+    "edit": "28k8w92nvnf",
+    "look": "0a87tvla340"
+   },
+   "A01j": {
+    "blocking": "0v6oath4paj",
+    "camera": "11fw3gofwfw",
+    "lighting": "236iclkuaa9",
+    "art": "2dyya6civhp",
+    "styling": "16787ng50el",
+    "sound": "0ut0dmqdavc",
+    "edit": "214q8ahkl0c",
+    "look": "0a87tvla340"
+   }
+  },
+  "createdBy": "claude",
+  "request": "715c5f53",
+  "cutsConfirmedBy": null,
+  "via": "Lovart (MCP)"
+ },
+ {
+  "id": "s01-happywan-r1",
+  "t0": 0,
+  "t1": 29,
+  "file": "takes/s01/s01-happywan-r1.mp4",
+  "original": "originals/s01/s01-happywan-r1.mp4",
+  "duration": 29.042,
+  "thumb": "thumbs/s01/s01-happywan-r1.jpg",
+  "look": "look-live",
+  "model": "HappyWan",
+  "prompt": "Generate a 29-second live-action film clip with 9 shots joined by hard cuts. December 1941, an aircraft carrier in the Pacific and Pearl Harbor.\n\nLive-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy.\n\nPEOPLE AND THINGS\nPilots: adult men in brown flight suits with fur collars, leather flying helmets with the ear flaps up, a white cloth band around the forehead with one red circle in the middle. Every face is different, all of them ordinary invented people.\nCarrier planes: single-engine propeller planes of 1941, dark grey-green, framed glass canopies, no numbers or text on the fuselage.\nSailors: adult men in white US Navy uniforms of 1941 with small round white caps. The band wears the same white uniform and carries brass instruments and drums.\nBattleships: grey, tripod masts, big gun turrets, wooden aft decks scrubbed bright.\nThe planes fly toward screen right in every shot.\n\nSHOTS\nThe seconds given count from the start of that shot.\n\n[0–4s, Wide shot] Before dawn. The wooden deck of an aircraft carrier is crowded with men. A line of pilots stands in a row, white cloth bands around their foreheads with a red circle in the middle. They raise small porcelain cups, tip back their heads and drain them.\nCamera: Low, close to the deck planks, slowly tracking from left to right.\nActing: Throats move before they drink. Faces are tight. One gulp, and several men draw a sharp breath together.\nEyes: Before drinking they all look to screen right, toward the bow. As they drink their faces tip up to the sky.\nLight: Deep blue before sunrise, one thin bright line on the horizon, a few dim deck lamps.\nSound: Sea wind, headbands snapping in it. The men are silent.\n\n[4–6s, Close-up] Porcelain cups smash on the deck, one after another. Pieces bounce everywhere between several pairs of flight boots.\nCamera: At floor level, fixed. The camera jolts when the cups hit.\nLight: Cold blue light along the floor. Each shard gives one white glint.\nSound: Porcelain breaking, one cup after another.\n\n[6–9.5s, Full shot] Propeller planes rush off the deck one after another, from screen left to screen right, and fly toward the pale light on the horizon.\nCamera: Low at the edge of the deck. The planes brush past the camera and the camera pans right with them.\nLight: The sky ahead of the planes keeps getting brighter. The planes are dark silhouettes.\nSound: Engines roaring past one by one, near, then far.\n\n[9.5–12.5s, Extreme wide shot] Early morning. The clouds part and a bay appears below, with a row of grey warships at anchor. Everything is quiet and the water is like glass. The shadows of the planes slide over the clouds.\nCamera: Aerial, looking down, flying forward and right with the formation, coming out of the clouds.\nLight: Fresh gold sunlight on top of the clouds. The bay below is still in pale blue shadow.\nSound: Engines muffled by cloud. Silence from the bay.\n\n[12.5–15.5s, Close shot] The lead plane in the clouds. The pilot in the cockpit shouts into his microphone. Pilot: \"Tora! Tora! Tora!\"\nCamera: Flying level outside the cockpit, shaking lightly with the plane, slowly pushing in.\nActing: The cords in his neck stand out, his mouth opens as wide as it goes, then he gasps for air.\nEyes: He faces screen right and looks at the bay ahead and below.\nLight: Sun from ahead at screen right. The shadows of the canopy frame slide back and forth across his face as the plane shakes.\nSound: Wind and engine in the cockpit. He shouts with everything he has, distorted by the microphone.\n\n[15.5–20s, Wide shot] Sunday morning on a battleship. A Navy band stands in formation. A color guard holds a folded American flag, waiting to raise it at eight o'clock. Some sailors lean on the rail and smoke, others scrub the deck.\nCamera: Slowly pushing forward along the deck of a battleship, past the smoking and scrubbing sailors, toward the band.\nActing: The smokers bend over laughing. A man scrubbing straightens up and thumps his lower back. The musicians loosen their fingers.\nEyes: The band looks at the conductor in front. The two smokers look at each other as they talk. The men scrubbing look down at the deck.\nLight: Clean golden morning light, a very blue sky.\nSound: Seagulls, brushes on wood, sailors joking, musicians tuning up.\n\n[20–23.5s, Medium close shot] The conductor raises his hand and the band lifts the brass to their lips, about to begin the national anthem, when a droning in the sky interrupts them. In the foreground a sailor looks up, the cigarette still in his mouth.\nCamera: Slightly low, slowly pushing in on the sailor with the cigarette.\nActing: The conductor's hand stops in mid-air. A trumpeter's cheeks fill, then empty. The sailor narrows his eyes and the cigarette bobs.\nEyes: The sailor looks up to the upper left of the frame, where the planes come from. Behind him the musicians lift their heads one after another in the same direction.\nLight: Bright morning light. The shadow of a plane sweeps quickly across his face once.\nSound: Two taps of the baton, half a second of silence, and the drone in the sky growing louder.\n\n[23.5–25.5s, Full shot] The first bomb drops from under a plane and falls toward the camera, getting bigger and bigger.\nCamera: From below, then tilting down fast with the bomb to the deck of the battleship.\nLight: The bomb is black against the sky. For an instant it covers the sun and the picture darkens.\nSound: The rising whistle of the bomb, cut off dead at the cut.\n\n[25.5–29s, Extreme wide shot] A grey battleship bursts open in the middle. A huge fireball climbs into the sky, black smoke rolls up after it, and the shock wave races over the water toward the camera.\nCamera: From the shore across the water. Completely still at first, then the shock wave rocks the camera backward.\nLight: In one instant orange-red fire covers the blue morning.\nSound: Half a second of complete silence. The fireball comes first, the boom a second later, then a deep roar as the shock wave arrives.\n\nThe pilot's shout is Japanese, in the distortion of a cockpit microphone. The last shot shows only the ship and the fire, with no people in sight. The picture carries no subtitles, name tags or other text. The sound is only voices, sound from the place itself and the distant war. No music, no narration.",
+  "refs": [],
+  "seed": null,
+  "cost": 0,
+  "cuts": [
+   {
+    "shot": "A01a",
+    "in": 0,
+    "out": 4.083
+   },
+   {
+    "shot": "A01b",
+    "in": 4.083,
+    "out": 6
+   },
+   {
+    "shot": "A01c",
+    "in": 6,
+    "out": 9.5
+   },
+   {
+    "shot": "A01d",
+    "in": 9.5,
+    "out": 12.583
+   },
+   {
+    "shot": "A01e",
+    "in": 12.583,
+    "out": 15.542
+   },
+   {
+    "shot": "A01f",
+    "in": 15.542,
+    "out": 20.042
+   },
+   {
+    "shot": "A01g",
+    "in": 20.042,
+    "out": 23.542
+   },
+   {
+    "shot": "A01h",
+    "in": 23.542,
+    "out": 25.542
+   },
+   {
+    "shot": "A01j",
+    "in": 25.542,
+    "out": 29.042
+   }
+  ],
+  "note": "Generated on Lovart, HappyWan, 720P, English dialogue. A second take from the same prompt, kept as an alternative.",
+  "via": "Lovart (MCP)",
+  "inputs": null,
+  "createdBy": "claude",
+  "request": null,
+  "cutsConfirmedBy": "claude",
+  "time": "2026-12-22T00:45:45.828Z",
+  "segment": "A01"
+ }
+]

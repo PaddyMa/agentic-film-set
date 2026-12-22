@@ -1,0 +1,96 @@
+[
+ {
+  "id": "francisco",
+  "kind": "character",
+  "name": "Francisco",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.78,
+   "attach": [
+    "face",
+    "beard",
+    "helmet",
+    "cloak",
+    "belt",
+    "boots"
+   ],
+   "colors": {
+    "body": "#51677f",
+    "torso": "#51677f",
+    "arm": "#465a70",
+    "legs": "#3a3a3e",
+    "shoes": "#2a2320",
+    "face": "#d3a184",
+    "head": "#d3a184",
+    "hair": "#6a5a4a",
+    "hat": "#8f979d"
+   }
+  },
+  "voice": {
+   "voice": "Microsoft David Desktop (deep)"
+  }
+ },
+ {
+  "id": "ghost",
+  "kind": "character",
+  "name": "The Ghost",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.92,
+   "attach": [
+    "face",
+    "beard",
+    "helmet",
+    "cloak",
+    "boots"
+   ],
+   "colors": {
+    "body": "#c4d0d6",
+    "torso": "#d3dde2",
+    "arm": "#c4d0d6",
+    "legs": "#b4c0c6",
+    "shoes": "#a4b0b6",
+    "face": "#dfe6e8",
+    "head": "#dfe6e8",
+    "hair": "#eef2f3",
+    "hat": "#dbe4e8"
+   }
+  }
+ },
+ {
+  "id": "barnardo",
+  "kind": "character",
+  "name": "Barnardo",
+  "figure": {
+   "rig": "mannequin",
+   "height": 1.83,
+   "attach": [
+    "face",
+    "moustache",
+    "hood",
+    "cloak",
+    "belt",
+    "boots"
+   ],
+   "colors": {
+    "body": "#7d3029",
+    "torso": "#7d3029",
+    "arm": "#6a2822",
+    "legs": "#3b3330",
+    "shoes": "#231d1a",
+    "face": "#c98f70",
+    "head": "#c98f70",
+    "hair": "#2b211c",
+    "hat": "#7d3029"
+   }
+  },
+  "voice": {
+   "voice": "Microsoft David Desktop"
+  }
+ },
+ {
+  "id": "platform",
+  "kind": "place",
+  "name": "The guard platform at Elsinore"
+ }
+]

@@ -1,0 +1,36 @@
+{
+  "name": "agentic-film-set",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node scripts/serve.ts",
+    "dev": "node server/index.ts",
+    "test": "node --test --test-timeout=60000 --test-force-exit core/test/*.test.ts server/test/*.test.ts mcp/test/*.test.ts web/test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "reset": "node scripts/reset.ts",
+    "mcp": "node mcp/index.ts",
+    "listen": "node scripts/listen.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.170.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

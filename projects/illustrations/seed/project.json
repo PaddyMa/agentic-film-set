@@ -1,0 +1,169 @@
+{
+  "id": "illustrations",
+  "name": "Novel Illustrations",
+  "kind": "still",
+  "aspect": [16,9],
+  "fps": 24,
+  "rev": 1,
+  "scenes": [
+    {"id":"s01","name":"Old Clothes Street","synopsis":"Portrait page. A street loudmouth gets his answer from the carriage step."},
+    {"id":"s02","name":"The market in the arch","synopsis":"Double page. The first look into a market where nothing quite belongs to 1888."}
+  ],
+  "roles": [
+    {
+      "id": "solo",
+      "name": "Solo",
+      "layers": {
+        "blocking": ["view","comment","edit","approve"],
+        "camera": ["view","comment","edit","approve"],
+        "lighting": ["view","comment","edit","approve"],
+        "art": ["view","comment","edit","approve"],
+        "styling": ["view","comment","edit","approve"],
+        "edit": ["view","comment","edit","approve"],
+        "look": ["view","comment","edit","approve"]
+      },
+      "project": ["review","spend","sign","organize","manage"]
+    },
+    {
+      "id": "director",
+      "name": "Director",
+      "layers": {
+        "blocking": ["view","comment","edit","approve"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment"],
+        "look": ["view","comment","edit","approve"]
+      },
+      "project": ["sign","manage"]
+    },
+    {
+      "id": "ad",
+      "name": "Assistant Director",
+      "layers": {
+        "blocking": ["view","comment","edit"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment"],
+        "look": ["view","comment"]
+      },
+      "project": []
+    },
+    {
+      "id": "dp",
+      "name": "Cinematographer",
+      "layers": {
+        "blocking": ["view","comment"],
+        "camera": ["view","comment","edit","approve"],
+        "lighting": ["view","comment","edit","approve"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment"],
+        "look": ["view","comment"]
+      },
+      "project": []
+    },
+    {
+      "id": "art",
+      "name": "Art Director",
+      "layers": {
+        "blocking": ["view","comment"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment","edit","approve"],
+        "styling": ["view","comment","edit","approve"],
+        "edit": ["view","comment"],
+        "look": ["view","comment"]
+      },
+      "project": []
+    },
+    {
+      "id": "editor",
+      "name": "Editor",
+      "layers": {
+        "blocking": ["view","comment"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment","edit","approve"],
+        "look": ["view","comment"]
+      },
+      "project": []
+    },
+    {
+      "id": "gensup",
+      "name": "Generation Supervisor",
+      "layers": {
+        "blocking": ["view","comment"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment","edit"],
+        "look": ["view","comment"]
+      },
+      "project": ["review"]
+    },
+    {
+      "id": "producer",
+      "name": "Producer",
+      "layers": {
+        "blocking": ["view","comment"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment"],
+        "look": ["view","comment"]
+      },
+      "project": ["spend"]
+    },
+    {
+      "id": "dit",
+      "name": "DIT",
+      "layers": {
+        "blocking": ["view","comment"],
+        "camera": ["view","comment"],
+        "lighting": ["view","comment"],
+        "art": ["view","comment"],
+        "styling": ["view","comment"],
+        "edit": ["view","comment"],
+        "look": ["view","comment"]
+      },
+      "project": ["organize"]
+    }
+  ],
+  "delegations": [],
+  "look": "look-novel",
+  "currency": "credits",
+  "templates": [
+    {
+      "id": "whole",
+      "name": "Whole files",
+      "mode": "whole",
+      "handles": 0,
+      "folder": "{project}_{date}",
+      "selects": "01_Selects/{scene}/{project}_{scene}_{shots}_{model}_{take}",
+      "alternates": "02_Alternates/{scene}/{look}/{project}_{scene}_{shots}_{model}_{take}",
+      "references": "03_References/{layer}/{name}",
+      "previs": "04_Previs/{project}_{scene}_previs"
+    },
+    {
+      "id": "shots",
+      "name": "One file per shot",
+      "mode": "shots",
+      "handles": 0.5,
+      "folder": "{project}_{date}_shots",
+      "selects": "01_Selects/{scene}/{project}_{scene}_{shot}_{model}_{take}",
+      "alternates": "02_Alternates/{scene}/{shot}/{project}_{scene}_{shot}_{model}_{take}",
+      "references": "03_References/{layer}/{name}",
+      "previs": "04_Previs/{project}_{scene}_previs"
+    }
+  ],
+  "template": "whole",
+  "notice": "Demo material © Entropy Cat Studio, CC BY-NC 4.0: free to use with credit, not commercially. Pictures and video are AI-generated."
+}

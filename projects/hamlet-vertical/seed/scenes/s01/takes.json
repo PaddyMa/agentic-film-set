@@ -1,0 +1,220 @@
+[
+ {
+  "id": "s01-happywan-r1",
+  "t0": 0,
+  "t1": 20,
+  "file": "takes/s01/s01-happywan-r1.mp4",
+  "original": "originals/s01/s01-happywan-r1.mp4",
+  "duration": 20.042,
+  "thumb": "thumbs/s01/s01-happywan-r1.jpg",
+  "look": "look",
+  "model": "happywan",
+  "prompt": "Format\nUpright picture, 9:16, filled from edge to edge.\n\nLook\nLive action, photographed on a real location at night. Natural skin, cold breath, fine grain, muted colours: blue-grey fog against one orange fire. Medieval Denmark, worn and practical, nothing ornamental.\n\nCharacters\n- Francisco: A soldier in his fifties, weathered face, short grey-brown beard, tired eyes. Plain steel helmet with a narrow brim, slate-blue wool cloak over a padded jacket, leather belt, high boots. Carries a halberd, a long wooden shaft with axe blade and spike. The halberd has one axe blade, a hook behind it and a spike on top. No sword. (see Image 1)\n- Barnardo: A soldier in his thirties, broad, dark moustache, watchful. Dark red wool cloak with the hood up, padded jacket, leather belt, high boots. No weapon in his hands. (see Image 2)\n- The Ghost: The dead King: tall, white beard, full plate armour of an older fashion, pale and without shine, a long pale cloak. Solid like a living man, not transparent and not glowing.\n\nPlace and objects\n- The guard platform at Elsinore: A Danish sea fortress: rough grey granite, worn edges, damp from the fog, moss in the joints. One iron brazier with a wood fire. The sea is heard, not seen.\n\nVoices and sound\n- Voices: Both speak English with quiet British voices, close and unprojected, as people speak at night. Francisco: low, rough, slow. Barnardo: deeper, firm, a little faster. No music.\n\nIn the whole clip\nQuick and tense: one thought per shot, no pauses between the lines, a hard cut each time. In the previs the blue figure is Francisco, the red one Barnardo, the pale one the Ghost. Two men on the platform, never more. The Ghost is seen only in the last shot, from its first frame on.\nThe fire at the top of the stair is the only warm light. The stair below it is blue-grey night fog. Whoever comes up walks from dark into light.\n\nShots, 20.0 seconds in total\n- 0.0–1.8 s: From the foot of a steep stone stair, looking up: Francisco stands small at the top with his halberd upright, in profile, looking out over the sea. Firelight behind him on the wall. Above him, in the fog, a round tower; its top is empty. Nothing moves but the flicker on the wall and the hem of his cloak. The cloak hangs heavy, the wind does not lift it. Enough light on him to read him as a man. Sea far below. The last stroke of a great bell dies away. Wind. The fire ticks.\n- 1.8–3.2 s: From above, behind Francisco: Barnardo comes up the stair out of the dark, hood up, and stops halfway, his face turned up into the last of the light. He has seen somebody, but not who. He asks too early: it is the guard's question, and he is not the guard yet. One boot on stone, then nothing. Dialogue: Barnardo: \"Who's there?\"\n- 3.2–5.6 s: From below: Francisco spins round at the top of the stair. The halberd comes down, its point towards the stranger and towards us. Fear first, drill second. The point trembles a little and stays up. The butt of the halberd scrapes, cloth snaps. Dialogue: Francisco: \"Stand and unfold yourself.\"\n- 5.6–7.2 s: From the top of the stair, as Francisco sees him: Barnardo stands still on his step, looks up and opens both hands, empty, so that they can be seen. The password, said clearly and not too loud. Wind only. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Barnardo: \"Long live the King!\"\n- 7.2–9.0 s: Close on Francisco from slightly below: he knows the voice and does not trust it yet. At the answer the halberd goes up again. His jaw loosens, his shoulders come down. He breathes out. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Francisco: \"Barnardo?\" Barnardo: \"He.\"\n- 9.0–11.2 s: On the platform, past Francisco's shoulder: Barnardo comes up the last steps into the firelight and stops in front of him. The stair falls away into the dark behind him. Two tired men, no smile. Barnardo's breath shows in the cold. The fire ticks. Steps on stone. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Barnardo: \"Get thee to bed, Francisco.\"\n- 11.2–14.7 s: Close on Francisco against the firelit wall. His eyes drop for a moment, then come back to Barnardo, who stands just out of the picture on the right. He means the last words and is ashamed to have said them. Wind. Almost a whisper. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Francisco: \"'Tis bitter cold, and I am sick at heart.\"\n- 14.7–20.0 s: From below: Francisco comes down the stair towards us and past the camera. Barnardo stays at the top and looks after him. High above both, on the tower that was empty before, the Ghost stands, a man in full armour, in the fog. Neither of them sees him. The camera tilts up slowly towards the tower, as if it had noticed first, and stays on the Ghost for the last two seconds. The armoured man does not move at all, not even his cloak. Steps going away. Under them the wind drops to nothing. Eyes: Francisco looks at Barnardo. Barnardo looks at Francisco. Dialogue: Barnardo: \"Have you had quiet guard?\" Francisco: \"Not a mouse stirring.\"\n\nReferences\nVideo 1, the previs: use it only for camera, framing, cut points, and where everyone stands, faces and moves. Ignore how anything looks: grey shapes and white name labels are placeholders.\nImage 1: use it only for how Francisco looks. Ignore pose, framing, background and any text.\nImage 2: use it only for how Barnardo looks. Ignore pose, framing, background and any text.\n\nNever\n- Text, captions, labels or watermarks in the picture.",
+  "refs": [
+   "previs/s01_A01.mp4",
+   "refs/francisco.jpg",
+   "refs/barnardo.jpg"
+  ],
+  "seed": null,
+  "cost": 450,
+  "cuts": [
+   {
+    "shot": "A01a",
+    "in": 0,
+    "out": 1.833
+   },
+   {
+    "shot": "A01b",
+    "in": 1.833,
+    "out": 3.208
+   },
+   {
+    "shot": "A01c",
+    "in": 3.208,
+    "out": 5.625
+   },
+   {
+    "shot": "A01d",
+    "in": 5.625,
+    "out": 7.208
+   },
+   {
+    "shot": "A01e",
+    "in": 7.208,
+    "out": 9
+   },
+   {
+    "shot": "A01f",
+    "in": 9,
+    "out": 11.25
+   },
+   {
+    "shot": "A01g",
+    "in": 11.25,
+    "out": 14.708
+   },
+   {
+    "shot": "A01h",
+    "in": 14.708,
+    "out": 20.042
+   }
+  ],
+  "via": "LibTV MCP",
+  "inputs": {
+   "A01a": {
+    "blocking": "0prpmyib8hs",
+    "camera": "1qretgiix4q",
+    "lighting": "1mgwt2egg7k",
+    "art": "28nc08ow4hn",
+    "styling": "29ewcoiylzg",
+    "sound": "1azr6ij3rcz",
+    "edit": "1rgzqnpkno0",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01b": {
+    "blocking": "0vs7c5so7xr",
+    "camera": "19zuhyp65fc",
+    "lighting": "1mgwt2egg7k",
+    "art": "02e1ji0ohf9",
+    "styling": "2as7em42wg4",
+    "sound": "23dc0jiibkr",
+    "edit": "20vr3kvaezx",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01c": {
+    "blocking": "225jyzm5j7c",
+    "camera": "1dozlo3tcfi",
+    "lighting": "1mgwt2egg7k",
+    "art": "23uw5yvjfyd",
+    "styling": "29ewcoiylzg",
+    "sound": "16iky8z80f7",
+    "edit": "06eknbu4zfj",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01d": {
+    "blocking": "11apawdt70j",
+    "camera": "1a8wmnzicnn",
+    "lighting": "1mgwt2egg7k",
+    "art": "174lkgy4a98",
+    "styling": "2as7em42wg4",
+    "sound": "25ij2qwqwwz",
+    "edit": "1oq5k635ru0",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01e": {
+    "blocking": "1ejc90rflst",
+    "camera": "2678i91xoah",
+    "lighting": "1mgwt2egg7k",
+    "art": "0anku7tsxij",
+    "styling": "0wltb8yvwhs",
+    "sound": "1v1ozvb2nmo",
+    "edit": "1rgzqnpkno0",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01f": {
+    "blocking": "0gp6blkjnxr",
+    "camera": "13rtor62zo5",
+    "lighting": "1mgwt2egg7k",
+    "art": "02e1ji0ohf9",
+    "styling": "0wltb8yvwhs",
+    "sound": "211c2o6mv8y",
+    "edit": "0pdairmm9wk",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01g": {
+    "blocking": "1ywxeqrxh6s",
+    "camera": "1ozlybk7rup",
+    "lighting": "1mgwt2egg7k",
+    "art": "270n042t93a",
+    "styling": "2as7em42wg4",
+    "sound": "1k8v07sczew",
+    "edit": "214q8ahkl0c",
+    "look": "0zhh9rfm3u2"
+   },
+   "A01h": {
+    "blocking": "0mj1e18uy9d",
+    "camera": "0k7l590l0lz",
+    "lighting": "1mgwt2egg7k",
+    "art": "28nc08ow4hn",
+    "styling": "0wq4digpadl",
+    "sound": "0zeoznnxa82",
+    "edit": "2d87yrl8x8a",
+    "look": "0zhh9rfm3u2"
+   }
+  },
+  "createdBy": "claude",
+  "request": "d5aeb7d1",
+  "cutsConfirmedBy": null,
+  "time": "2026-12-22T10:03:15.164Z",
+  "segment": "A01"
+ },
+ {
+  "id": "s01-happywan-r2",
+  "t0": 0,
+  "t1": 20,
+  "file": "takes/s01/s01-happywan-r2.mp4",
+  "original": "originals/s01/s01-happywan-r2.mp4",
+  "duration": 20.042,
+  "thumb": "thumbs/s01/s01-happywan-r2.jpg",
+  "look": "look",
+  "model": "happywan",
+  "prompt": null,
+  "refs": [
+   "previs/s01_A01.mp4",
+   "refs/francisco.jpg",
+   "refs/barnardo.jpg"
+  ],
+  "seed": null,
+  "cost": 0,
+  "cuts": [
+   {
+    "shot": "A01a",
+    "in": 0,
+    "out": 1.833
+   },
+   {
+    "shot": "A01b",
+    "in": 1.833,
+    "out": 3.208
+   },
+   {
+    "shot": "A01c",
+    "in": 3.208,
+    "out": 5.625
+   },
+   {
+    "shot": "A01d",
+    "in": 5.625,
+    "out": 7.208
+   },
+   {
+    "shot": "A01e",
+    "in": 7.208,
+    "out": 9
+   },
+   {
+    "shot": "A01f",
+    "in": 9,
+    "out": 11.25
+   },
+   {
+    "shot": "A01g",
+    "in": 11.25,
+    "out": 14.708
+   },
+   {
+    "shot": "A01h",
+    "in": 14.708,
+    "out": 20.042
+   }
+  ],
+  "note": "Take 1 with the name labels removed on this computer. Same picture otherwise, same sound. Nothing was generated again. Registered by the agent for Solo, who agreed in the chat.",
+  "via": "LibTV MCP, names painted out on this computer",
+  "inputs": null,
+  "createdBy": "Solo",
+  "request": null,
+  "cutsConfirmedBy": null,
+  "time": "2026-12-22T10:08:57.027Z",
+  "segment": "A01"
+ }
+]

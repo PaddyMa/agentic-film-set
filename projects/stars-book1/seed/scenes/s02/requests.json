@@ -1,0 +1,549 @@
+[
+ {
+  "id": "40eed5cf",
+  "time": "2026-12-21T18:41:36.848Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "note": "",
+  "decidedBy": "Solo",
+  "decidedAt": "2026-12-21T20:11:05.453Z",
+  "answer": null,
+  "kind": "playbook",
+  "status": "accepted",
+  "text": "December 2026: the whole film is live action. The drawn character sheets are only references for turning them into real people. Finished clips are kept in exports/lovart/results/. Check what a model takes again after every update of it."
+ },
+ {
+  "id": "9c800b96",
+  "time": "2026-12-21T20:45:33.920Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "note": "Entered afterwards: the clip was made in Lovart (720p), so this approval spends nothing more. The real cost is not known; 0 is a placeholder. The prompt is the English one that was used.",
+  "decidedBy": "Solo",
+  "decidedAt": "2026-12-21T20:50:29.430Z",
+  "answer": null,
+  "kind": "generation",
+  "status": "done",
+  "shots": [
+   "A01a",
+   "A01b",
+   "A01c",
+   "A01d",
+   "A01e",
+   "A01f"
+  ],
+  "redo": [
+   "A01a",
+   "A01b",
+   "A01c",
+   "A01d",
+   "A01e",
+   "A01f"
+  ],
+  "t0": 0,
+  "t1": 28,
+  "cost": 0,
+  "plan": [
+   {
+    "shot": "A01a",
+    "t0": 0,
+    "t1": 3
+   },
+   {
+    "shot": "A01b",
+    "t0": 3,
+    "t1": 8
+   },
+   {
+    "shot": "A01c",
+    "t0": 8,
+    "t1": 15
+   },
+   {
+    "shot": "A01d",
+    "t0": 15,
+    "t1": 20
+   },
+   {
+    "shot": "A01e",
+    "t0": 20,
+    "t1": 24.5
+   },
+   {
+    "shot": "A01f",
+    "t0": 24.5,
+    "t1": 27.5
+   }
+  ],
+  "model": "Seedance 2.5",
+  "prompt": "Generate a 28-second live-action film clip with 6 shots. Follow Video 1 for camera position, framing, camera movement, cut points, blocking and the timing of every action. The cuts fall where they fall in Video 1.\n\nLive-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy.\n\nREFERENCES\nVideo 1: a 3D previs with grey puppets. Take only the camera, the camera movement, the length of each shot, where each person is, which way they face and when they move. The name tags on the puppets are markers and do not appear in the film. The grey boxes outside the windows are warships, the orange-yellow balls are fireballs, the dark brown columns are black smoke, the white spikes are water thrown up by bombs. In the film all of them look real.\nImage 1: Vivienne. Take the face, hair and clothes. This is the figure in black with red hair in Video 1. 172 cm, sits at the Old Gentleman's left hand.\nImage 2: The Old Gentleman. Take the face, hair and clothes. This is the figure in the blue suit with white hair in Video 1. 172 cm, sits at the head of the table with his back to the windows.\nImage 3: The WWII Boss. Take the face, hair and clothes. This is the figure in khaki with the peaked cap in Video 1. 178 cm, sits in the middle of the left row, always in sunglasses, never without the pipe.\nImage 4: The WWI Boss. Take the face, hair and clothes. This is the grey-blue figure with the moustache in Video 1. 180 cm, sits in the middle of the right row, directly opposite the WWII Boss.\nImage 5: Trench Coat. Take the face, hair and clothes. This is the brown figure with the wide-brimmed hat in Video 1. 186 cm, the tallest, sits at the far end of the left row.\nImage 6: Puffer Jacket. Take the face, hair and clothes. This is the purple figure in Video 1. 174 cm, sits at the near end of the left row.\nImage 7: Satchel. Take the face, hair and clothes. This is the green figure with the bag across his body in Video 1. 170 cm, an adult man, stands behind Vivienne's chair.\nImage 8: The Cook. Take the face, hair and clothes. This is the figure with the white apron and tall chef hat in Video 1. 175 cm, carries a blue-grey enamel coffee pot, silent.\nImage 9 to Image 12: the same mess hall in four directions, in this order: toward the windows, away from the windows, toward the left wall, toward the right wall. Take the room, the furniture and the materials. In these pictures the bay outside is calm; in the film the view outside follows the text of each shot.\nThe man in brown-grey at the near end of the right row and the man in dark grey at the near end of the table have no reference image: middle-aged men in dark old coats, silent and unremarkable.\n\nPLACE\nA US Navy mess hall on shore, 1941, early Sunday morning. Eight people sit around one long table at the far end, plus Satchel standing behind Vivienne and the Cook walking around with his pot. The rest of the room is empty, and so are all the other tables. Outside, the bay is under air attack and time keeps moving forward: every explosion and every group of planes happens once. The window glass shakes and always stays whole.\nLoudspeaker: a man's voice over a military PA system, urgent, distorted, echoing. It comes from the speaker, and nobody in the picture is saying it.\n\nSHOTS\nThe seconds given under Light and Outside count from the start of that shot.\n\n[0–3s, Extreme close-up] A dull boom. The window glass shudders. On a long wooden table a white enamel mug of black coffee trembles, and a ring spreads across the surface of the coffee.\nLight: Backlight from the blurred window. On the boom, the rim of the mug and the table top flash orange-red, then fall back within a second to cold grey dawn, leaving a flicker of fire on the coffee.\nOutside: Out of focus. On the boom an orange glow lights up on the right side of the window, once, and sinks.\nSound: A distant boom, as if through a thick wall, then the fine rattle of glass. At the very end, the electric hum of a loudspeaker waking up.\n\n[3–8s, Close shot from below] A military tin loudspeaker on the wall is shouting. Loudspeaker: \"Air raid, Pearl Harbor! This is no drill! I repeat, this is no drill!\" Beside it, through the window, black smoke climbs.\nLight: The speaker is dark against the light, with a thin cold rim. As smoke drifts past the window the whole wall dims slowly and brightens again.\nOutside: In the left panes three tiny propeller planes in a V cross from left to right, one single pass. In the right panes a column of black smoke rolls slowly upward.\nSound: The shouting voice, distorted by the loudspeaker, echoing in a big room. Under it, far explosions and propellers.\n\n[8–15s, Wide shot] A nearly empty mess hall. At the far end people sit around one long table, and every one of them keeps their head down over the coffee. The Cook, in a white apron and tall chef hat, tops up mugs. The WWII Boss, peaked cap, sunglasses, corncob pipe in his teeth, strolls in from the left, pulls out a chair and sits. Outside the wall of windows, a battleship is exploding.\nActing: Everyone is busy with something small: turning a mug, rubbing hands, shifting a chair. The WWII Boss is in no hurry and straightens his cap before he sits.\nEyes: The left row is in profile facing screen right, the right row in profile facing screen left, the Old Gentleman at the far end faces the camera. Every pair of eyes stays on the mugs and the table top. The windows go ignored.\nLight: Strong backlight from the windows straight ahead, shadows stretching toward the camera. Steady orange at first. Just after second 2 a fireball bursts, the whole room jumps brighter and redder, the window-frame shadows leap across the floor, then it fades over two seconds. The shadows stay cold dawn grey.\nOutside: Right of center, a grey battleship is on fire the whole time. At half a second, five tiny planes in a V fly across from left to right. Between seconds 2 and 4 a bigger fireball bursts on the ship. At second 5 a near miss throws up one white column of water on the left, which falls back. Far off, a destroyer slowly moves right. Each event happens once.\nSound: The hollow echo of a big room: leather shoes on floorboards, a chair dragged, coffee poured. The explosions are muffled behind the glass and arrive about a second after their light.\n\n[15–20s, Close shot, sliding sideways] Faces slide past, one by one. Puffer Jacket turns a phone with a dark screen over and over in his hand without a glance at it. The WWII Boss has the corncob pipe in his teeth. Trench Coat, tall and thin, fedora and black-rimmed glasses, looks like a spy from an old film.\nActing: Breathing, blinking and hands never stop. Puffer Jacket's thumb rubs the edge of the phone. The WWII Boss works his jaw and shifts the pipe. Trench Coat holds his chin slightly high, the corner of his mouth pressed down.\nEyes: This row sits on the left side of the table and faces screen right, toward the people opposite. Puffer Jacket looks at someone across the table, off screen. The WWII Boss looks at the table top in front of him. Trench Coat turns further right, to the Old Gentleman at the head of the table, off screen right.\nLight: Light comes from the window at screen right: an orange edge down the right side of every face, cold grey on the left. The distant fire makes that edge waver gently.\nOutside: At the end of the move the right panes show only sea and distant smoke.\nSound: The soft scrape of the phone turning, coffee pouring, a far-off boom.\n\n[20–24.5s, Close shot, sliding sideways] The WWI Boss, thick upturned moustache, grey Prussian greatcoat with dried mud caked on the hem. The camera slides on and stops on Vivienne, deep wine-red hair, leaning back in her chair, one finger tapping the table top, again and again. Behind her stands Satchel, a canvas bag across his body.\nActing: The WWI Boss breathes out through his nose and the moustache moves. Vivienne's shoulders are loose, her jaw slightly set. One slow blink. Only that finger moves.\nEyes: The WWI Boss is in profile facing screen left, looking at the Old Gentleman, off screen left. Vivienne faces the camera with her eyes lowered to the table in front of her. Satchel looks past the right side of the camera at the WWII Boss across the table.\nLight: Light from the window at screen left, a warm edge on the left of both faces. It steadies as the camera reaches Vivienne, who is a little cooler than the man beside her.\nSound: A finger tapping wood, quiet and very even. This sound carries on from here through the following shots.\n\n[24.5–27.5s, Close shot, frontal] At the head of the table sits the Old Gentleman in an immaculate suit. On his chest two small pins glow, a smiling sun and a spire. The whole window behind him is fire. He sits in perfect calm and has yet to speak.\nActing: His chest rises and falls. His thumb slowly strokes the handle of his mug. One blink.\nEyes: He faces the camera with his eyes lowered to the table top. The fire is behind him and he leaves it there.\nLight: Full backlight, a rim of fire on his white hair and shoulders. Weak light bounced from the table keeps his face readable. Just before second 1 a blast goes off behind him at screen left, the rim on that shoulder flares red and fades over three seconds.\nOutside: The burning battleship is just behind him at screen right. Within the first second another fireball bursts far away at screen left, rises, and leaves a column of black smoke.\nSound: The loudspeaker still calling somewhere behind, ignored. The fireball is seen first, its boom comes a second later.\n\nThe picture carries no subtitles, name tags or other text. The sound is only voices, sound from the place itself and the distant war. No music, no narration. There is a little less than half a second of extra time at the start and at the end, where the action simply continues.",
+  "refs": [
+   "previs/s02_A01.mp4",
+   "refs/live-vivian.jpg",
+   "refs/live-elder.jpg",
+   "refs/live-host.jpg",
+   "refs/live-ww1.jpg",
+   "refs/live-spy.jpg",
+   "refs/live-puffer.jpg",
+   "refs/live-boy.jpg",
+   "refs/live-cook.jpg",
+   "refs/live-canteen-a.jpg",
+   "refs/live-canteen-b.jpg",
+   "refs/live-canteen-c.jpg",
+   "refs/live-canteen-d.jpg"
+  ],
+  "inputs": {
+   "A01a": {
+    "blocking": "0p81dneaosu",
+    "camera": "1fp8sjqaao6",
+    "lighting": "1ecdvapqg9l",
+    "art": "1v7rtihfq1g",
+    "styling": "1oliensofs0",
+    "sound": "0ut0dmqdavc",
+    "edit": "1kwiuezxna8",
+    "look": "0a87tvla340"
+   },
+   "A01b": {
+    "blocking": "1jrfnptr1kp",
+    "camera": "0lqv2vq6liy",
+    "lighting": "1bj9fmvvt06",
+    "art": "1l7qfghsrxw",
+    "styling": "19b0g17lip3",
+    "sound": "0myehd6nmoj",
+    "edit": "1en8jfiy01v",
+    "look": "0a87tvla340"
+   },
+   "A01c": {
+    "blocking": "186c7xd5vsj",
+    "camera": "0h3nbgn50od",
+    "lighting": "0xzbqri62pm",
+    "art": "05tutjle2jg",
+    "styling": "07dv0kafvux",
+    "sound": "0ut0dmqdavc",
+    "edit": "2fu7qtisynn",
+    "look": "0a87tvla340"
+   },
+   "A01d": {
+    "blocking": "2fdatd6bodn",
+    "camera": "1h51nslaqml",
+    "lighting": "1yjviydffzo",
+    "art": "0a32lqunk9u",
+    "styling": "0qk9t1x3jqt",
+    "sound": "0ut0dmqdavc",
+    "edit": "1en8jfiy01v",
+    "look": "0a87tvla340"
+   },
+   "A01e": {
+    "blocking": "249wwf0bjhl",
+    "camera": "0d53jtahsir",
+    "lighting": "2199gj2h0bp",
+    "art": "1g7jpwbc9dj",
+    "styling": "0so1jzejocg",
+    "sound": "0ut0dmqdavc",
+    "edit": "10v7k2f11ci",
+    "look": "0a87tvla340"
+   },
+   "A01f": {
+    "blocking": "0dftipeky7d",
+    "camera": "1n0jki2z0gm",
+    "lighting": "0h8ytw1jiv2",
+    "art": "12kete3zvlu",
+    "styling": "00a5m1n9rie",
+    "sound": "0ut0dmqdavc",
+    "edit": "1kwiuezxna8",
+    "look": "0a87tvla340"
+   }
+  },
+  "take": "s02-seedance-2-5-lovart-r1"
+ },
+ {
+  "id": "44735615",
+  "time": "2026-12-21T20:45:36.050Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "note": "Entered afterwards: the clip was made in Lovart (720p), so this approval spends nothing more. The real cost is not known; 0 is a placeholder. The prompt is the English one that was used.",
+  "decidedBy": "Solo",
+  "decidedAt": "2026-12-21T20:50:31.499Z",
+  "answer": null,
+  "kind": "generation",
+  "status": "done",
+  "shots": [
+   "A02a",
+   "A02b",
+   "A02c",
+   "A02d",
+   "A02e"
+  ],
+  "redo": [
+   "A02a",
+   "A02b",
+   "A02c",
+   "A02d",
+   "A02e"
+  ],
+  "t0": 27,
+  "t1": 51,
+  "cost": 0,
+  "plan": [
+   {
+    "shot": "A02a",
+    "t0": 27.5,
+    "t1": 30.5
+   },
+   {
+    "shot": "A02b",
+    "t0": 30.5,
+    "t1": 35
+   },
+   {
+    "shot": "A02c",
+    "t0": 35,
+    "t1": 40.5
+   },
+   {
+    "shot": "A02d",
+    "t0": 40.5,
+    "t1": 43
+   },
+   {
+    "shot": "A02e",
+    "t0": 43,
+    "t1": 50.5
+   }
+  ],
+  "model": "Seedance 2.5",
+  "prompt": "Generate a 24-second live-action film clip with 5 shots. Follow Video 1 for camera position, framing, camera movement, cut points, blocking and the timing of every action. The cuts fall where they fall in Video 1.\n\nLive-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy.\n\nREFERENCES\nVideo 1: a 3D previs with grey puppets. Take only the camera, the camera movement, the length of each shot, where each person is, which way they face and when they move. The name tags on the puppets are markers and do not appear in the film. The grey boxes outside the windows are warships, the orange-yellow balls are fireballs, the dark brown columns are black smoke, the white spikes are water thrown up by bombs. In the film all of them look real.\nImage 1: Vivienne. Take the face, hair and clothes. This is the figure in black with red hair in Video 1. 172 cm, sits at the Old Gentleman's left hand.\nImage 2: The Old Gentleman. Take the face, hair and clothes. This is the figure in the blue suit with white hair in Video 1. 172 cm, sits at the head of the table with his back to the windows.\nImage 3: The WWII Boss. Take the face, hair and clothes. This is the figure in khaki with the peaked cap in Video 1. 178 cm, sits in the middle of the left row, always in sunglasses, never without the pipe.\nImage 4: The WWI Boss. Take the face, hair and clothes. This is the grey-blue figure with the moustache in Video 1. 180 cm, sits in the middle of the right row, directly opposite the WWII Boss.\nImage 5: Trench Coat. Take the face, hair and clothes. This is the brown figure with the wide-brimmed hat in Video 1. 186 cm, the tallest, sits at the far end of the left row.\nImage 6: Puffer Jacket. Take the face, hair and clothes. This is the purple figure in Video 1. 174 cm, sits at the near end of the left row.\nImage 7: Satchel. Take the face, hair and clothes. This is the green figure with the bag across his body in Video 1. 170 cm, an adult man, stands behind Vivienne's chair.\nImage 8: The Cook. Take the face, hair and clothes. This is the figure with the white apron and tall chef hat in Video 1. 175 cm, carries a blue-grey enamel coffee pot, silent.\nImage 9 to Image 12: the same mess hall in four directions, in this order: toward the windows, away from the windows, toward the left wall, toward the right wall. Take the room, the furniture and the materials. In these pictures the bay outside is calm; in the film the view outside follows the text of each shot.\nThe man in brown-grey at the near end of the right row and the man in dark grey at the near end of the table have no reference image: middle-aged men in dark old coats, silent and unremarkable.\n\nPLACE\nA US Navy mess hall on shore, 1941, early Sunday morning. Eight people sit around one long table at the far end, plus Satchel standing behind Vivienne and the Cook walking around with his pot. The rest of the room is empty, and so are all the other tables. Outside, the bay is under air attack and time keeps moving forward: every explosion and every group of planes happens once. The window glass shakes and always stays whole.\n\nVOICES\nEveryone speaks English, lips in sync with every word. Each line belongs to the person named before it. The others listen and react, and their reaction starts before the line is over.\nThe WWII Boss: a man's voice, deep and gravelly, lazy American drawl, the owner of the place, talking around a pipe.\n\nSHOTS\nThe seconds given under Light and Outside count from the start of that shot.\n\n[0.5–3.5s, Medium close shot] Another huge blast. The window glass buzzes and shivers. Satchel ducks his head. Everyone else at the table stays exactly as they were.\nActing: Satchel's neck pulls in, his shoulders jump to his ears, his hand grabs the strap, two fast blinks, then he sneaks a look to see whether anyone else reacted. The two people in the foreground only breathe.\nEyes: Satchel looks at the WWII Boss, off screen left. In the foreground Vivienne and the WWI Boss face screen left, eyes on the table in front of them.\nLight: Light from the window at screen left. At the moment of the blast an orange-red flash sweeps the whole picture and Satchel's shadow whips onto the wall at screen right, then two seconds of fading. The camera gives a tiny shake.\nOutside: With the blast, a fireball shoots up from the sea in the left panes, then sinks slowly and leaves black smoke.\nSound: One very close explosion. The glass hums for several seconds and mugs click softly on the table.\n\n[3.5–8s, Close shot] The WWII Boss, pipe in his teeth, keeps his back to the noise. WWII Boss: \"Relax, it's staged. Can't touch us. First time? You picked a good day.\"\nActing: He leans back. The pipe bobs as he talks, his eyebrows never lift, and on the last words one corner of his mouth goes up.\nEyes: His face is turned three quarters to screen right. He looks past the right side of the camera at Satchel, who is standing there off screen.\nLight: Light from screen right. The window grid and a flicker of fire are reflected in his sunglasses.\nOutside: In the right panes a single small plane dives from upper left, pulls out low and climbs away to the upper right. After it pulls out, one white column of water rises from the sea. One plane, one pass.\nSound: His voice is close and steady, on top of the diving engine outside.\n\n[8–13.5s, Wide shot] Outside, planes drone and fireballs climb. Inside, a table of people sits at ease and drinks coffee. WWII Boss: \"World War Two puts on a big show. Keeps everybody out of our hair in here.\"\nActing: Someone drinks, someone scratches a cheek, someone pushes a mug aside. The WWII Boss waves one lazy hand toward the window as he talks.\nEyes: The WWII Boss, at screen left, is in profile facing right, looking at Satchel, who stands at screen right. The others look at the WWII Boss. The windows go ignored.\nLight: Backlight and side light, a rim of fire on everyone. Just before second 2 the blast at far left lights the left half of the room first, sweeps over the table and fades within three seconds. The burning ship keeps the right half warmer.\nOutside: Three planes in a V cross the whole row of windows from left to right. Just before second 2 a fireball bursts from the sea at left, rises, sinks and leaves black smoke. The battleship at right keeps burning.\nSound: The roar of the planes passes from left to right behind the glass. He never raises his voice.\n\n[13.5–16s, Close-up] The WWII Boss takes the corncob pipe out of his mouth and knocks it twice on the edge of the table. WWII Boss: \"Anyway.\"\nActing: A loose wrist, two knocks, ash falls past the table edge, his thumb wipes the bowl.\nEyes: He is at screen left in profile facing right, looking down at the pipe in his hand. In the background at screen right Trench Coat faces left and watches him.\nLight: Warm light from the window at right outlines the pipe and his fingers, a dark red glow inside the bowl. Steady.\nOutside: Only black smoke columns rolling slowly upward.\nSound: Two clean knocks of the pipe on wood. The table goes a little quieter.\n\n[16–23.5s, Close shot] The WWII Boss talks with the pipe in his hand. WWII Boss: \"Six months now, Animal Control hardly shows its face round here. This time last year they came through eight times a day.\" Behind him Puffer Jacket is still turning the phone.\nActing: After the first sentence the pipe stops in mid-air and his brow tightens, then he goes on.\nEyes: He looks at the Old Gentleman at the head of the table, off screen right.\nLight: The window is behind the camera, to the right. Flat warm light on his face. At second 3 something explodes off screen, the orange on his face and sunglasses brightens once and fades, and his face stays as it was.\nSound: Only his voice, the tapping finger, and one muffled boom off screen.\n\nThe picture carries no subtitles, name tags or other text. The sound is only voices, sound from the place itself and the distant war. No music, no narration. There is a little less than half a second of extra time at the start and at the end, where the action simply continues.",
+  "refs": [
+   "previs/s02_A02.mp4",
+   "refs/live-vivian.jpg",
+   "refs/live-elder.jpg",
+   "refs/live-host.jpg",
+   "refs/live-ww1.jpg",
+   "refs/live-spy.jpg",
+   "refs/live-puffer.jpg",
+   "refs/live-boy.jpg",
+   "refs/live-cook.jpg",
+   "refs/live-canteen-a.jpg",
+   "refs/live-canteen-b.jpg",
+   "refs/live-canteen-c.jpg",
+   "refs/live-canteen-d.jpg"
+  ],
+  "inputs": {
+   "A02a": {
+    "blocking": "13kz5jka8pk",
+    "camera": "0zal10jf0zy",
+    "lighting": "0dibh8ljt38",
+    "art": "2dh9wfx67k2",
+    "styling": "20w1ago2n48",
+    "sound": "0ut0dmqdavc",
+    "edit": "1kwiuezxna8",
+    "look": "0a87tvla340"
+   },
+   "A02b": {
+    "blocking": "1aga54nlt7c",
+    "camera": "0mdl7gm21c0",
+    "lighting": "26ry67mstis",
+    "art": "0mmmjdirvcp",
+    "styling": "20dvqqwhwd9",
+    "sound": "27o8lgxvhgd",
+    "edit": "10v7k2f11ci",
+    "look": "0a87tvla340"
+   },
+   "A02c": {
+    "blocking": "13mdmdbm6xd",
+    "camera": "20iounpc9n6",
+    "lighting": "1m7voygjtud",
+    "art": "17xi0zgbrci",
+    "styling": "0yubob942jx",
+    "sound": "0rnen8ufawq",
+    "edit": "23bare3fsmq",
+    "look": "0a87tvla340"
+   },
+   "A02d": {
+    "blocking": "21ht8i19uyn",
+    "camera": "0k40renmmja",
+    "lighting": "0uzdepd5slk",
+    "art": "0mavt01zyq9",
+    "styling": "06p5pa9x1w2",
+    "sound": "0ykqf98ulbz",
+    "edit": "02mwgrcsgr5",
+    "look": "0a87tvla340"
+   },
+   "A02e": {
+    "blocking": "1w3zsbyr1uw",
+    "camera": "1wj3chk7l09",
+    "lighting": "1mcmwa3a01d",
+    "art": "0jg2avev1ev",
+    "styling": "0qbuft9e77v",
+    "sound": "1rseynzled9",
+    "edit": "1l1eohjiyzh",
+    "look": "0a87tvla340"
+   }
+  },
+  "take": "s02-seedance-2-5-lovart-r2"
+ },
+ {
+  "id": "66e0ef95",
+  "time": "2026-12-21T20:45:38.103Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "note": "Entered afterwards: the clip was made in Lovart (720p), so this approval spends nothing more. The real cost is not known; 0 is a placeholder. The prompt is the English one that was used.",
+  "decidedBy": "Solo",
+  "decidedAt": "2026-12-21T20:50:33.272Z",
+  "answer": null,
+  "kind": "generation",
+  "status": "done",
+  "shots": [
+   "A03a",
+   "A03b",
+   "A03c",
+   "A03d",
+   "A03e"
+  ],
+  "redo": [
+   "A03a",
+   "A03b",
+   "A03c",
+   "A03d",
+   "A03e"
+  ],
+  "t0": 50,
+  "t1": 75.5,
+  "cost": 0,
+  "plan": [
+   {
+    "shot": "A03a",
+    "t0": 50.5,
+    "t1": 58.5
+   },
+   {
+    "shot": "A03b",
+    "t0": 58.5,
+    "t1": 61
+   },
+   {
+    "shot": "A03c",
+    "t0": 61,
+    "t1": 64.5
+   },
+   {
+    "shot": "A03d",
+    "t0": 64.5,
+    "t1": 70
+   },
+   {
+    "shot": "A03e",
+    "t0": 70,
+    "t1": 75
+   }
+  ],
+  "model": "Seedance 2.5",
+  "prompt": "Generate a 26-second live-action film clip with 5 shots. Follow Video 1 for camera position, framing, camera movement, cut points, blocking and the timing of every action. The cuts fall where they fall in Video 1.\n\nLive-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy.\n\nREFERENCES\nVideo 1: a 3D previs with grey puppets. Take only the camera, the camera movement, the length of each shot, where each person is, which way they face and when they move. The name tags on the puppets are markers and do not appear in the film. The grey boxes outside the windows are warships, the orange-yellow balls are fireballs, the dark brown columns are black smoke, the white spikes are water thrown up by bombs. In the film all of them look real.\nImage 1: Vivienne. Take the face, hair and clothes. This is the figure in black with red hair in Video 1. 172 cm, sits at the Old Gentleman's left hand.\nImage 2: The WWII Boss. Take the face, hair and clothes. This is the figure in khaki with the peaked cap in Video 1. 178 cm, sits in the middle of the left row, always in sunglasses, never without the pipe.\nImage 3: The WWI Boss. Take the face, hair and clothes. This is the grey-blue figure with the moustache in Video 1. 180 cm, sits in the middle of the right row, directly opposite the WWII Boss.\nImage 4: Trench Coat. Take the face, hair and clothes. This is the brown figure with the wide-brimmed hat in Video 1. 186 cm, the tallest, sits at the far end of the left row.\nImage 5: Puffer Jacket. Take the face, hair and clothes. This is the purple figure in Video 1. 174 cm, sits at the near end of the left row.\nImage 6: Satchel. Take the face, hair and clothes. This is the green figure with the bag across his body in Video 1. 170 cm, an adult man, stands behind Vivienne's chair.\nImage 7: The Cook. Take the face, hair and clothes. This is the figure with the white apron and tall chef hat in Video 1. 175 cm, carries a blue-grey enamel coffee pot, silent.\nImage 8 to Image 11: the same mess hall in four directions, in this order: toward the windows, away from the windows, toward the left wall, toward the right wall. Take the room, the furniture and the materials. In these pictures the bay outside is calm; in the film the view outside follows the text of each shot.\nThe man in brown-grey at the near end of the right row has no reference image: a middle-aged man in a dark old coat, silent and unremarkable.\n\nPLACE\nA US Navy mess hall on shore, 1941, early Sunday morning. Eight people sit around one long table at the far end, plus Satchel standing behind Vivienne and the Cook walking around with his pot. The rest of the room is empty, and so are all the other tables. Outside, the bay is under air attack and time keeps moving forward: every explosion and every group of planes happens once. The window glass shakes and always stays whole.\n\nVOICES\nEveryone speaks English, lips in sync with every word. Each line belongs to the person named before it. The others listen and react, and their reaction starts before the line is over.\nThe WWII Boss: a man's voice, deep and gravelly, lazy American drawl, the owner of the place, talking around a pipe.\nThe WWI Boss: a man's voice, the loudest in the room, rough, big-chested, working-class British accent, hammering the ends of his sentences.\nTrench Coat: a man's voice, thin and rather high, flat and dry, clipped British accent, slightly nasal.\nPuffer Jacket: a man's voice, mid-range, smooth, friendly, fast, New York accent, quick to laugh.\n\nSHOTS\nThe seconds given under Light and Outside count from the start of that shot.\n\n[0.5–8.5s, Medium shot over the shoulder] Across the table the WWI Boss answers, loud. WWI Boss: \"You've got it easy. Over at the World War One checkpoint, less Animal Control means more people coming up from the south. More than double last year.\"\nActing: He pushes forward as he speaks and presses a palm on the table. The last words land hardest, and his moustache is still bristling when he stops.\nEyes: The WWI Boss is in the middle of the frame facing the camera, looking at the WWII Boss, whose back is in the left foreground. At left Vivienne keeps her eyes lowered. The man half in frame at right is in profile facing left, watching the WWI Boss.\nLight: Light from the window at left. The left side of his face is bright, the right side dark, and the dried mud on his coat stands out. The shot darkens slowly as smoke outside covers the sun.\nSound: A big voice with the echo of the room.\n\n[8.5–11s, Close shot] Trench Coat barely lifts his eyelids. Trench Coat: \"Less Animal Control. And that's bad?\"\nActing: His shoulders stay still. Only the eyelids rise. Afterwards one corner of his mouth pulls sideways.\nEyes: His face is almost frontal. He looks past the left side of the camera at the WWI Boss, diagonally across the table.\nLight: Light from screen right. The brim of the hat shades his eyes and only the frame of his glasses catches a bright line. Slightly darker and greyer than the shot before.\nOutside: In the right panes one small plane flies level from left to right and leaves the frame.\nSound: A low, flat voice. His lips hardly move.\n\n[11–14.5s, Medium close shot] The Cook bends down and tops up the WWI Boss's mug. The WWI Boss watches the coffee run into it. WWI Boss: \"No, it's good. Just more mouths to feed.\"\nActing: He watches the coffee, his throat moves once, he speaks, then he draws the mug in close with his hand.\nEyes: The WWI Boss faces screen right, eyes on the pot in the Cook's hand. The Cook looks down at the mug. At left Vivienne keeps her eyes on the table.\nLight: Light from the left. The thin stream of coffee shines. The smoke outside thins and the room slowly brightens again.\nOutside: In the left panes, far out at sea, one white column of water rises and falls back.\nSound: Coffee filling an enamel mug, the pitch climbing as it fills.\n\n[14.5–20s, Close shot] Puffer Jacket slides the phone into his pocket and moves forward on his chair. Puffer Jacket: \"Food's a real problem. The grain coming over from the Qing is down thirty percent this year.\"\nActing: The phone goes in, he pats the pocket, both hands push on his knees as he shifts forward. The easy look has gone from his face.\nEyes: He faces screen right, looking at the Old Gentleman at the head of the table, off screen right.\nLight: The window is behind the camera, to the right. Warm frontal light, orange patches sliding on the shiny jacket as the distant fire wavers.\nSound: A phone slipping into a pocket, the rustle of a puffer jacket.\n\n[20–25s, Two-shot] Trench Coat, offhand. Trench Coat: \"Roads aren't safe.\" The WWII Boss gives him a sideways look. WWII Boss: \"Roads, my ass. Musa's sitting on them.\"\nActing: Trench Coat says it and flicks dust off his cuff. The WWII Boss turns his head slowly, holds for half a second behind the sunglasses, then speaks.\nEyes: Trench Coat, at screen right, faces left, first toward Puffer Jacket off screen left, then at the WWII Boss. The WWII Boss, at screen left, turns his face right to look at Trench Coat.\nLight: Light from screen right. Trench Coat is lit, the WWII Boss sits half in his shadow. Steady.\nSound: The two lines come tight together. A chair creaks.\n\nThe picture carries no subtitles, name tags or other text. The sound is only voices, sound from the place itself and the distant war. No music, no narration. There is a little less than half a second of extra time at the start and at the end, where the action simply continues.",
+  "refs": [
+   "previs/s02_A03.mp4",
+   "refs/live-vivian.jpg",
+   "refs/live-host.jpg",
+   "refs/live-ww1.jpg",
+   "refs/live-spy.jpg",
+   "refs/live-puffer.jpg",
+   "refs/live-boy.jpg",
+   "refs/live-cook.jpg",
+   "refs/live-canteen-a.jpg",
+   "refs/live-canteen-b.jpg",
+   "refs/live-canteen-c.jpg",
+   "refs/live-canteen-d.jpg"
+  ],
+  "inputs": {
+   "A03a": {
+    "blocking": "0snaxg3h3om",
+    "camera": "0v6oioovkm6",
+    "lighting": "1ez4mgav3to",
+    "art": "16se8vt39y7",
+    "styling": "1mrgmtrjfqi",
+    "sound": "0us8kd734b3",
+    "edit": "20bzeikwlbc",
+    "look": "0a87tvla340"
+   },
+   "A03b": {
+    "blocking": "04kly0dowa5",
+    "camera": "2b0hkkscd3w",
+    "lighting": "1tj9nb2w7er",
+    "art": "2essmklmluv",
+    "styling": "1en3bj3h9f8",
+    "sound": "1hfu63540sv",
+    "edit": "02mwgrcsgr5",
+    "look": "0a87tvla340"
+   },
+   "A03c": {
+    "blocking": "0nioz7uia5t",
+    "camera": "11hqfh113g4",
+    "lighting": "1p6c4t003l6",
+    "art": "1zpwnndlzwr",
+    "styling": "1tliunnnh6f",
+    "sound": "2g2w1sq3vcp",
+    "edit": "214q8ahkl0c",
+    "look": "0a87tvla340"
+   },
+   "A03d": {
+    "blocking": "002c9de6haz",
+    "camera": "0vaanhmktar",
+    "lighting": "0pl0555b0yn",
+    "art": "0x8bxmutv2u",
+    "styling": "0qne0jgvzan",
+    "sound": "0xdgazbqh8y",
+    "edit": "23bare3fsmq",
+    "look": "0a87tvla340"
+   },
+   "A03e": {
+    "blocking": "21594uf84g0",
+    "camera": "0oxrlflh9ax",
+    "lighting": "28drj7pb7ye",
+    "art": "1rtazllt2et",
+    "styling": "02c6ujvcipv",
+    "sound": "146g4sl1bxx",
+    "edit": "1en8jfiy01v",
+    "look": "0a87tvla340"
+   }
+  },
+  "take": "s02-seedance-2-5-lovart-r3"
+ },
+ {
+  "id": "2c9150e5",
+  "time": "2026-12-21T20:45:40.527Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "note": "Entered afterwards: the clip was made in Lovart (720p), so this approval spends nothing more. The real cost is not known; 0 is a placeholder. The prompt is the English one that was used.",
+  "decidedBy": "Solo",
+  "decidedAt": "2026-12-21T20:50:35.060Z",
+  "answer": null,
+  "kind": "generation",
+  "status": "done",
+  "shots": [
+   "A04a",
+   "A04b",
+   "A04c",
+   "A04d",
+   "A04e"
+  ],
+  "redo": [
+   "A04a",
+   "A04b",
+   "A04c",
+   "A04d",
+   "A04e"
+  ],
+  "t0": 74.5,
+  "t1": 98.5,
+  "cost": 0,
+  "plan": [
+   {
+    "shot": "A04a",
+    "t0": 75,
+    "t1": 80.5
+   },
+   {
+    "shot": "A04b",
+    "t0": 80.5,
+    "t1": 88
+   },
+   {
+    "shot": "A04c",
+    "t0": 88,
+    "t1": 90.5
+   },
+   {
+    "shot": "A04d",
+    "t0": 90.5,
+    "t1": 96
+   },
+   {
+    "shot": "A04e",
+    "t0": 96,
+    "t1": 98
+   }
+  ],
+  "model": "Seedance 2.5",
+  "prompt": "Generate a 24-second live-action film clip with 5 shots. Follow Video 1 for camera position, framing, camera movement, cut points, blocking and the timing of every action. The cuts fall where they fall in Video 1.\n\nLive-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy.\n\nREFERENCES\nVideo 1: a 3D previs with grey puppets. Take only the camera, the camera movement, the length of each shot, where each person is, which way they face and when they move. The name tags on the puppets are markers and do not appear in the film. The grey boxes outside the windows are warships, the orange-yellow balls are fireballs, the dark brown columns are black smoke, the white spikes are water thrown up by bombs. In the film all of them look real.\nImage 1: Vivienne. Take the face, hair and clothes. This is the figure in black with red hair in Video 1. 172 cm, sits at the Old Gentleman's left hand.\nImage 2: The Old Gentleman. Take the face, hair and clothes. This is the figure in the blue suit with white hair in Video 1. 172 cm, sits at the head of the table with his back to the windows.\nImage 3: The WWII Boss. Take the face, hair and clothes. This is the figure in khaki with the peaked cap in Video 1. 178 cm, sits in the middle of the left row, always in sunglasses, never without the pipe.\nImage 4: The WWI Boss. Take the face, hair and clothes. This is the grey-blue figure with the moustache in Video 1. 180 cm, sits in the middle of the right row, directly opposite the WWII Boss.\nImage 5: Trench Coat. Take the face, hair and clothes. This is the brown figure with the wide-brimmed hat in Video 1. 186 cm, the tallest, sits at the far end of the left row.\nImage 6: Puffer Jacket. Take the face, hair and clothes. This is the purple figure in Video 1. 174 cm, sits at the near end of the left row.\nImage 7: Satchel. Take the face, hair and clothes. This is the green figure with the bag across his body in Video 1. 170 cm, an adult man, stands behind Vivienne's chair.\nImage 8 to Image 11: the same mess hall in four directions, in this order: toward the windows, away from the windows, toward the left wall, toward the right wall. Take the room, the furniture and the materials. In these pictures the bay outside is calm; in the film the view outside follows the text of each shot.\nThe man in brown-grey at the near end of the right row and the man in dark grey at the near end of the table have no reference image: middle-aged men in dark old coats, silent and unremarkable.\n\nPLACE\nA US Navy mess hall on shore, 1941, early Sunday morning. Eight people sit around one long table at the far end, plus Satchel standing behind Vivienne. The rest of the room is empty, and so are all the other tables. Outside, the bay is under air attack and time keeps moving forward: every explosion and every group of planes happens once. The window glass shakes and always stays whole.\n\nVOICES\nEveryone speaks English, lips in sync with every word. Each line belongs to the person named before it. The others listen and react, and their reaction starts before the line is over.\nThe Old Gentleman: an elderly man's voice, warm, unhurried, polished British accent, every word clear, never raised.\nThe WWII Boss: a man's voice, deep and gravelly, lazy American drawl, the owner of the place, talking around a pipe.\nThe WWI Boss: a man's voice, the loudest in the room, rough, big-chested, working-class British accent, hammering the ends of his sentences.\nTrench Coat: a man's voice, thin and rather high, flat and dry, clipped British accent, slightly nasal.\n\nSHOTS\nThe seconds given under Light and Outside count from the start of that shot.\n\n[0.5–6s, Close shot, frontal] The Old Gentleman, silent until now, finally speaks, taking his time. Old Gentleman: \"Musa makes his trouble in the south. That makes it the south's trouble.\"\nActing: Hands folded on the table, almost motionless as he talks. At the end one small nod, as if the matter were settled.\nEyes: His face is almost frontal. He looks past the left side of the camera at Puffer Jacket near the other end of the table.\nLight: Full backlight. The rim of fire is darker and redder than the first time we saw him, because the smoke has thickened. The two pins on his chest give off their own small glow, clearer now.\nOutside: The burning battleship leans a little more than before. From second 1, two planes, one behind the other, fly from left to right. After second 3 one white column of water rises at left. Behind, a cruiser slowly moves left.\nSound: When he starts to speak every other voice at the table stops. Only the loudspeaker murmurs far away.\n\n[6–13.5s, Close shot, slightly low] The WWI Boss puts his elbows on the table and leans in low, as if sharing a secret. WWI Boss: \"Speaking of Musa, I heard a good one. Fellas from the south say his people are working out how to take on Animal Control.\"\nActing: Elbows down, body low, his eyes sweep left and right once, and by the last words he is holding back a grin.\nEyes: He faces the camera and looks past its right side at the WWII Boss, directly opposite. At the right edge a man faces left and watches him.\nLight: The window is behind the camera, to the left. As he leans in, his face leaves the light and half of it sinks into shadow. At second 5 an off-screen blast sweeps orange from his chin to his brow, then it is dark again.\nSound: He drops his voice, breathy. The finger is still tapping.\n\n[13.5–16s, High wide shot] The table falls silent. The whole group holds its breath. Only the distant booming remains, and Vivienne's finger on the table.\nActing: Everyone is holding something in: a mug stopped halfway to a mouth, a pair of eyes sliding sideways, chests still rising and falling. Only Vivienne's finger keeps tapping.\nEyes: All eyes are on the WWI Boss, right of center. Vivienne has raised her eyes to him too. The WWI Boss is in profile facing left, looking at the WWII Boss, waiting for his reaction.\nLight: The light is completely steady. The long window-frame shadows lie fixed across table and floor.\nSound: All voices have stopped. One far boom. A finger on wood: tap, tap, tap.\n\n[16–21.5s, Close shot] Trench Coat laughs first. Trench Coat: \"Take on Animal Control? What's next, he takes on the weather?\" Behind him the WWII Boss and Puffer Jacket start to crack.\nActing: A puff of air through the nose, his shoulders jerk, he drops his head laughing, then lifts his face to finish the line, one hand turned palm up. The two men behind begin to shake.\nEyes: Trench Coat, at screen right, is in profile facing left, talking to the WWI Boss, off screen left. The WWII Boss, soft in the background at left, faces the camera side and grins at the back of Trench Coat's head.\nLight: The window is behind the camera. Even, warm, frontal light. As he laughs the firelight starts to waver again and the stillness breaks.\nSound: First a snort he fails to hold in, then the laugh.\n\n[21.5–23.5s, Close shot, quick insert] The WWII Boss shakes his head, pipe in his teeth. WWII Boss: \"The man's lost his mind.\"\nActing: Teeth on the pipe, two slow shakes of the head, his chest jumping with laughter.\nEyes: He is in profile facing right, looking at Trench Coat, who sits next to him off screen right.\nLight: Light from the right, a point of fire in his sunglasses.\nSound: Said through a laugh, slightly mumbled around the pipe.\n\nThe picture carries no subtitles, name tags or other text. The sound is only voices, sound from the place itself and the distant war. No music, no narration. There is a little less than half a second of extra time at the start and at the end, where the action simply continues.",
+  "refs": [
+   "previs/s02_A04.mp4",
+   "refs/live-vivian.jpg",
+   "refs/live-elder.jpg",
+   "refs/live-host.jpg",
+   "refs/live-ww1.jpg",
+   "refs/live-spy.jpg",
+   "refs/live-puffer.jpg",
+   "refs/live-boy.jpg",
+   "refs/live-canteen-a.jpg",
+   "refs/live-canteen-b.jpg",
+   "refs/live-canteen-c.jpg",
+   "refs/live-canteen-d.jpg"
+  ],
+  "inputs": {
+   "A04a": {
+    "blocking": "1c0ky68jy8f",
+    "camera": "1kc0ukw3pk4",
+    "lighting": "0v0nhsg9i5f",
+    "art": "0ek1zq5t7fr",
+    "styling": "0692qwztjer",
+    "sound": "2b21kjxb17t",
+    "edit": "23bare3fsmq",
+    "look": "0a87tvla340"
+   },
+   "A04b": {
+    "blocking": "1horwi5rntv",
+    "camera": "07b9gp5kku3",
+    "lighting": "1jaeizeqr5k",
+    "art": "204e5sdt6lh",
+    "styling": "0ad8ojq440r",
+    "sound": "27q29tut3cb",
+    "edit": "1l1eohjiyzh",
+    "look": "0a87tvla340"
+   },
+   "A04c": {
+    "blocking": "1bvcy41pvjg",
+    "camera": "1owfqqa2i1c",
+    "lighting": "1p5h7blsm9c",
+    "art": "251h7go436x",
+    "styling": "0galrx19z9b",
+    "sound": "0ut0dmqdavc",
+    "edit": "02mwgrcsgr5",
+    "look": "0a87tvla340"
+   },
+   "A04d": {
+    "blocking": "09mamqt9wvq",
+    "camera": "1mwecdb4e30",
+    "lighting": "11feijvykbg",
+    "art": "05v8m9uzvk0",
+    "styling": "2aodx87v415",
+    "sound": "18em3c0jtl2",
+    "edit": "23bare3fsmq",
+    "look": "0a87tvla340"
+   },
+   "A04e": {
+    "blocking": "1dx9pck3ito",
+    "camera": "2bsofv3jf3a",
+    "lighting": "0ok6tk9jtw1",
+    "art": "13eb8cs03he",
+    "styling": "02c6ujvcipv",
+    "sound": "184glnx5frl",
+    "edit": "28k8w92nvnf",
+    "look": "0a87tvla340"
+   }
+  },
+  "take": "s02-seedance-2-5-lovart-r4"
+ }
+]

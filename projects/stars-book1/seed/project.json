@@ -1,0 +1,414 @@
+{
+ "id": "stars-book1",
+ "name": "The Stars · Book One",
+ "kind": "video",
+ "aspect": [
+  16,
+  9
+ ],
+ "fps": 24,
+ "rev": 243,
+ "scenes": [
+  {
+   "id": "s01",
+   "name": "Attack on Pearl Harbor",
+   "synopsis": "The very start of chapter 13. The WWII hall puts on its show: pilots smash their cups and take off, \"Tora! Tora! Tora!\", the Sunday-morning Navy band, the first bomb. Text and reference images only, no 3D previs."
+  },
+  {
+   "id": "s02",
+   "name": "Navy mess hall, Pearl Harbor, early morning",
+   "synopsis": "Chapter 13. The WWII hall is staging Pearl Harbor while the bosses of the halls hold a meeting in the mess hall. They laugh at the news that Musa's people want to take on Animal Control. Everyone laughs except Vivienne, who decides to go to Africa."
+  }
+ ],
+ "roles": [
+  {
+   "id": "solo",
+   "name": "Solo",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "camera": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "lighting": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "art": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "styling": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "edit": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "look": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ]
+   },
+   "project": [
+    "review",
+    "spend",
+    "sign",
+    "organize",
+    "manage"
+   ]
+  },
+  {
+   "id": "director",
+   "name": "Director",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment"
+    ],
+    "look": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ]
+   },
+   "project": [
+    "sign",
+    "manage"
+   ]
+  },
+  {
+   "id": "ad",
+   "name": "Assistant Director",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment",
+     "edit"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": []
+  },
+  {
+   "id": "dp",
+   "name": "Cinematographer",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment"
+    ],
+    "camera": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "lighting": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": []
+  },
+  {
+   "id": "art",
+   "name": "Art Director",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "styling": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "edit": [
+     "view",
+     "comment"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": []
+  },
+  {
+   "id": "editor",
+   "name": "Editor",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment",
+     "edit",
+     "approve"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": []
+  },
+  {
+   "id": "gensup",
+   "name": "Generation Supervisor",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment",
+     "edit"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": [
+    "review"
+   ]
+  },
+  {
+   "id": "producer",
+   "name": "Producer",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": [
+    "spend"
+   ]
+  },
+  {
+   "id": "dit",
+   "name": "DIT",
+   "layers": {
+    "blocking": [
+     "view",
+     "comment"
+    ],
+    "camera": [
+     "view",
+     "comment"
+    ],
+    "lighting": [
+     "view",
+     "comment"
+    ],
+    "art": [
+     "view",
+     "comment"
+    ],
+    "styling": [
+     "view",
+     "comment"
+    ],
+    "edit": [
+     "view",
+     "comment"
+    ],
+    "look": [
+     "view",
+     "comment"
+    ]
+   },
+   "project": [
+    "organize"
+   ]
+  }
+ ],
+ "delegations": [],
+ "look": "look-live",
+ "currency": "credits",
+ "templates": [
+  {
+   "id": "whole",
+   "name": "Whole files",
+   "mode": "whole",
+   "handles": 0,
+   "folder": "{project}_{date}",
+   "selects": "01_Selects/{scene}/{project}_{scene}_{shots}_{model}_{take}",
+   "alternates": "02_Alternates/{scene}/{look}/{project}_{scene}_{shots}_{model}_{take}",
+   "references": "03_References/{layer}/{name}",
+   "previs": "04_Previs/{project}_{scene}_previs"
+  },
+  {
+   "id": "shots",
+   "name": "One file per shot",
+   "mode": "shots",
+   "handles": 0.5,
+   "folder": "{project}_{date}_shots",
+   "selects": "01_Selects/{scene}/{project}_{scene}_{shot}_{model}_{take}",
+   "alternates": "02_Alternates/{scene}/{shot}/{project}_{scene}_{shot}_{model}_{take}",
+   "references": "03_References/{layer}/{name}",
+   "previs": "04_Previs/{project}_{scene}_previs"
+  }
+ ],
+ "template": "whole",
+ "notice": "Demo only: most clips were generated once, without picking from several takes, so details are not perfect. Demo material © Entropy Cat Studio, CC BY-NC 4.0: free to use with credit, not commercially. Pictures and video are AI-generated."
+}

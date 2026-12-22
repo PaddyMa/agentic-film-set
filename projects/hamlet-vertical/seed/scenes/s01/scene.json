@@ -1,0 +1,3054 @@
+{
+ "id": "s01",
+ "rev": 50,
+ "duration": 20,
+ "environment": {
+  "background": "#3a4652",
+  "fog": {
+   "color": "#3a4652",
+   "density": 0.022
+  },
+  "exposure": 1.25
+ },
+ "characters": [
+  {
+   "layer": "blocking",
+   "rig": "mannequin",
+   "path": [
+    {
+     "t": 0,
+     "v": [
+      -0.35,
+      4,
+      -0.6
+     ]
+    },
+    {
+     "t": 3.26,
+     "v": [
+      -0.35,
+      4,
+      -0.6
+     ]
+    },
+    {
+     "t": 3.62,
+     "v": [
+      -0.05,
+      4,
+      -0.35
+     ]
+    },
+    {
+     "t": 8.99,
+     "v": [
+      -0.05,
+      4,
+      -0.35
+     ]
+    },
+    {
+     "t": 9,
+     "v": [
+      0.12,
+      4,
+      -0.95
+     ],
+     "ease": "step"
+    },
+    {
+     "t": 9.6,
+     "v": [
+      0.3,
+      4,
+      -1.6
+     ],
+     "ease": "linear"
+    },
+    {
+     "t": 15.377,
+     "v": [
+      0.3,
+      4,
+      -1.6
+     ]
+    },
+    {
+     "t": 16.617,
+     "v": [
+      0.4,
+      4,
+      -0.1
+     ],
+     "ease": "linear"
+    },
+    {
+     "t": 20.2,
+     "v": [
+      0.45,
+      1.4,
+      3.9
+     ],
+     "ease": "linear"
+    }
+   ],
+   "name": "Francisco",
+   "height": 1.78,
+   "attach": [
+    "face",
+    "beard",
+    "helmet",
+    "cloak",
+    "belt",
+    "boots"
+   ],
+   "colors": {
+    "body": "#51677f",
+    "torso": "#51677f",
+    "arm": "#465a70",
+    "legs": "#3a3a3e",
+    "shoes": "#2a2320",
+    "face": "#d3a184",
+    "head": "#d3a184",
+    "hair": "#6a5a4a",
+    "hat": "#8f979d"
+   },
+   "id": "francisco",
+   "rot": [
+    {
+     "t": 0,
+     "v": [
+      0,
+      -1.571,
+      0
+     ]
+    },
+    {
+     "t": 3.23,
+     "v": [
+      0,
+      -1.571,
+      0
+     ]
+    },
+    {
+     "t": 3.56,
+     "v": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "actions": [
+    {
+     "t0": 0,
+     "clip": "guard"
+    },
+    {
+     "t0": 3.26,
+     "clip": "level",
+     "blend": 0.35
+    },
+    {
+     "t0": 7.843,
+     "clip": "guard",
+     "blend": 0.6
+    },
+    {
+     "t0": 9,
+     "clip": "walk",
+     "blend": 0.2
+    },
+    {
+     "t0": 9.6,
+     "clip": "guard",
+     "blend": 0.3
+    },
+    {
+     "t0": 12.81,
+     "clip": "guard-low",
+     "blend": 0.6
+    },
+    {
+     "t0": 13.93,
+     "clip": "guard",
+     "blend": 0.5
+    },
+    {
+     "t0": 15.377,
+     "clip": "walk",
+     "blend": 0.3
+    }
+   ],
+   "gaze": [
+    {
+     "t": 5.854,
+     "at": "barnardo"
+    },
+    {
+     "t": 21.892,
+     "at": null
+    },
+    {
+     "t": 23.556,
+     "at": "barnardo"
+    },
+    {
+     "t": 25.715,
+     "at": null
+    }
+   ]
+  },
+  {
+   "layer": "blocking",
+   "rig": "mannequin",
+   "path": [
+    {
+     "t": 0,
+     "v": [
+      0.1,
+      0.55,
+      5.3
+     ]
+    },
+    {
+     "t": 1.8,
+     "v": [
+      0.1,
+      0.55,
+      5.3
+     ]
+    },
+    {
+     "t": 2.75,
+     "v": [
+      0.1,
+      1.4,
+      3.9
+     ],
+     "ease": "linear"
+    },
+    {
+     "t": 7.2,
+     "v": [
+      0.1,
+      1.4,
+      3.9
+     ]
+    },
+    {
+     "t": 10.1,
+     "v": [
+      -0.25,
+      4,
+      0
+     ],
+     "ease": "linear"
+    },
+    {
+     "t": 14.69,
+     "v": [
+      -0.25,
+      4,
+      0
+     ]
+    },
+    {
+     "t": 14.7,
+     "v": [
+      -0.75,
+      4,
+      -0.6
+     ],
+     "ease": "step"
+    }
+   ],
+   "name": "Barnardo",
+   "height": 1.83,
+   "attach": [
+    "face",
+    "moustache",
+    "hood",
+    "cloak",
+    "belt",
+    "boots"
+   ],
+   "colors": {
+    "body": "#7d3029",
+    "torso": "#7d3029",
+    "arm": "#6a2822",
+    "legs": "#3b3330",
+    "shoes": "#231d1a",
+    "face": "#c98f70",
+    "head": "#c98f70",
+    "hair": "#2b211c",
+    "hat": "#7d3029"
+   },
+   "id": "barnardo",
+   "rot": [
+    {
+     "t": 0,
+     "v": [
+      0,
+      3.142,
+      0
+     ]
+    },
+    {
+     "t": 14.69,
+     "v": [
+      0,
+      3.142,
+      0
+     ]
+    },
+    {
+     "t": 14.7,
+     "v": [
+      0,
+      6.733,
+      0
+     ],
+     "ease": "step"
+    }
+   ],
+   "actions": [
+    {
+     "t0": 0,
+     "clip": "still"
+    },
+    {
+     "t0": 1.8,
+     "clip": "walk"
+    },
+    {
+     "t0": 2.65,
+     "clip": "still",
+     "blend": 0.25
+    },
+    {
+     "t0": 5.65,
+     "clip": "open-hands",
+     "blend": 0.35
+    },
+    {
+     "t0": 7.2,
+     "clip": "walk",
+     "blend": 0.2
+    },
+    {
+     "t0": 10.1,
+     "clip": "still",
+     "blend": 0.3
+    }
+   ],
+   "gaze": [
+    {
+     "t": 3.5,
+     "at": "francisco"
+    }
+   ],
+   "visible": [
+    1.8,
+    51
+   ]
+  },
+  {
+   "layer": "blocking",
+   "rig": "mannequin",
+   "path": [
+    {
+     "t": 0,
+     "v": [
+      -0.35,
+      12.2,
+      -9.65
+     ]
+    }
+   ],
+   "name": "The Ghost",
+   "height": 1.92,
+   "attach": [
+    "face",
+    "beard",
+    "helmet",
+    "cloak",
+    "boots"
+   ],
+   "colors": {
+    "body": "#c4d0d6",
+    "torso": "#d3dde2",
+    "arm": "#c4d0d6",
+    "legs": "#b4c0c6",
+    "shoes": "#a4b0b6",
+    "face": "#dfe6e8",
+    "head": "#dfe6e8",
+    "hair": "#eef2f3",
+    "hat": "#dbe4e8"
+   },
+   "id": "ghost",
+   "yaw": 0,
+   "actions": [
+    {
+     "t0": 0,
+     "clip": "still"
+    }
+   ],
+   "visible": [
+    14.7,
+    51
+   ]
+  },
+  {
+   "layer": "blocking",
+   "rig": "object",
+   "path": [
+    {
+     "t": 0,
+     "v": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "id": "halberd",
+   "name": "Halberd",
+   "label": false,
+   "rot": [
+    {
+     "t": 0,
+     "v": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3.26,
+     "v": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 3.59,
+     "v": [
+      2.1,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 7.843,
+     "v": [
+      2.1,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 8.293,
+     "v": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "held": [
+    {
+     "t0": 0,
+     "t1": 51,
+     "by": "francisco",
+     "hand": "r",
+     "offset": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "body": [
+    {
+     "shape": "cylinder",
+     "radius": 0.018,
+     "height": 2.25,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "lathe",
+     "profile": [
+      [
+       0,
+       0
+      ],
+      [
+       0.026,
+       0.02
+      ],
+      [
+       0.03,
+       0.1
+      ],
+      [
+       0.016,
+       0.2
+      ],
+      [
+       0,
+       0.48
+      ]
+     ],
+     "pos": [
+      0,
+      1.12,
+      0
+     ],
+     "material": "metal:#aeb6bc"
+    },
+    {
+     "shape": "extrude",
+     "outline": [
+      [
+       0.015,
+       -0.1
+      ],
+      [
+       0.1,
+       -0.16
+      ],
+      [
+       0.2,
+       -0.2
+      ],
+      [
+       0.25,
+       0
+      ],
+      [
+       0.2,
+       0.2
+      ],
+      [
+       0.1,
+       0.12
+      ],
+      [
+       0.015,
+       0.08
+      ]
+     ],
+     "depth": 0.014,
+     "pos": [
+      0,
+      1.12,
+      0
+     ],
+     "rot": [
+      0,
+      1.571,
+      0
+     ],
+     "material": "metal:#aeb6bc"
+    },
+    {
+     "shape": "extrude",
+     "outline": [
+      [
+       -0.015,
+       0.06
+      ],
+      [
+       -0.16,
+       -0.02
+      ],
+      [
+       -0.015,
+       -0.05
+      ]
+     ],
+     "depth": 0.014,
+     "pos": [
+      0,
+      1.12,
+      0
+     ],
+     "rot": [
+      0,
+      1.571,
+      0
+     ],
+     "material": "metal:#aeb6bc"
+    }
+   ]
+  }
+ ],
+ "set": [
+  {
+   "layer": "art",
+   "material": "concrete:#6d7276",
+   "id": "stairs",
+   "shape": "group",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      4,
+      0.3
+     ],
+     "pos": [
+      0,
+      2,
+      0.15
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      3.98,
+      0.15
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      3.8,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.9,
+      0.45
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      3.78,
+      0.45
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      3.6,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.8,
+      0.75
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      3.58,
+      0.75
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      3.4,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.7,
+      1.05
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      3.38,
+      1.05
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      3.2,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.6,
+      1.35
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      3.18,
+      1.35
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      3,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.5,
+      1.65
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      2.98,
+      1.65
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      2.8,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.4,
+      1.95
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      2.78,
+      1.95
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      2.6,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.3,
+      2.25
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      2.58,
+      2.25
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      2.4,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.2,
+      2.55
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      2.38,
+      2.55
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      2.2,
+      0.3
+     ],
+     "pos": [
+      0,
+      1.1,
+      2.85
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      2.18,
+      2.85
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      2,
+      0.3
+     ],
+     "pos": [
+      0,
+      1,
+      3.15
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      1.98,
+      3.15
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      1.8,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.9,
+      3.45
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      1.78,
+      3.45
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      1.6,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.8,
+      3.75
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      1.58,
+      3.75
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      1.4,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.7,
+      4.05
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      1.38,
+      4.05
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      1.2,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.6,
+      4.35
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      1.18,
+      4.35
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      1,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.5,
+      4.65
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      0.98,
+      4.65
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      0.8,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.4,
+      4.95
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      0.78,
+      4.95
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      0.6,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.3,
+      5.25
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      0.58,
+      5.25
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      0.4,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.2,
+      5.55
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      0.38,
+      5.55
+     ],
+     "material": "concrete:#7b8084"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.5,
+      0.2,
+      0.3
+     ],
+     "pos": [
+      0,
+      0.1,
+      5.85
+     ],
+     "material": "concrete:#686d71"
+    },
+    {
+     "shape": "box",
+     "size": [
+      2.52,
+      0.05,
+      0.34
+     ],
+     "pos": [
+      0,
+      0.18,
+      5.85
+     ],
+     "material": "concrete:#7b8084"
+    }
+   ]
+  },
+  {
+   "layer": "art",
+   "material": "concrete:#6d7276",
+   "id": "stair-parapet",
+   "shape": "group",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      4.95,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      2.475,
+      0.3
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      4.97,
+      0.3
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      4.55,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      2.275,
+      0.9
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      4.57,
+      0.9
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      4.15,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      2.075,
+      1.5
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      4.17,
+      1.5
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      3.75,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      1.875,
+      2.1
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      3.77,
+      2.1
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      3.35,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      1.675,
+      2.7
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      3.37,
+      2.7
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      2.95,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      1.475,
+      3.3
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      2.97,
+      3.3
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      2.55,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      1.275,
+      3.9
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      2.57,
+      3.9
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      2.15,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      1.075,
+      4.5
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      2.17,
+      4.5
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      1.75,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      0.875,
+      5.1
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      1.77,
+      5.1
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.38,
+      1.35,
+      0.6
+     ],
+     "pos": [
+      -1.42,
+      0.675,
+      5.7
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.48,
+      0.1,
+      0.62
+     ],
+     "pos": [
+      -1.42,
+      1.37,
+      5.7
+     ],
+     "material": "concrete:#4a4f54"
+    }
+   ]
+  },
+  {
+   "layer": "art",
+   "material": "concrete:#6d7276",
+   "id": "platform",
+   "shape": "group",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      3.6,
+      4,
+      6.5
+     ],
+     "pos": [
+      -0.35,
+      2,
+      -3.25
+     ],
+     "material": "concrete:#62676b"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.95,
+      6.5
+     ],
+     "pos": [
+      -1.95,
+      4.47,
+      -3.25
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      3.6,
+      0.95,
+      0.4
+     ],
+     "pos": [
+      -0.35,
+      4.47,
+      -6.3
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.8,
+      0.85
+     ],
+     "pos": [
+      -1.95,
+      5.3,
+      -0.7
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.8,
+      0.85
+     ],
+     "pos": [
+      -1.95,
+      5.3,
+      -2.3
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.8,
+      0.85
+     ],
+     "pos": [
+      -1.95,
+      5.3,
+      -3.9
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.4,
+      0.8,
+      0.85
+     ],
+     "pos": [
+      -1.95,
+      5.3,
+      -5.5
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.9,
+      0.8,
+      0.4
+     ],
+     "pos": [
+      -1.2,
+      5.3,
+      -6.3
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.9,
+      0.8,
+      0.4
+     ],
+     "pos": [
+      0.5,
+      5.3,
+      -6.3
+     ],
+     "material": "concrete:#6d7276"
+    }
+   ]
+  },
+  {
+   "layer": "art",
+   "material": "concrete:#6d7276",
+   "id": "keep-wall",
+   "shape": "group",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "parts": [
+    {
+     "shape": "box",
+     "size": [
+      1,
+      12,
+      17
+     ],
+     "pos": [
+      1.8,
+      6,
+      1.8
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      1,
+      0.2
+     ],
+     "pos": [
+      1.28,
+      6.4,
+      3.2
+     ],
+     "material": "glow:#b87a3c"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      1,
+      0.2
+     ],
+     "pos": [
+      1.28,
+      8.6,
+      -2.4
+     ],
+     "material": "#0b0d10"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      1,
+      0.2
+     ],
+     "pos": [
+      1.28,
+      4.4,
+      6.2
+     ],
+     "material": "#0b0d10"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.08,
+      17
+     ],
+     "pos": [
+      1.29,
+      1.2,
+      1.8
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.08,
+      17
+     ],
+     "pos": [
+      1.29,
+      3.5,
+      1.8
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.08,
+      17
+     ],
+     "pos": [
+      1.29,
+      5.8,
+      1.8
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.08,
+      17
+     ],
+     "pos": [
+      1.29,
+      8.1,
+      1.8
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.06,
+      0.08,
+      17
+     ],
+     "pos": [
+      1.29,
+      10.4,
+      1.8
+     ],
+     "material": "concrete:#4a4f54"
+    }
+   ]
+  },
+  {
+   "layer": "art",
+   "material": "tiles:#565b5f",
+   "shape": "box",
+   "size": [
+    14,
+    0.2,
+    10
+   ],
+   "pos": [
+    -2,
+    -0.1,
+    9
+   ],
+   "id": "yard"
+  },
+  {
+   "layer": "art",
+   "material": "concrete:#6d7276",
+   "id": "tower",
+   "shape": "group",
+   "pos": [
+    -0.35,
+    0,
+    -11.5
+   ],
+   "parts": [
+    {
+     "shape": "cylinder",
+     "radius": 2.2,
+     "height": 20.2,
+     "pos": [
+      0,
+      2.1,
+      0
+     ],
+     "material": "concrete:#6d7276"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 2.45,
+     "height": 0.45,
+     "pos": [
+      0,
+      11.85,
+      0
+     ],
+     "material": "concrete:#4a4f54"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      1.82,
+      12.575,
+      1.323
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      0.942,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      2.25,
+      12.575,
+      0
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      1.571,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      1.82,
+      12.575,
+      -1.323
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      2.199,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      0.695,
+      12.575,
+      -2.14
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      2.827,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      -0.695,
+      12.575,
+      -2.14
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      3.456,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      -1.82,
+      12.575,
+      -1.323
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      4.084,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      -2.25,
+      12.575,
+      0
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      4.712,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.75,
+      0.75,
+      0.35
+     ],
+     "pos": [
+      -1.82,
+      12.575,
+      1.323
+     ],
+     "material": "concrete:#6d7276",
+     "rot": [
+      0,
+      5.341,
+      0
+     ]
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.18,
+      0.9,
+      0.1
+     ],
+     "pos": [
+      0,
+      1.09,
+      2.2
+     ],
+     "material": "#0b0d10"
+    },
+    {
+     "shape": "box",
+     "size": [
+      0.18,
+      0.9,
+      0.1
+     ],
+     "pos": [
+      0,
+      6.14,
+      2.2
+     ],
+     "material": "#0b0d10"
+    }
+   ]
+  },
+  {
+   "layer": "art",
+   "material": "metal:#3a3d42",
+   "id": "brazier",
+   "shape": "group",
+   "pos": [
+    0.72,
+    4,
+    -2.35
+   ],
+   "parts": [
+    {
+     "shape": "lathe",
+     "profile": [
+      [
+       0,
+       0.72
+      ],
+      [
+       0.2,
+       0.74
+      ],
+      [
+       0.34,
+       0.9
+      ],
+      [
+       0.38,
+       1
+      ],
+      [
+       0.35,
+       1
+      ],
+      [
+       0.31,
+       0.92
+      ],
+      [
+       0.18,
+       0.8
+      ],
+      [
+       0,
+       0.78
+      ]
+     ],
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "material": "metal:#3a3d42"
+    },
+    {
+     "shape": "torus",
+     "radius": 0.37,
+     "tube": 0.018,
+     "pos": [
+      0,
+      1,
+      0
+     ],
+     "material": "metal:#3a3d42"
+    },
+    {
+     "shape": "torus",
+     "radius": 0.27,
+     "tube": 0.014,
+     "pos": [
+      0,
+      0.3,
+      0
+     ],
+     "material": "metal:#3a3d42"
+    },
+    {
+     "shape": "tube",
+     "points": [
+      [
+       0.332,
+       0,
+       0.14
+      ],
+      [
+       0.239,
+       0.35,
+       0.101
+      ],
+      [
+       0.276,
+       0.86,
+       0.117
+      ]
+     ],
+     "radius": 0.018,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "material": "metal:#3a3d42"
+    },
+    {
+     "shape": "tube",
+     "points": [
+      [
+       -0.287,
+       0,
+       0.217
+      ],
+      [
+       -0.207,
+       0.35,
+       0.157
+      ],
+      [
+       -0.239,
+       0.86,
+       0.181
+      ]
+     ],
+     "radius": 0.018,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "material": "metal:#3a3d42"
+    },
+    {
+     "shape": "tube",
+     "points": [
+      [
+       -0.044,
+       0,
+       -0.357
+      ],
+      [
+       -0.032,
+       0.35,
+       -0.258
+      ],
+      [
+       -0.037,
+       0.86,
+       -0.298
+      ]
+     ],
+     "radius": 0.018,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "material": "metal:#3a3d42"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.035,
+     "height": 0.46,
+     "pos": [
+      0.08,
+      0.98,
+      0
+     ],
+     "rot": [
+      1.3,
+      0,
+      0.2
+     ],
+     "material": "#2b1d16"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.035,
+     "height": 0.46,
+     "pos": [
+      0.021,
+      1,
+      0.077
+     ],
+     "rot": [
+      1.3,
+      1.3,
+      0.2
+     ],
+     "material": "#2b1d16"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.035,
+     "height": 0.46,
+     "pos": [
+      -0.069,
+      1.02,
+      0.041
+     ],
+     "rot": [
+      1.3,
+      2.6,
+      0.2
+     ],
+     "material": "#2b1d16"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.035,
+     "height": 0.46,
+     "pos": [
+      -0.058,
+      1.04,
+      -0.055
+     ],
+     "rot": [
+      1.3,
+      3.9,
+      0.2
+     ],
+     "material": "#2b1d16"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.035,
+     "height": 0.46,
+     "pos": [
+      0.037,
+      1.06,
+      -0.071
+     ],
+     "rot": [
+      1.3,
+      5.2,
+      0.2
+     ],
+     "material": "#2b1d16"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.077,
+     "stretch": [
+      0.8,
+      2.87,
+      0.8
+     ],
+     "pos": [
+      0.16,
+      1.164,
+      0
+     ],
+     "material": "glow:#ffcf6b"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.088,
+     "stretch": [
+      0.8,
+      3,
+      0.8
+     ],
+     "pos": [
+      0.099,
+      1.128,
+      0.125
+     ],
+     "material": "glow:#ff9a3c"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.07,
+     "stretch": [
+      0.8,
+      3.34,
+      0.8
+     ],
+     "pos": [
+      -0.036,
+      1.151,
+      0.156
+     ],
+     "material": "glow:#ffcf6b"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.077,
+     "stretch": [
+      0.8,
+      3.59,
+      0.8
+     ],
+     "pos": [
+      -0.145,
+      1.176,
+      0.068
+     ],
+     "material": "glow:#ff9a3c"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.095,
+     "stretch": [
+      0.8,
+      2.76,
+      0.8
+     ],
+     "pos": [
+      -0.143,
+      1.197,
+      -0.071
+     ],
+     "material": "glow:#ffcf6b"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.075,
+     "stretch": [
+      0.8,
+      3.02,
+      0.8
+     ],
+     "pos": [
+      -0.034,
+      1.224,
+      -0.156
+     ],
+     "material": "glow:#ff9a3c"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.086,
+     "stretch": [
+      0.8,
+      3.19,
+      0.8
+     ],
+     "pos": [
+      0.025,
+      1.201,
+      -0.031
+     ],
+     "material": "glow:#ffcf6b"
+    },
+    {
+     "shape": "sphere",
+     "radius": 0.072,
+     "stretch": [
+      0.8,
+      3.21,
+      0.8
+     ],
+     "pos": [
+      0.04,
+      1.191,
+      0.001
+     ],
+     "material": "glow:#ff9a3c"
+    }
+   ]
+  },
+  {
+   "layer": "art",
+   "material": "wood:#6b4a30",
+   "id": "firewood",
+   "shape": "group",
+   "pos": [
+    0.75,
+    4,
+    -3.3
+   ],
+   "parts": [
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      -0.24,
+      0.075,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      -0.08,
+      0.075,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      0.08,
+      0.075,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      0.24,
+      0.075,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      -0.16,
+      0.21,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      0,
+      0.21,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      0.16,
+      0.21,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      -0.08,
+      0.345,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    },
+    {
+     "shape": "cylinder",
+     "radius": 0.075,
+     "height": 0.6,
+     "pos": [
+      0.08,
+      0.345,
+      0
+     ],
+     "rot": [
+      1.571,
+      0,
+      0
+     ],
+     "material": "wood:#6b4a30"
+    }
+   ]
+  }
+ ],
+ "props": [],
+ "lights": [
+  {
+   "layer": "lighting",
+   "id": "night",
+   "type": "sky",
+   "color": "#93a7c4",
+   "ground": "#3a3f48",
+   "intensity": 1.9
+  },
+  {
+   "layer": "lighting",
+   "id": "moon",
+   "type": "sun",
+   "color": "#b4c8e6",
+   "intensity": 0.9,
+   "pos": [
+    -7,
+    14,
+    6
+   ],
+   "target": [
+    0,
+    4,
+    -1
+   ]
+  },
+  {
+   "layer": "lighting",
+   "distance": 13,
+   "decay": 1.6,
+   "id": "fire",
+   "type": "point",
+   "color": "#ff9d4d",
+   "intensity": 26,
+   "pos": [
+    0.55,
+    5.6,
+    -2.2
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": "A01a",
+   "kind": "video",
+   "t0": 0,
+   "t1": 1.8,
+   "desc": "From the foot of a steep stone stair, looking up: Francisco stands small at the top with his halberd upright, in profile, looking out over the sea. Firelight behind him on the wall. Above him, in the fog, a round tower; its top is empty.",
+   "notes": {
+    "blocking": "Nothing moves but the flicker on the wall and the hem of his cloak. The cloak hangs heavy, the wind does not lift it. Enough light on him to read him as a man.",
+    "sound": "Sea far below. The last stroke of a great bell dies away. Wind. The fire ticks."
+   },
+   "camera": {
+    "fov": 58,
+    "pos": {
+     "keys": [
+      {
+       "t": 0,
+       "v": [
+        -0.3,
+        0.9,
+        9.6
+       ]
+      },
+      {
+       "t": 1.8,
+       "v": [
+        -0.25,
+        1.2,
+        8.6
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 0,
+       "v": [
+        -0.05,
+        5.6,
+        -1
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "A01b",
+   "kind": "video",
+   "t0": 1.8,
+   "t1": 3.2,
+   "desc": "From above, behind Francisco: Barnardo comes up the stair out of the dark, hood up, and stops halfway, his face turned up into the last of the light.",
+   "notes": {
+    "blocking": "He has seen somebody, but not who. He asks too early: it is the guard's question, and he is not the guard yet.",
+    "sound": "One boot on stone, then nothing."
+   },
+   "camera": {
+    "fov": 44,
+    "pos": {
+     "keys": [
+      {
+       "t": 1.8,
+       "v": [
+        0.75,
+        6.5,
+        -1.9
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 1.8,
+       "v": [
+        0,
+        2.9,
+        3.6
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "barnardo",
+     "text": "Who's there?",
+     "t": 2.2
+    }
+   ]
+  },
+  {
+   "id": "A01c",
+   "kind": "video",
+   "t0": 3.2,
+   "t1": 5.6,
+   "desc": "From below: Francisco spins round at the top of the stair. The halberd comes down, its point towards the stranger and towards us.",
+   "notes": {
+    "blocking": "Fear first, drill second. The point trembles a little and stays up.",
+    "sound": "The butt of the halberd scrapes, cloth snaps."
+   },
+   "camera": {
+    "fov": 50,
+    "pos": {
+     "keys": [
+      {
+       "t": 3.2,
+       "v": [
+        0.5,
+        2.9,
+        3.1
+       ]
+      },
+      {
+       "t": 5.6,
+       "v": [
+        0.45,
+        3,
+        2.8
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 3.2,
+       "v": [
+        -0.05,
+        5.25,
+        -0.4
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "francisco",
+     "text": "Stand and unfold yourself.",
+     "t": 3.6
+    }
+   ]
+  },
+  {
+   "id": "A01d",
+   "kind": "video",
+   "t0": 5.6,
+   "t1": 7.2,
+   "desc": "From the top of the stair, as Francisco sees him: Barnardo stands still on his step, looks up and opens both hands, empty, so that they can be seen.",
+   "notes": {
+    "blocking": "The password, said clearly and not too loud.",
+    "sound": "Wind only."
+   },
+   "camera": {
+    "fov": 38,
+    "pos": {
+     "keys": [
+      {
+       "t": 5.6,
+       "v": [
+        -0.5,
+        5.65,
+        -0.15
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 5.6,
+       "v": [
+        0,
+        2.7,
+        3.9
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "barnardo",
+     "text": "Long live the King!",
+     "t": 5.75
+    }
+   ]
+  },
+  {
+   "id": "A01e",
+   "kind": "video",
+   "t0": 7.2,
+   "t1": 9,
+   "desc": "Close on Francisco from slightly below: he knows the voice and does not trust it yet. At the answer the halberd goes up again.",
+   "notes": {
+    "blocking": "His jaw loosens, his shoulders come down.",
+    "sound": "He breathes out."
+   },
+   "camera": {
+    "fov": 34,
+    "pos": {
+     "keys": [
+      {
+       "t": 7.2,
+       "v": [
+        0.3,
+        4.85,
+        1.55
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 7.2,
+       "v": [
+        -0.05,
+        5.5,
+        -0.35
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "francisco",
+     "text": "Barnardo?",
+     "t": 7.3
+    },
+    {
+     "who": "barnardo",
+     "text": "He.",
+     "t": 8.1
+    }
+   ]
+  },
+  {
+   "id": "A01f",
+   "kind": "video",
+   "t0": 9,
+   "t1": 11.2,
+   "desc": "On the platform, past Francisco's shoulder: Barnardo comes up the last steps into the firelight and stops in front of him. The stair falls away into the dark behind him.",
+   "notes": {
+    "blocking": "Two tired men, no smile. Barnardo's breath shows in the cold.",
+    "sound": "The fire ticks. Steps on stone."
+   },
+   "camera": {
+    "fov": 48,
+    "pos": {
+     "keys": [
+      {
+       "t": 9,
+       "v": [
+        -0.45,
+        5.75,
+        -3.6
+       ]
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 9,
+       "v": [
+        0.05,
+        5.2,
+        0.2
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "barnardo",
+     "text": "Get thee to bed, Francisco.",
+     "t": 9.1
+    }
+   ]
+  },
+  {
+   "id": "A01g",
+   "kind": "video",
+   "t0": 11.2,
+   "t1": 14.7,
+   "desc": "Close on Francisco against the firelit wall. His eyes drop for a moment, then come back to Barnardo, who stands just out of the picture on the right.",
+   "notes": {
+    "blocking": "He means the last words and is ashamed to have said them.",
+    "sound": "Wind. Almost a whisper."
+   },
+   "camera": {
+    "fov": 32,
+    "pos": {
+     "keys": [
+      {
+       "t": 11.2,
+       "v": [
+        -1.1,
+        5.72,
+        0.75
+       ]
+      },
+      {
+       "t": 14.7,
+       "v": [
+        -1.05,
+        5.7,
+        0.4
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 11.2,
+       "v": [
+        0.25,
+        5.55,
+        -1.6
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "francisco",
+     "text": "'Tis bitter cold, and I am sick at heart.",
+     "t": 11.35
+    }
+   ]
+  },
+  {
+   "id": "A01h",
+   "kind": "video",
+   "t0": 14.7,
+   "t1": 20,
+   "desc": "From below: Francisco comes down the stair towards us and past the camera. Barnardo stays at the top and looks after him. High above both, on the tower that was empty before, the Ghost stands, a man in full armour, in the fog. Neither of them sees him.",
+   "notes": {
+    "blocking": "The armoured man does not move at all, not even his cloak.",
+    "camera": "The camera tilts up slowly towards the tower, as if it had noticed first, and stays on the Ghost for the last two seconds.",
+    "sound": "Steps going away. Under them the wind drops to nothing."
+   },
+   "camera": {
+    "fov": 62,
+    "pos": {
+     "keys": [
+      {
+       "t": 14.7,
+       "v": [
+        -0.55,
+        2.6,
+        5
+       ]
+      },
+      {
+       "t": 20,
+       "v": [
+        -0.5,
+        2.9,
+        4.5
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    "look": {
+     "keys": [
+      {
+       "t": 14.7,
+       "v": [
+        -0.2,
+        6.1,
+        -0.8
+       ]
+      },
+      {
+       "t": 20,
+       "v": [
+        -0.25,
+        6.6,
+        -0.8
+       ]
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "who": "barnardo",
+     "text": "Have you had quiet guard?",
+     "t": 14.8
+    },
+    {
+     "who": "francisco",
+     "text": "Not a mouse stirring.",
+     "t": 16.25
+    }
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "id": "A01",
+   "name": "The change of the guard",
+   "shots": [
+    "A01a",
+    "A01b",
+    "A01c",
+    "A01d",
+    "A01e",
+    "A01f",
+    "A01g",
+    "A01h"
+   ],
+   "notes": {
+    "lighting": "The fire at the top of the stair is the only warm light. The stair below it is blue-grey night fog. Whoever comes up walks from dark into light.",
+    "blocking": "Quick and tense: one thought per shot, no pauses between the lines, a hard cut each time. In the previs the blue figure is Francisco, the red one Barnardo, the pale one the Ghost. Two men on the platform, never more. The Ghost is seen only in the last shot, from its first frame on."
+   }
+  }
+ ],
+ "place": "platform",
+ "poses": {
+  "guard": {
+   "keys": [
+    {
+     "t": 0,
+     "joints": {
+      "rShX": -0.5,
+      "rShZ": 0.42,
+      "rElX": -1.1,
+      "lShX": -0.05,
+      "lElX": -0.25
+     }
+    }
+   ]
+  },
+  "level": {
+   "keys": [
+    {
+     "t": 0,
+     "joints": {
+      "hipsY": 0.9,
+      "spineX": 0.14,
+      "rShX": -0.35,
+      "rShZ": 0.1,
+      "rElX": -1,
+      "lShX": -0.8,
+      "lShZ": 0.5,
+      "lElX": -0.3,
+      "rHipX": 0.3,
+      "rKnX": 0.35,
+      "lHipX": -0.45,
+      "lKnX": 0.45
+     }
+    }
+   ]
+  },
+  "open-hands": {
+   "keys": [
+    {
+     "t": 0,
+     "joints": {
+      "rShX": -0.55,
+      "rShZ": 0.6,
+      "rElX": -0.75,
+      "lShX": -0.55,
+      "lShZ": -0.6,
+      "lElX": -0.75
+     }
+    }
+   ]
+  },
+  "warm": {
+   "keys": [
+    {
+     "t": 0,
+     "joints": {
+      "spineX": 0.12,
+      "rShX": -0.8,
+      "rElX": -0.55,
+      "lShX": -0.8,
+      "lElX": -0.55
+     }
+    }
+   ]
+  },
+  "still": {
+   "keys": [
+    {
+     "t": 0,
+     "joints": {
+      "rShZ": 0.08,
+      "lShZ": -0.08,
+      "rElX": -0.12,
+      "lElX": -0.12
+     }
+    }
+   ]
+  },
+  "guard-low": {
+   "keys": [
+    {
+     "t": 0,
+     "joints": {
+      "rShX": -0.5,
+      "rShZ": 0.42,
+      "rElX": -1.1,
+      "lShX": -0.05,
+      "lElX": -0.25,
+      "headX": 0.24
+     }
+    }
+   ]
+  }
+ }
+}

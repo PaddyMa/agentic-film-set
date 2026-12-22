@@ -1,0 +1,446 @@
+{
+ "A01a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r1",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A01b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r1",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A01c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r1",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A01d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r1",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A01e": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r1",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A01f": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r1",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A02a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r2",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A02b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r2",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A02c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r2",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A02d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r2",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A02e": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r2",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A03a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A03b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A03c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A03d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A03e": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A04a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r4",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A04b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r4",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A04c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r4",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A04d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r4",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A04e": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-lovart-r4",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A05a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": null,
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A05b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": null,
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A05c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": null,
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A05d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": null,
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A05e": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": null,
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A05f": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": null,
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A06a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A06b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A06c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A06d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A06e": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r3",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A07a": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r5",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A07b": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r5",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A07c": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r5",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ },
+ "A07d": {
+  "take": null,
+  "signedBy": null,
+  "signedAt": null,
+  "candidate": {
+   "take": "s02-seedance-2-5-r5",
+   "by": "claude",
+   "note": "New take"
+  },
+  "waived": {},
+  "waivedBy": null,
+  "reopened": null
+ }
+}

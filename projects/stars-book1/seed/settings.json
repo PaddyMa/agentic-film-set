@@ -1,0 +1,197 @@
+[
+ {
+  "id": "canteen-look",
+  "layer": "art",
+  "appliesTo": [
+   "canteen"
+  ],
+  "title": "Navy mess hall, Pearl Harbor",
+  "text": "A US Navy mess hall on shore, 1941, early Sunday morning. Rows of plain long tables and metal folding chairs, enamel coffee mugs, wooden floor, white walls with dark blue-grey paint on the lower half, a few hanging lamps with tin shades under the beams, a military tin loudspeaker on the pillar by the windows. The whole far wall is a row of tall gridded windows. Apart from the one table at the far end every table is empty, and nobody else is in the room. The four reference images are the same empty room from four directions: toward the windows, away from the windows, toward the left wall, toward the right wall; follow them for the room, the furniture, the materials and the light. In the references the bay outside is calm; in the film the view outside follows each shot. Outside is the bay under attack, and only four kinds of thing appear there: grey warships, fireballs with columns of black smoke, white columns of water thrown up by bombs, and very small propeller planes. In the 3D previs the grey boxes are warships, the orange-yellow balls are fireballs, the dark brown columns are black smoke and the white spikes are columns of water. Time keeps moving forward: every explosion and every group of planes happens once, never looping or reversing; a fireball sinks and is gone, the smoke stays. The glass shakes and never breaks.",
+  "images": [
+   "refs/live-canteen-a.jpg",
+   "refs/live-canteen-b.jpg",
+   "refs/live-canteen-c.jpg",
+   "refs/live-canteen-d.jpg"
+  ]
+ },
+ {
+  "id": "vivian-look",
+  "layer": "styling",
+  "appliesTo": [
+   "vivian"
+  ],
+  "title": "Vivienne",
+  "text": "27, 172 cm, lean and strong. Long deep wine-red hair tied carelessly in a low ponytail, narrow dark brown eyes turned up at the corners, an old scar through the tail of one eyebrow. Heavy charcoal coat with a high collar and one thick zip from the neck to the thigh. Cold, impatient, says little. No sword in this scene.",
+  "images": [
+   "refs/live-vivian.jpg"
+  ]
+ },
+ {
+  "id": "elder-look",
+  "layer": "styling",
+  "appliesTo": [
+   "elder"
+  ],
+  "title": "Old Gentleman",
+  "text": "Seventy-five, 172 cm, white hair combed neatly back, dark three-piece pinstripe suit, perfectly pressed, wine-red tie. Two small glowing pins on his chest: a smiling sun and a spire. Unhurried; he chairs the meeting.",
+  "images": [
+   "refs/live-elder.jpg"
+  ]
+ },
+ {
+  "id": "host-look",
+  "layer": "styling",
+  "appliesTo": [
+   "host"
+  ],
+  "title": "WWII Boss",
+  "text": "Fifties, 178 cm, US Army khaki service uniform, peaked cap, aviator sunglasses, corncob pipe in his teeth. The host, talks like he owns the place, shrugs off the explosions.",
+  "images": [
+   "refs/live-host.jpg"
+  ]
+ },
+ {
+  "id": "ww1-look",
+  "layer": "styling",
+  "appliesTo": [
+   "ww1"
+  ],
+  "title": "WWI Boss",
+  "text": "Forties, 180 cm, thick upturned moustache, grey Prussian greatcoat with dried mud caked on the hem, puttees on his calves. The loudest voice in the room.",
+  "images": [
+   "refs/live-ww1.jpg"
+  ]
+ },
+ {
+  "id": "spy-look",
+  "layer": "styling",
+  "appliesTo": [
+   "spy"
+  ],
+  "title": "Trench Coat",
+  "text": "Mid-thirties, 186 cm, tall and thin, wool trench coat, leather shoes, fedora, black-rimmed glasses, like a spy from an old film. A sharp tongue.",
+  "images": [
+   "refs/live-spy.jpg"
+  ]
+ },
+ {
+  "id": "puffer-look",
+  "layer": "styling",
+  "appliesTo": [
+   "puffer"
+  ],
+  "title": "Puffer Jacket",
+  "text": "Early fifties, 174 cm, glossy dark purple-black puffer jacket, sneakers. Always turning a black phone over in his hand without ever looking at it.",
+  "images": [
+   "refs/live-puffer.jpg"
+  ]
+ },
+ {
+  "id": "boy-look",
+  "layer": "styling",
+  "appliesTo": [
+   "boy"
+  ],
+  "title": "Satchel",
+  "text": "Adult man, 170 cm, messy dark hair, old olive-green jacket, a canvas satchel across his body. Vivienne's man, at his first meeting, nervous.",
+  "images": [
+   "refs/live-boy.jpg"
+  ]
+ },
+ {
+  "id": "cook-look",
+  "layer": "styling",
+  "appliesTo": [
+   "cook"
+  ],
+  "title": "Cook",
+  "text": "US Army khaki uniform, white apron, tall chef hat, a blue-grey enamel coffee pot in his hand. The WWII Boss's man, never speaks.",
+  "images": [
+   "refs/live-cook.jpg"
+  ]
+ },
+ {
+  "id": "extras-look",
+  "layer": "styling",
+  "appliesTo": [
+   "leader-a",
+   "leader-b"
+  ],
+  "title": "Man in brown, Man in grey",
+  "text": "Two bosses from other halls, in dark old clothes, no lines. Mostly the backs of their heads and shoulders, soft in the foreground, never drawing the eye.",
+  "images": []
+ },
+ {
+  "id": "jp-pilots-look",
+  "layer": "styling",
+  "appliesTo": [
+   "jp-pilots"
+  ],
+  "scenes": [
+   "s01"
+  ],
+  "title": "Japanese pilots",
+  "text": "Adult men in brown flight suits with fur collars, leather flying helmets with the ear flaps up, a white cloth band around the forehead with a red circle in the middle. Every face different, none like a real historical person.",
+  "images": []
+ },
+ {
+  "id": "jp-planes-look",
+  "layer": "styling",
+  "appliesTo": [
+   "jp-planes"
+  ],
+  "scenes": [
+   "s01"
+  ],
+  "title": "Japanese carrier planes",
+  "text": "Single-engine propeller carrier planes of 1941, dark grey-green, framed glass canopies. No numbers or text on the fuselage.",
+  "images": []
+ },
+ {
+  "id": "us-sailors-look",
+  "layer": "styling",
+  "appliesTo": [
+   "us-sailors"
+  ],
+  "scenes": [
+   "s01"
+  ],
+  "title": "US sailors and band",
+  "text": "US Navy 1941, white uniforms and small round white caps; the band in the same white uniform with brass instruments and drums. Relaxed, a little sloppy.",
+  "images": []
+ },
+ {
+  "id": "carrier-look",
+  "layer": "art",
+  "appliesTo": [
+   "carrier"
+  ],
+  "scenes": [
+   "s01"
+  ],
+  "title": "Carrier deck",
+  "text": "An aircraft carrier of 1941, a flight deck of long wooden planks with oil stains and wear, the dark sea all around.",
+  "images": []
+ },
+ {
+  "id": "pearl-harbor-look",
+  "layer": "art",
+  "appliesTo": [
+   "pearl-harbor"
+  ],
+  "scenes": [
+   "s01"
+  ],
+  "title": "Pearl Harbor bay",
+  "text": "Pearl Harbor, December 1941, early Sunday morning. A calm blue-green bay, grey battleships moored in a row, tripod masts and big gun turrets, wooden aft decks scrubbed bright. Low white buildings and palm trees on shore.",
+  "images": []
+ },
+ {
+  "id": "look-live",
+  "layer": "look",
+  "appliesTo": [],
+  "title": "Live action",
+  "text": "Live-action film footage with real actors. Real skin with visible pores, fine lines and stubble; fabric with weight and wear; natural location light, warm orange firelight together with cold dawn grey, detail readable in the shadows; fine 35mm film grain, shallow depth of field, natural motion blur. Restrained, straight-faced acting: a deadpan black comedy. Cinematic widescreen framing.",
+  "images": []
+ }
+]

@@ -1,0 +1,39 @@
+[
+ {
+  "t0": 0,
+  "t1": 1,
+  "file": "takes/ch15-final.jpg",
+  "original": null,
+  "duration": null,
+  "thumb": "thumbs/ch15-final.jpg",
+  "prompt": null,
+  "refs": [],
+  "seed": null,
+  "cost": null,
+  "createdBy": null,
+  "request": null,
+  "cutsConfirmedBy": "Import",
+  "inputs": {
+   "P1": {
+    "blocking": "0n4975p0zsd",
+    "camera": "22wfv1um2oh",
+    "lighting": "26t83upq3ry",
+    "art": "292s96pb4zf",
+    "styling": "0b5kufqg2cb",
+    "edit": "05997a870pf",
+    "look": "1mgqo80siyq"
+   }
+  },
+  "id": "ch15-final",
+  "model": null,
+  "look": "look-novel",
+  "cuts": [
+   {
+    "shot": "P1",
+    "in": 0,
+    "out": 1
+   }
+  ],
+  "note": "Made with three references: the previs, Gliese, and Effie. The dog men and the white woman were only described."
+ }
+]

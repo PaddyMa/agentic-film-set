@@ -1,0 +1,90 @@
+[
+  {
+    "id": "look-novel",
+    "layer": "look",
+    "appliesTo": [],
+    "title": "Novel illustration",
+    "images": [],
+    "text": "Full-colour novel illustration with a painterly finish: thin tapered linework, layered shading with visible brushstrokes, crisp shadow edges."
+  },
+  {
+    "id": "gliese-visiting",
+    "layer": "styling",
+    "appliesTo": ["gliese"],
+    "title": "Gliese",
+    "images": ["refs/gliese-visiting.jpg"],
+    "text": "Dark green visiting dress with a bustle, short cape with a fur collar, green hat with a feather, dark gloves."
+  },
+  {
+    "id": "effie-maid",
+    "layer": "styling",
+    "appliesTo": ["effie"],
+    "title": "Effie",
+    "images": ["refs/effie-maid.jpg"],
+    "text": "Maid's uniform, white apron, silver hair, cat ears up. The skirt falls in a plain bell shape and the tail is not visible."
+  },
+  {
+    "id": "rob-coachman",
+    "layer": "styling",
+    "appliesTo": ["rob"],
+    "title": "Rob",
+    "images": ["refs/rob-coachman.jpg"],
+    "text": "Coachman's livery: long dark green caped coat, top hat, gloves."
+  },
+  {
+    "id": "heckler",
+    "layer": "styling",
+    "appliesTo": ["heckler"],
+    "title": "Heckler",
+    "images": ["refs/heckler.jpg"],
+    "text": "Rust-brown jacket, flat cap. Seen only from behind."
+  },
+  {
+    "id": "dog-man-1",
+    "layer": "styling",
+    "appliesTo": ["dog-man-1"],
+    "title": "Dog man 1",
+    "images": [],
+    "text": "Big and burly, about 30, weathered and good-natured, a normal human face. Reddish-brown hair and two large furry dog ears: one stands up, the other is folded over. A thick bushy tail. Rolled-up linen sleeves, long leather apron, heavy boots."
+  },
+  {
+    "id": "dog-man-2",
+    "layer": "styling",
+    "appliesTo": ["dog-man-2"],
+    "title": "Dog man 2",
+    "images": [],
+    "text": "Just as big, seen from behind. Dark grey-brown hair, two upright dog ears, a dark bushy tail. Blue-grey work shirt, apron strings tied at the back."
+  },
+  {
+    "id": "white-woman",
+    "layer": "styling",
+    "appliesTo": ["white-woman"],
+    "title": "White woman",
+    "images": [],
+    "text": "Everything about her is white: long hair, skin like glazed china, a plain pale grey dress. The only pale shape in the darkest part of the picture."
+  },
+  {
+    "id": "street",
+    "layer": "art",
+    "appliesTo": ["old-clothes-street"],
+    "title": "Old Clothes Street",
+    "images": [],
+    "text": "East End of London, 1888, a cold overcast winter noon. Soot-stained brick, wet cobbles, thin fog and coal smoke. A row of low shops with chimneys closes the view."
+  },
+  {
+    "id": "carriage",
+    "layer": "art",
+    "appliesTo": ["carriage"],
+    "title": "Carriage",
+    "images": [],
+    "text": "One compact Victorian town coach, side-on, dark lacquer with gold trim. One door in the middle, two complete spoked wheels on this side, the rear one larger, both flat on the road."
+  },
+  {
+    "id": "market",
+    "layer": "art",
+    "appliesTo": ["arch-market"],
+    "title": "The market in the arch",
+    "images": [],
+    "text": "The inside of one long closed railway arch, nearly 9 m high: old sooty brick, heavy ribs one behind the other, iron lanterns on the walls, worn paving. Plank shacks close the far end, no daylight there. Two wagons of grain sacks with a red stamp, tables with plastic basins, aluminium pots, steel helmets and parachute silk. About twenty Victorian shoppers, one with a bright orange modern scarf."
+  }
+]

@@ -1,0 +1,171 @@
+[
+ {
+  "id": "9cb2b7da",
+  "time": "2026-12-21T21:11:23.211Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A01a",
+  "layer": null,
+  "t": 1.5,
+  "x": null,
+  "y": null,
+  "text": "QC: in every registered take the cut points land within 0.1 s of the previs, so the slow pace comes from the previs timing, not from the model. Tightening the previs is the fix.",
+  "resolvedBy": null
+ },
+ {
+  "id": "5bf59ac2",
+  "time": "2026-12-21T21:11:25.192Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A01c",
+  "layer": null,
+  "t": 11.5,
+  "x": null,
+  "y": null,
+  "text": "QC: the Man in brown is dressed in a khaki uniform like the WWII Boss, and the chair of the Man in grey at the near end is empty. Neither extra has a reference image, so the model improvises. Give both a sheet.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-lovart-r1"
+ },
+ {
+  "id": "1526f52d",
+  "time": "2026-12-21T21:11:28.131Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A02b",
+  "layer": null,
+  "t": 5.758,
+  "x": null,
+  "y": null,
+  "text": "QC: the WWII Boss has lost his cap and tie, and his face has drifted toward the Old Gentleman's. Same in A02d and A02e. Check the image order and count in the upload; a reference mix-up is the likely cause.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-lovart-r2"
+ },
+ {
+  "id": "cd8b1672",
+  "time": "2026-12-21T21:11:30.992Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A02c",
+  "layer": null,
+  "t": 10.8,
+  "x": null,
+  "y": null,
+  "text": "QC: the head of the table is taken by a man in a white apron (the Cook's look); the Old Gentleman is missing. Trench Coat has lost his hat.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-lovart-r2"
+ },
+ {
+  "id": "4e6e78e6",
+  "time": "2026-12-21T21:11:32.634Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A04b",
+  "layer": null,
+  "t": 9.8,
+  "x": null,
+  "y": null,
+  "text": "QC: Satchel is sitting in the Man in brown's chair at the right edge, while he also stands behind Vivienne in A04c. One Satchel too many.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-lovart-r4"
+ },
+ {
+  "id": "a4a69eec",
+  "time": "2026-12-21T21:11:33.965Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A04d",
+  "layer": null,
+  "t": 18.8,
+  "x": null,
+  "y": null,
+  "text": "QC: Puffer Jacket in the background has grey-white hair and looks ten years older than his reference.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-lovart-r4"
+ },
+ {
+  "id": "61dcf897",
+  "time": "2026-12-21T21:11:36.463Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A05b",
+  "layer": null,
+  "t": 10,
+  "x": null,
+  "y": null,
+  "text": "QC: the fireball fills the whole window wall, much bigger than planned, and a man stands at the back on the right who is not in the plan. The light change itself matches the plan.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-r2"
+ },
+ {
+  "id": "0c069a3f",
+  "time": "2026-12-21T21:11:38.779Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A06e",
+  "layer": null,
+  "t": 23.5,
+  "x": null,
+  "y": null,
+  "text": "QC: Puffer Jacket appears twice at the table. Nine people are seated instead of eight.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-r3"
+ },
+ {
+  "id": "86254493",
+  "time": "2026-12-21T21:11:41.097Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A07a",
+  "layer": null,
+  "t": 3.8,
+  "x": null,
+  "y": null,
+  "text": "QC: Trench Coat stands behind Vivienne instead of Satchel (wrong reference image). Take 2 has the right person.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-r4"
+ },
+ {
+  "id": "1cf3379b",
+  "time": "2026-12-21T21:11:42.694Z",
+  "by": {
+   "kind": "agent",
+   "name": "claude",
+   "role": "solo"
+  },
+  "shot": "A07b",
+  "layer": null,
+  "t": 8.8,
+  "x": null,
+  "y": null,
+  "text": "QC: a red patch of light sits on Satchel's ear and cheek. Nothing in the plan lights him red; it looks like a leftover of the fire light from another shot.",
+  "resolvedBy": null,
+  "take": "s02-seedance-2-5-r5"
+ }
+]
