@@ -11,8 +11,11 @@ export const FINE: Record<string, string> = {
 };
 /** What only the simple figure can wear. */
 export const SIMPLE_ONLY = ['tie', 'scarf', 'puffer', 'bag', 'backpack', 'tail'];
+/** A plain stand-in instead of a person. A video model copies limbs, clothes and gestures it sees, so for clips this is what to use. */
+export const PILLAR = 'pillar';
 export const WEAR: Record<string, string> = {
-  face: 'eyes, brows and a mouth. Use it whenever a face matters',
+  [PILLAR]: 'a stand-in: one pillar and a head with a bump where the face is, in one colour, without arms, legs or clothes',
+  face: 'eyes, brows and a mouth',
   hair: 'short hair', 'long-hair': 'hair over the shoulders', bob: 'hair to the chin', bun: 'hair in a bun', ponytail: 'a low ponytail', braid: 'one braid down the back',
   beard: 'a full beard', moustache: 'a moustache', glasses: 'glasses', sunglasses: 'dark glasses', eyes: 'glowing eyes',
   cap: 'a cap with a peak', 'peaked-cap': 'an officer\'s cap', fedora: 'a hat with a brim', beanie: 'a knitted cap', 'chef-hat': 'a tall white hat', helmet: 'a helmet', hood: 'a hood',
@@ -29,6 +32,8 @@ export const COLORS: Record<string, string> = {
 };
 /** What is wrong with these clothes together, if anything. */
 export function clash(attach: string[]): string | null {
+  const more = attach.filter(a => a !== PILLAR);
+  if (attach.includes(PILLAR) && more.length) return `a "${PILLAR}" is a plain stand-in and wears nothing else. Leave out ${more.map(a => `"${a}"`).join(', ')}, or leave out "${PILLAR}"`;
   const fine = attach.find(a => Object.hasOwn(FINE, a)), only = attach.filter(a => SIMPLE_ONLY.includes(a));
   return fine && only.length ? `"${fine}" makes it a fine figure, which cannot wear ${only.map(a => `"${a}"`).join(', ')}. Leave that out, or use only names of the simple figure` : null;
 }

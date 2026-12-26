@@ -14,7 +14,8 @@ import { versionsOf } from '../core/versions.ts';
 import { inPicture } from '../core/visibility.ts';
 import { aspectOf, cameraAt, evaluate, handAt, has3D, segmentOf, shapeOf, shotAt } from '../core/evaluate.ts';
 import { canonical, hash, sceneShot } from '../core/fingerprint.ts';
-import { buildPrompt, modelsFor, shouldShow, unsaid } from '../core/prompt.ts';
+import { actedOut, buildPrompt, modelsFor, shouldShow, unsaid } from '../core/prompt.ts';
+import { PILLAR } from '../core/wear.ts';
 import * as ff from './ffmpeg.ts';
 import * as store from './store.ts';
 import { safeJoin } from './paths.ts';
@@ -90,7 +91,7 @@ export async function look(id: string, scene: string | null, opts: { clip?: stri
   const slow = await draw(id, data, { shots: shots.map(s => s.id), t0: 0, t1: duration, labels: opts.labels ?? true, at, view: opts.view ?? 'shot', ...(alone ? { alone } : {}), ...(opts.around ? { around: opts.around } : {}) }, dir => ff.tile(path.join(dir, '%05d.jpg'), at.length, to.path));
   // Numbers for what a picture only hints at: does the hand reach the cup?
   const people = (s: Scene) => s.characters.filter(c => c.rig === 'mannequin'), cm = (v: number[]) => v.map(n => Math.round(n * 100) / 100);
-  return { ...to, pictures: at.map(t => { const shot = shotAt(data.scene, t), here = inShot(data.scene, shot.id), s = evaluate(here, t).characters; return { t: Math.round(t * 100) / 100, shot: shot.id, ...(opts.asset ? { view: shot.desc } : {}), hands: Object.fromEntries(people(here).filter(c => s[c.id].visible).map(c => [c.id, { r: cm(handAt(c, s[c.id], 'r')), l: cm(handAt(c, s[c.id], 'l')) }])) }; }), ...(slow ? { note: SLOW } : {}) };
+  return { ...to, pictures: at.map(t => { const shot = shotAt(data.scene, t), here = inShot(data.scene, shot.id), s = evaluate(here, t).characters; return { t: Math.round(t * 100) / 100, shot: shot.id, ...(opts.asset ? { view: shot.desc } : {}), hands: Object.fromEntries(people(here).filter(c => s[c.id].visible && !c.attach?.includes(PILLAR)).map(c => [c.id, { r: cm(handAt(c, s[c.id], 'r')), l: cm(handAt(c, s[c.id], 'l')) }])) }; }), ...(slow ? { note: SLOW } : {}) };
 }
 
 // ---------- Pictures to compare ----------
@@ -217,9 +218,10 @@ export async function exportReference(id: string, scene: string, shots: string[]
   const audio = still ? 'none' as const : opts.audio ?? data.project.previewAudio ?? 'none';
   let sound: SoundFor | null = null;
   if (audio !== 'none') { const wav = both(id, 'exports', 'reference', `${scene}_${shots[0]}-${shots[shots.length - 1]}_dialogue_${t0.toFixed(2)}-${t1.toFixed(2)}.wav`); await mkdir(path.dirname(wav.path), { recursive: true }); sound = await soundFor(id, scene, shots, t0, t1, audio, wav.path); }
-  const prompt = buildPrompt(data, shots, t0, t1, previs?.file, sound ? { use: sound.use, who: sound.who } : undefined), seconds = Math.round((t1 - t0) * 100) / 100, odd = !still && Math.abs(seconds - Math.round(seconds)) > 0.005;
+  const prompt = buildPrompt(data, shots, t0, t1, previs?.file, sound ? { use: sound.use, who: sound.who } : undefined), seconds = Math.round((t1 - t0) * 100) / 100, acted = actedOut(data, shots), odd = !still && Math.abs(seconds - Math.round(seconds)) > 0.005;
   return {
     scene, rev: data.scene.rev, shots, t0, t1, seconds, ...(odd ? { wholeSeconds: `Some platforms only take whole seconds. If yours does, export again with "seconds": ${Math.ceil(seconds)}, so that the previs is as long as the clip.` } : {}), aspect: shapeOf(data), previs, sheet, ...(frames ? { frames } : {}), ...(withVoice ? { previsWithPreviewVoices: withVoice } : {}), prompt: prompt.text, undecided: prompt.undecided, nothingWritten: unsaid(data, shots),
+    ...(previs && Object.keys(acted).length ? { actedInThePrevis: { who: acted, why: 'A video model copies the movements it sees, repeated ones above all. Unless a person wants exactly these, make them stand-ins ("attach": ["pillar"]) and write the acting into the shots. Guide "scene".' } } : {}),
     ...(still ? {} : handover(data, shots, t0, t1, await lengthsOf(id, scene))),
     models: modelsFor(await store.models(), t1 - t0, prompt.text, prompt.refs.length, sound?.use),
     ...(sound ? { audio: { use: sound.use, files: sound.files, forTheRequest: { use: sound.use, files: sound.files.map(f => f.file), voices: sound.voices }, terms: TERMS } } : {}),

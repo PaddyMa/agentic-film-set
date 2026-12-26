@@ -1,10 +1,11 @@
 // Builds the prompt for a redo from what each department decided. Nobody edits the prompt itself:
 // to change it, change the layer it came from.
-import type { Copy, Layer, ModelProfile, ProjectData, Setting, Shot } from './types.ts';
+import type { Character, Copy, Layer, ModelProfile, ProjectData, Setting, Shot } from './types.ts';
 import { aspectOf, has3D, segmentOf, shapeOf } from './evaluate.ts';
 import { visibleIn } from './visibility.ts';
 import { sceneShot, settingsFor } from './fingerprint.ts';
 import { inShot } from './world.ts';
+import { PILLAR } from './wear.ts';
 
 export interface PromptRef { file: string; use: string; ignore: string }
 export interface BuiltPrompt {
@@ -15,6 +16,27 @@ export interface BuiltPrompt {
 }
 
 const s1 = (n: number) => n.toFixed(1);
+
+/** A colour in one word, so that a prompt can say which stand-in is who. */
+export function colorWord(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
+  if (d < 0.1 || d / hi < 0.18) return hi > 0.85 ? 'white' : hi < 0.2 ? 'black' : 'grey';
+  const h = ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360;
+  if (h >= 12 && h < 48 && hi < 0.72) return 'brown';
+  return h < 12 || h >= 345 ? (hi > 0.8 && d / hi < 0.5 ? 'pink' : 'red') : h < 42 ? 'orange' : h < 70 ? 'yellow' : h < 165 ? 'green' : h < 200 ? 'turquoise' : h < 255 ? 'blue' : h < 295 ? 'purple' : 'pink';
+}
+
+const STILL = ['stand', 'sit', 'kneel', 'crouch', 'lie', 'frozen'], limbs = (c: Character) => c.rig === 'mannequin' && !c.attach?.includes(PILLAR);
+/** People whose arms, legs or faces a video model can see acting in the previs, and what they do. It copies that, repeated gestures above all. */
+export function actedOut(data: ProjectData, shotIds: string[]): Record<string, string[]> {
+  if (data.project.kind === 'still') return {};
+  const scene = inShot(data.scene, shotIds[0]), out: Record<string, Set<string>> = {};
+  for (const id of shotIds) {
+    const s = sceneShot(scene, id), seen = visibleIn(scene, s, aspectOf(data));
+    for (const c of scene.characters) if (limbs(c) && c.copy !== 'exact' && seen.has(c.id)) (c.actions ?? []).forEach((a, i, all) => { if (a.t0 < s.t1 && (all[i + 1]?.t0 ?? Infinity) > s.t0 && !STILL.includes(a.clip)) (out[c.name] ??= new Set()).add(a.clip); });
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, [...v]]));
+}
 
 /** What each department has not said about a shot. A model fills every gap by itself, so an empty one should be meant. */
 export function unsaid(data: ProjectData, shotIds: string[]): Record<string, Layer[]> {
@@ -52,9 +74,12 @@ export function buildPrompt(data: ProjectData, shotIds: string[], t0: number, t1
   const marked = (as: Copy) => (has3D(scene) ? [...new Set([...scene.characters, ...scene.set, ...scene.props].filter(x => x.copy === as && seen.has(x.id)).map(x => called(x.id)))] : []);
   if (previsFile) refs.push({
     file: previsFile,
-    use: 'camera, framing, cut points, and where everyone stands, faces and moves',
+    use: 'camera, framing, cut points, and where everyone stands, goes and faces',
     ignore: marked('exact').length ? 'how the rest looks: grey shapes, plain clothes and white name labels are placeholders' : 'how anything looks: grey shapes, plain clothes and white name labels are placeholders',
   });
+  // Stand-ins that share a colour word are told apart by their names alone.
+  const pillars = has3D(scene) ? scene.characters.filter(c => c.rig === 'mannequin' && c.attach?.includes(PILLAR) && seen.has(c.id)) : [], words = pillars.map(c => colorWord(c.colors?.body ?? '#8d8f92'));
+  const standIns = [...new Set(pillars.map((c, i) => (words.filter(w => w === words[i]).length === 1 ? `${called(c.id)} (${words[i]})` : called(c.id))))];
   // A picture of a place is all background: the model has to build the room from it, not throw it away.
   const isPlace = (s: Setting) => s.layer === 'art' && s.appliesTo.some(id => id === scene.place || data.library.some(a => a.id === id && a.kind === 'place'));
   // A picture of a person may carry a name label and a height ruler. They say who it is and how tall, so the model has to read them.
@@ -95,7 +120,9 @@ export function buildPrompt(data: ProjectData, shotIds: string[], t0: number, t1
     ['Look', active('look').map(s => s.text ?? s.title)],
     ['Characters', decided('styling')],
     ['Place and objects', decided('art')],
-    ['From the previs', previsFile ? [...(marked('exact').length ? [`- Keep the shape, size and proportions exactly as the previs shows them: ${marked('exact').join(', ')}.`] : []), ...(marked('place').length ? [`- Stand-ins. Take only their place, size and movement; never their shape, clothes or colours: ${marked('place').join(', ')}.`] : [])] : []],
+    ['From the previs', previsFile ? [...(standIns.length ? [project.kind === 'still'
+      ? `- The plain pillars with a head are stand-ins for real people: ${standIns.join(', ')}. Near and far, every one of them is a person with a face, arms, legs and clothes.`
+      : `- The plain pillars with a head are stand-ins for real people: ${standIns.join(', ')}. Near and far, every one of them is a person with a face, arms, legs and clothes. The video only shows where they stand, go and face. How they act is written in the shots: everyone moves in their own way, once and with weight, and nobody repeats a movement or moves in step with somebody else.`] : []), ...(marked('exact').length ? [`- Keep the shape, size and proportions exactly as the previs shows them: ${marked('exact').join(', ')}.`] : []), ...(marked('place').length ? [`- Stand-ins. Take only their place, size and movement; never their shape, clothes or colours: ${marked('place').join(', ')}.`] : [])] : []],
     ['Voices and sound', decided('sound')],
     ['In the whole clip', whole],
     project.kind === 'still'

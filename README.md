@@ -49,7 +49,7 @@ Made and tested with Claude Code on Windows. Other agents that speak MCP can con
 2. **The agent does it**, looks at its own result, and answers under your words. Compare with how it was before. Keep it, or take it back in one click.
 3. **It listens while its window is open.** If it does not, write everything down first and then tell it "go". It reads what nobody has handled yet.
 
-Start from nothing the same way: a new project, a sentence about the scene, and the agent sets up people, set, cameras and shots as plain data. It brings its own poses and blocks, or takes in `.glb` models and finished previs clips. It follows [docs/AGENTS.md](docs/AGENTS.md), which explains the format and comes with examples that the tests run.
+Start from nothing the same way: a new project, a sentence about the scene, and the agent sets up people, set, cameras and shots as plain data. It builds from blocks and models of its own, or takes in `.glb` models and finished previs clips. It follows [docs/AGENTS.md](docs/AGENTS.md), which explains the format and comes with examples that the tests run.
 
 ## What it does
 
@@ -78,7 +78,7 @@ Start from nothing the same way: a new project, a sentence about the scene, and 
 - There are no accounts and no passwords. Roles are for trying out the workflow, not for security. The server only answers this computer.
 - It cannot tell whether a take is good. It knows what changed; people look at the result.
 - It does not work for several people at once over a network. The roles show how a crew could share the work.
-- It is not a modelling or animation program. Figures are simple on purpose: the previs fixes position, camera and timing, and the video model does the rest.
+- It is not a modelling or animation program. People are plain stand-ins on purpose, a pillar with a head: a video model copies every gesture it sees in the previs. So the previs fixes position, direction, camera and timing, and the acting is written in words.
 
 ## The demo projects
 
@@ -89,6 +89,8 @@ Start from nothing the same way: a new project, a sentence about the scene, and 
 | **Hamlet Vertical** | The same scene staged for 9:16 in 20 seconds. A failure, kept on purpose: the model copied the name labels of the previs into the picture. The notes say why, and what to do about it. | 5 MB |
 | **The Alley** | A chase in nine shots, 10.5 seconds, with eight takes from several models, drawn and live action. | 14 MB |
 | **Novel Illustrations** | Two finished pictures, a street and a market under a railway arch, each with the 3D scene it was composed in. | 5 MB |
+
+Their previs was staged with jointed figures. New scenes use plain stand-ins, which video models copy less from.
 
 Most of the clips were generated once, without picking the best of several, so look at them as what comes back on a first try.
 

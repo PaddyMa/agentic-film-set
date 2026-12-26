@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { Character } from '../../core/types.ts';
 import type { CharacterState } from '../../core/evaluate.ts';
-import { FINE } from '../../core/wear.ts';
+import { FINE, PILLAR } from '../../core/wear.ts';
 import { Bag, castAll, std } from './solids.ts';
 import { person } from './person.ts';
 
@@ -108,7 +108,30 @@ export function headwear({ face, has, col, bodyC, skinC }: { face: THREE.Group; 
   if (!given) bag.into(face);
 }
 
+/** One pillar from the ground to the neck, and a head that shows where it faces. Sitting or kneeling makes it lower, lying lays it down. */
+function pillar(c: Character): { root: THREE.Group; update: Updater } {
+  const color = c.colors?.body ?? '#8d8f92', m = std(color, 0.9), root = new THREE.Group(), post = new THREE.Group(), head = new THREE.Group(), up = new THREE.Vector3(0, 1, 0), foot = new THREE.Vector3(), neck = new THREE.Vector3();
+  root.scale.setScalar((c.height ?? 1.7) / 1.7);
+  post.add(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 1, 28).translate(0, 0.5, 0), m));
+  head.add(new THREE.Mesh(ball(0.095, 0.125, 0.115).translate(0, 0.1, 0), m), new THREE.Mesh(ball(0.026, 0.034, 0.05, 12).translate(0, 0.09, 0.125), std(shade(color, 0.55), 0.9)));
+  root.add(post, head);
+  return {
+    root,
+    update(s) {
+      const p = s.pose, lean = p.hipsX + p.spineX, lying = abs(p.hipsX) > 0.6;
+      neck.set(0, p.hipsY + 0.6 * cos(lean), 0.6 * sin(lean));
+      if (lying) foot.set(0, p.hipsY - 0.9 * cos(p.hipsX), -0.9 * sin(p.hipsX)); else foot.set(0, 0, 0);
+      post.position.copy(foot);
+      const way = neck.clone().sub(foot), long = way.length();
+      post.scale.set(1, long, 1); post.quaternion.setFromUnitVectors(up, way.normalize());
+      head.position.set(0, p.hipsY + 0.62 * cos(lean), 0.62 * sin(lean));
+      head.rotation.set(lean + p.headX, p.headY, 0);
+    },
+  };
+}
+
 export function mannequin(c: Character, later?: (p: Promise<unknown>) => void): { root: THREE.Group; update: Updater } {
+  if (c.attach?.includes(PILLAR)) return pillar(c);
   if (c.attach?.some(a => Object.hasOwn(FINE, a))) return person(c, later);
   const col = c.colors ?? {}, has = (...w: string[]) => w.some(a => c.attach?.includes(a)), real = !!(col.face || col.head);
   // Old files colour the head with the hair when the face has a colour of its own.

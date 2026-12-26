@@ -75,7 +75,7 @@ When the script changed, or somebody wants the film itself different (its name, 
 2. **Break the script down**, guide `breakdown`: scenes, people, places and things, for the whole film, with `propose_scenes`. It appears in the page. Then answer the instruction, with `asking` if you need something, and **wait**. If they want it different, propose again. When they agree, all of it exists in the project, and a new instruction says what to build. Usually it is the first scene: divide it into clips and shots, finish its previs, and show it before you go on. A scene that comes later: `edit_film` with `sceneAdd`.
 3. Set the look, the people and the places: `change` with `setting` and `asset`. They hold for every scene.
 4. For each scene decide how much previs it needs:
-   - **3D**: figures, blocks or models, and cameras. Best for action, for geography, and for anything with several people. Read guide `scene`.
+   - **3D**: stand-ins for the people, blocks or models for the place, and cameras. Best for geography, for movement through a room, and for anything with several people. Read guide `scene`.
    - **A finished file**: a previs clip or picture made elsewhere. `add_file` with kind `previs`, then `segment.set` or `shot.set` with `previs`.
    - **Words and reference pictures only**: shots with `desc`, `notes` and `cast`. Fine for close-ups and simple moments.
 5. Divide into segments that a model can make: `models` in `get_project` says how long a clip may be. **Put several shots into one segment, and do not generate shots one by one.** Within one generation a video model holds faces, clothes, light, sound and movement together, and the cuts flow; between two generations all of that can jump. So fill the length a model allows, keep shots together that cut on a movement, a look or a line, and end a segment where a break does the least harm: a change of place, time or mood, or a pause.
@@ -167,7 +167,7 @@ A film or a scene can be 9:16. The picture is narrow, so plan it that way instea
 
 Everything that moves has keyframes: `[{"t": 0, "v": [0, 0, 0]}, {"t": 3, "v": [2, 0, 0], "ease": "linear"}]`. `ease` belongs to the move that **arrives** at the key: `smooth` (default, starts and stops gently), `linear` (even, for walking and running) or `step` (jumps). Before the first and after the last key the value holds. Times are scene time, not shot time.
 
-Walking is about 1.3 m/s, running 4 to 6. Move the path and play a matching clip, or the figure glides.
+Walking is about 1.3 m/s, running 4 to 6. A stand-in simply glides along its path, and that is right: the prompt says that it walks. Do each move once. Do not let anybody stop dead in the middle, or rock, nod or sway in a loop: the clip would do the same.
 
 ### How fast the camera feels
 
@@ -188,7 +188,7 @@ It is kept as `pace` in the camera, a few points over the keys. The person can p
 
 ```json
 [
-  {"op": "asset", "asset": {"id": "mei", "kind": "character", "name": "Mei", "figure": {"rig": "mannequin", "height": 1.62, "colors": {"body": "#7a3b3b", "head": "#d8b49a"}}}},
+  {"op": "asset", "asset": {"id": "mei", "kind": "character", "name": "Mei", "figure": {"rig": "mannequin", "height": 1.62, "colors": {"body": "#a8323a"}, "attach": ["pillar"]}}},
   {"op": "asset", "asset": {"id": "tea-house", "kind": "place", "name": "The tea house"}},
   {"op": "setting", "setting": {"id": "look-ink", "layer": "look", "appliesTo": [], "title": "Ink and wash", "text": "Loose ink lines, pale washes, much empty paper.", "images": []}},
   {"op": "setting", "setting": {"id": "mei-costume", "layer": "styling", "appliesTo": ["mei"], "title": "Mei", "text": "Dark red cotton jacket, sleeves rolled up, hair pinned with a pencil.", "images": []}},
@@ -226,31 +226,43 @@ Props, animals, vehicles and everything else that needs a design are assets too,
 - **Lights**: `sky` (from everywhere), `sun` (`pos`, `target`; `disc`: how many degrees wide it stands in the sky, 0.5 is ours, only with an `environment.sky`; `area`: how many metres around `target` it throws shadows, for big sets), `point` (`pos`, `distance`, `decay`), `spot` (`pos`, `target`, `angle`), `beam` (a visible ray `from` one character or prop `to` another, with `height`, `width` and `visible: [t0, t1]`). Every scene needs a `sky` or it is black. Keep it bright enough to read the previs, also at night. Lights are only for the picture: say in `notes` on the `lighting` layer what the light should be like, or the prompt knows nothing of it. `level` keyframes change a light over time: 1 is its full `intensity`, 0 is off. A `beam` has no `level`.
 - Set pieces stand still. Props can fall once: `"fall": {"t0": 2, "dur": 0.5, "pos": [...], "rot": [...]}`. Anything that moves on its own, such as a car, a bird or a door, is a character with `rig: "object"` and `body` (a list of parts) or `model`.
 
-Block the scene with simple shapes first and get places, sizes and cameras right. Then give the things the film is about a proper model: read guide `models`. If you are a flagship model, do that without being asked.
+Block the scene with simple shapes first and get places, sizes and cameras right. For a clip that is enough: rough shapes with the right size, place and outline. When a thing needs more than that, guide `models` says how.
 
-**People in the scene**
+**People are stand-ins**
+
+A video model copies everything it can see in the previs, also what you did not mean: a figure that rocks to show laughter gives you actors who rock, a stiff arm gives a stiff arm, half-finished clothes end up in the picture. So a person in the previs is a `pillar`: one post and a head with a bump for the face, in one colour. It shows where somebody stands, which way they go, where they face and look, and when it cuts, and nothing else. **What they do with their hands, faces and bodies goes into the words of the shot.**
+
+- Give everybody `"attach": ["pillar"]`, a colour of their own that is easy to tell from the others, and their real height. The prompt then says by itself who is which colour, and that these are real people.
+- No `actions`, except `sit`, `kneel`, `crouch` or `lie` for somebody who is lower in the picture, and `stand` when they get up. When somebody has to lean in for the framing, make a pose with one key and only `spineX`. No gestures, no fights, no pulling, no laughing, no loops.
+- Drawn and animated looks are close to a grey model, so the model itself gets into the picture more easily. Say in the prompt what the finished surface is like, keep the first try short and cheap, and look at it before you go on.
+- The same goes for crowds. Say in the shot what the people in the back do, or they may stay posts.
+- Jointed figures with clothes and poses are for **still pictures**, where the previs is the composition, and for a clip when a person asks for them. Guide `models` has them. `actedInThePrevis` in `export_reference` names people whose gestures a model would copy.
+
+This comes from clips made in December 2026 with several models. It is a rule of experience, so if a new model does better with something else, write that into the playbook.
 
 ```json
 [
-  {"op": "add", "kind": "characters", "item": {"id": "mei", "path": [{"t": 0, "v": [-2.5, 0, -2.2]}, {"t": 2, "v": [0.3, 0, -2.2], "ease": "linear"}], "rot": [{"t": 1.8, "v": [0, 1.57, 0]}, {"t": 2.3, "v": [0, 0, 0]}], "actions": [{"t0": 0, "clip": "walk"}, {"t0": 2, "clip": "stand", "blend": 0.3}, {"t0": 5, "clip": "reach", "blend": 0.6}]}},
-  {"op": "add", "kind": "characters", "item": {"id": "guest", "name": "Guest", "height": 1.75, "colors": {"body": "#4a5563"}, "yaw": 3.14, "path": [{"t": 0, "v": [0.3, 0, -0.6]}]}}
+  {"op": "add", "kind": "characters", "item": {"id": "mei", "path": [{"t": 0, "v": [-2.5, 0, -2.2]}, {"t": 2, "v": [0.3, 0, -2.2], "ease": "linear"}], "rot": [{"t": 1.8, "v": [0, 1.57, 0]}, {"t": 2.3, "v": [0, 0, 0]}]}},
+  {"op": "add", "kind": "characters", "item": {"id": "guest", "name": "Guest", "height": 1.75, "colors": {"body": "#3f6fb5"}, "attach": ["pillar"], "yaw": 3.14, "path": [{"t": 0, "v": [0.3, 0, -0.6]}]}}
 ]
 ```
 
-Somebody from the library brings their figure along; you give only `id` and `path`. `yaw` for someone who keeps facing one way, `rot` keyframes for someone who turns. `headTurn` keyframes `[{"t", "v": [radians]}]` turn only the head. `visible: [from, to]` shows them for a while. `attach` and `colors` dress them, for example `["face", "hair", "coat", "boots"]`: guide `models` has the whole wardrobe. Use `face` whenever a face matters. `rig: "none"` is for someone who is only named. Whoever is not from the library needs a `name`.
+Somebody from the library brings their figure along; you give only `id` and `path`. `yaw` for someone who keeps facing one way, `rot` keyframes for someone who turns. `headTurn` keyframes `[{"t", "v": [radians]}]` turn only the head. `visible: [from, to]` shows them for a while. `rig: "none"` is for someone who is only named. Whoever is not from the library needs a `name`.
 
-**Things in hands**
+**Things people carry**
+
+A small thing that somebody only takes or puts down stays where it is, and the words say what happens to it. When it has to be seen travelling through the picture, fix it to the person:
 
 ```json
 [
   {"op": "add", "kind": "characters", "item": {"id": "cup", "name": "Cup", "rig": "object", "body": [{"shape": "cylinder", "radius": 0.045, "height": 0.09, "pos": [0, 0.045, 0], "material": "#e8e4dc"}],
-    "path": [{"t": 0, "v": [0.3, 1.05, -1.6]}], "held": [{"t0": 5.5, "t1": 7, "by": "mei", "hand": "r", "offset": [0, -0.05, 0.04]}]}}
+    "path": [{"t": 0, "v": [0.3, 1.05, -1.6]}], "held": [{"t0": 5.5, "t1": 7, "by": "mei", "on": "chest", "offset": [0.1, -0.1, 0.3]}]}}
 ]
 ```
 
-While it is `held` it goes where the hand goes (`r`, `l`, or `both` for the middle between them) and turns with the person; `offset` is from the hand to the point the thing stands on, seen from the person: x to their `r` side, y up, z ahead. Before and after, it follows its `path`. `look` returns where every hand is: let the thing lie there when it is picked up and when it is put down, or change the pose until the hand reaches it.
+While it is `held` it goes along with the person and turns with them. `on` is `"head"`, `"chest"` or `"hips"`, and `offset` is measured from there to the point the thing stands on, seen from the person: x to their `r` side, y up, z ahead. Before and after, it follows its `path`.
 
-A thing can also sit **on** somebody: `"on": "head"`, `"chest"` or `"hips"` instead of `hand`. Then `offset` is measured from the middle of the head, from the chest, or from the hips, and the thing leans and turns along. For a hat, a badge, a bag.
+A jointed figure in a still picture has hands: `"hand": "r"`, `"l"`, or `"both"` for the middle between them, instead of `on`. `look` returns where every hand is: let the thing lie there, or change the pose until the hand reaches it.
 
 **Eyes, and things that change**
 
@@ -274,9 +286,9 @@ To see a face, the camera has to stand in front of it: person facing `yaw`, came
 
 ```json
 [
-  {"op": "shot.add", "shot": {"id": "S1", "t0": 0, "t1": 3, "desc": "Mei comes in behind the counter and stops in front of her guest.", "camera": {"fov": 32, "pos": {"keys": [{"t": 0, "v": [-1.6, 1.5, 2.6]}]}, "look": {"follow": "mei", "axes": "x", "offset": [0, 1.2, -2]}}}},
-  {"op": "shot.add", "shot": {"id": "S2", "t0": 3, "t1": 5, "desc": "Over the guest's shoulder: she looks at him and says nothing.", "camera": {"fov": 23, "pos": {"keys": [{"t": 3, "v": [0.85, 1.65, 0.3]}]}, "look": {"lookAt": "mei.head"}}}},
-  {"op": "shot.add", "shot": {"id": "S3", "t0": 5, "t1": 8, "desc": "Her hands take the kettle.", "camera": {"fov": 18, "pos": {"keys": [{"t": 5, "v": [1.5, 1.5, 0]}, {"t": 8, "v": [1.3, 1.4, -0.3]}]}, "look": {"keys": [{"t": 5, "v": [0.5, 1.1, -1.6]}]}}}},
+  {"op": "shot.add", "shot": {"id": "S1", "t0": 0, "t1": 3, "desc": "Mei walks in behind the counter, wiping her hands on her jacket, slows down when she sees who it is, and stops in front of him. The guest does not get up; his fingers stay around the cup.", "camera": {"fov": 32, "pos": {"keys": [{"t": 0, "v": [-1.6, 1.5, 2.6]}]}, "look": {"follow": "mei", "axes": "x", "offset": [0, 1.2, -2]}}}},
+  {"op": "shot.add", "shot": {"id": "S2", "t0": 3, "t1": 5, "desc": "Over the guest's shoulder: she holds his eyes, breathes in through her nose, and answers without moving her head.", "camera": {"fov": 23, "pos": {"keys": [{"t": 3, "v": [0.85, 1.65, 0.3]}]}, "look": {"lookAt": "mei.head"}}}},
+  {"op": "shot.add", "shot": {"id": "S3", "t0": 5, "t1": 8, "desc": "Close on her hands: she wraps a cloth around the handle, lifts the kettle with the weight in her wrist, and turns to the cup.", "camera": {"fov": 18, "pos": {"keys": [{"t": 5, "v": [1.5, 1.5, 0]}, {"t": 8, "v": [1.3, 1.4, -0.3]}]}, "look": {"keys": [{"t": 5, "v": [0.5, 1.1, -1.6]}]}}}},
   {"op": "shot.notes", "shot": "S2", "layer": "blocking", "text": "She has decided already. Nothing moves but her eyes."},
   {"op": "segments", "segments": [{"id": "G1", "name": "Arrival", "shots": ["S1", "S2"]}, {"id": "G2", "name": "The kettle", "shots": ["S3"]}]}
 ]
@@ -289,6 +301,14 @@ A camera has `pos` and `look`. Each is one of:
 - `{"lookAt": "mei"}` or `{"lookAt": "mei.head"}`, for `look`.
 
 `desc` says what happens. `notes` hold what the picture cannot show: intention, mood, what matters. Both go into the prompt, one after the other, so do not say the same thing twice. Write them for somebody who has not seen the previs.
+
+**Acting goes into the words.** The stand-ins do not act, so `desc` has to say what everybody does. Write it like a director who can only talk about what one sees:
+
+- **Bodies, not feelings.** Not "she is furious", but "her palm comes down on the table, she is on her feet before the cup stops rattling". What sets it off, the movement with its weight, how it runs out, and straight on to the next.
+- **Everybody has something to do**, also those who listen: "he keeps his eyes on the cup and turns it by the handle". Each in their own way and at their own moment. For people in the back one short line is enough: where they look, one small reaction.
+- **As much as fits.** Two or three seconds hold one action or one reaction. A whole clip goes from what sets it off to what comes of it, with a beat at the end.
+- **Say what should happen**, and be exact: which hand, which sleeve, what of. "Natural small movements" says nothing. Keep a "do not" for a real risk.
+- **Light too.** From where, how hard, how dark the shadows are: `notes` on `lighting`. Otherwise the clip gets the flat light of the previs.
 
 Shots follow each other without overlapping. **Segments** hold whole shots in story order, and every shot belongs to exactly one. A shot too long for one generation is split into two, the second with `"continues": true`.
 
@@ -315,9 +335,9 @@ Shots follow each other without overlapping. **Segments** hold whole shots in st
   {"op": "entity", "id": "lamp", "set": {"intensity": 10, "color": "#ffb060"}},
   {"op": "entity", "id": "counter", "set": {"pos": [0, 0.525, -1.4]}},
   {"op": "shot.camera", "shot": "S2", "camera": {"fov": 26, "pos": {"keys": [{"t": 3, "v": [0.9, 1.6, 0.4]}]}, "look": {"lookAt": "mei.head"}}},
-  {"op": "shot.set", "shot": "S1", "set": {"desc": "Mei comes in from the left and stops in front of her guest."}},
+  {"op": "shot.set", "shot": "S1", "set": {"desc": "Mei comes in from the left with quick short steps, puts one hand on the counter, and stops in front of her guest."}},
   {"op": "shot.time", "shot": "S2", "t0": 3, "t1": 6, "ripple": true},
-  {"op": "shot.add", "push": true, "shot": {"id": "S2b", "t0": 6, "t1": 7.5, "desc": "The guest looks down at the counter.", "camera": {"fov": 23, "pos": {"keys": [{"t": 6, "v": [-0.7, 1.5, -2.6]}]}, "look": {"lookAt": "guest.head"}}}},
+  {"op": "shot.add", "push": true, "shot": {"id": "S2b", "t0": 6, "t1": 7.5, "desc": "The guest looks down at the counter and pushes the cup away with one finger.", "camera": {"fov": 23, "pos": {"keys": [{"t": 6, "v": [-0.7, 1.5, -2.6]}]}, "look": {"lookAt": "guest.head"}}}},
   {"op": "shot.remove", "shot": "S2b", "close": true},
   {"op": "segment.set", "segment": "G2", "set": {"name": "The kettle, close"}},
   {"op": "segment.notes", "segment": "G2", "layer": "lighting", "text": "Grey window light only. It never gets warmer."},
@@ -336,9 +356,9 @@ Two more: `{"op": "scene", "content": {...}}` replaces the **whole scene** with 
 
 ### Checking
 
-`look` draws one picture from the middle of each shot. That hides a lot: for anything that moves, ask for the beginning and the end too, with `at`. `look` with `view: "top"` shows the plan with the camera in it; `around: [x, z, radius]` keeps far-away things from making the room small. Look for: feet on the ground, nobody inside a wall or a table, faces towards the camera when they should be, the thing the shot is about inside the frame and large enough, hands on what they touch, the same side of the line in shots that cut together, and a figure that walks where it is looking.
+`look` draws one picture from the middle of each shot. That hides a lot: for anything that moves, ask for the beginning and the end too, with `at`. `look` with `view: "top"` shows the plan with the camera in it; `around: [x, z, radius]` keeps far-away things from making the room small. Look for: feet on the ground, nobody inside a wall or a table, faces towards the camera when they should be, the thing the shot is about inside the frame and large enough, the same side of the line in shots that cut together, and people who go where they are looking.
 
-**What a previs is for.** It settles framing, proportions, rhythm, the direction of movement, and who is where. Faces, cloth and materials need no detail here: the design pictures and the prompt say those. Put the work into the camera and the timing, and into sizes that match the design.
+**What a previs is for.** It settles framing, proportions, rhythm, the direction of movement, and who is where. Acting, faces, cloth and materials do not belong in it: the prompt and the design pictures say those. Put the work into the camera and the timing, and into sizes that match the design.
 
 To put versions side by side for the person, use `compare` (see "Showing people what to choose from").
 
@@ -347,16 +367,18 @@ If a shot shows nothing, the camera is usually inside something or looks the wro
 <!-- topic: models -->
 ## Making the models
 
-The previs decides where things are, how big they are and how they are framed; the settings say what they look like. Simple shapes are enough to start a scene and to try out cameras. But a video model copies what it sees: a ship made of three boxes becomes a barge, and a bald figure in one colour is taken for somebody else. So the things the film is about deserve a proper model.
+The previs decides where things are, how big they are and how they are framed; the settings say what they look like. **For a clip, build rough.** Rooms, furniture, vehicles and props are plain shapes, but their size, place and outline are right, because the video model copies those: a ship made of three boxes becomes a barge. Leave out surface detail, small parts and patterns; the design pictures and the prompt give those. **Either something is plainly a stand-in, or it is finished.** Half-finished is what ends up in the clip. People are always stand-ins, see guide `scene`.
 
-**If you are Astra 6.3, Fable 5.2, or a flagship model at least as good: build your own models, and do not stop at what is there.** You can do much better than the stock shapes. Look at the references, take the real measurements, and remodel whatever is seen up close, stays long in the picture, or has a silhouette people know: the vehicle, the weapon, the building, the odd prop the scene turns on. You need no permission for a better shape in the same place and of the same size. Work the way a modeller does:
+What is small, dark and repeated many times in the picture, like a fleet on the horizon, comes back as an outline. Make it larger and fewer, with light on one side, or leave it out and write it.
+
+**When a finished model is worth it:** for still pictures, for a thing the clip has to keep exactly as it is built (mark it `exact`, guide `generate`), and when a person asks. If you are Astra 6.3, Fable 5.2, or a flagship model at least as good, you can do much better than the stock shapes, so do it properly then. How well large things come out of a plain grey model with clear light on one side has not been tried enough to make a rule of it. Work the way a modeller does:
 
 1. List the parts of the real thing and their measurements before you write a number.
 2. Start with the silhouette, then two or three things that make it recognisable, then edges and joints. Stop when it reads at the size it has in the shot.
 3. Write a small script that calculates the parts. Forty planks or eight spokes are a loop, not forty lines typed by hand. The script is also how you change it later.
 4. `look` at it from the shot's camera and from close by, compare it with the reference, correct it. Two or three rounds are normal.
 
-If you are a smaller model, use the wardrobe and the stock shapes below, and put your care into places, sizes and cameras.
+Everywhere else use the stock shapes below, and put your care into places, sizes, cameras and timing.
 
 ### Solids
 
@@ -393,7 +415,9 @@ A mesh of your own can do what parts cannot. If you can run a script, write a `.
 
 ### People
 
-The built-in figure (`rig: "mannequin"`) walks, sits and holds things, which a model file cannot. Dress it with `colors` and `attach`:
+**For clips, a person is a `pillar`** (a stand-in: one pillar and a head with a bump where the face is, in one colour, without arms, legs or clothes). Guide `scene` says why. It takes its colour from `body` and wears nothing else.
+
+**For still pictures**, and for a clip when a person asks for it, the built-in figure (`rig: "mannequin"`) has joints, faces and clothes. Dress it with `colors` and `attach`:
 
 ```json
 [
@@ -401,10 +425,10 @@ The built-in figure (`rig: "mannequin"`) walks, sits and holds things, which a m
 ]
 ```
 
-- `attach`: `face` (eyes, brows and a mouth. Use it whenever a face matters), `hair` (short hair), `long-hair` (hair over the shoulders), `bob` (hair to the chin), `bun` (hair in a bun), `ponytail` (a low ponytail), `braid` (one braid down the back), `beard` (a full beard), `moustache` (a moustache), `glasses` (glasses), `sunglasses` (dark glasses), `eyes` (glowing eyes), `cap` (a cap with a peak), `peaked-cap` (an officer's cap), `fedora` (a hat with a brim), `beanie` (a knitted cap), `chef-hat` (a tall white hat), `helmet` (a helmet), `hood` (a hood), `jacket` (an open jacket with lapels), `coat` (a coat to the knees), `puffer` (a quilted jacket), `cloak` (a cloak), `collar` (a high closed collar), `tie` (a shirt front and a tie), `apron` (an apron), `scarf` (a scarf), `belt` (a belt), `gown` (a dress to the shins), `skirt` (a skirt to the knees), `long-skirt` (a skirt to the ankles), `boots` (high boots), `bag` (a bag across the body), `backpack` (a backpack), `tail` (a furry tail that moves), `slim` (a slim build), `heavy` (a heavy build), `no-hand-r` (leaves out the `r` hand, so that a thing held there can be a hand of your own), `no-hand-l` (the same for the `l` hand).
+- `attach`: `face` (eyes, brows and a mouth), `hair` (short hair), `long-hair` (hair over the shoulders), `bob` (hair to the chin), `bun` (hair in a bun), `ponytail` (a low ponytail), `braid` (one braid down the back), `beard` (a full beard), `moustache` (a moustache), `glasses` (glasses), `sunglasses` (dark glasses), `eyes` (glowing eyes), `cap` (a cap with a peak), `peaked-cap` (an officer's cap), `fedora` (a hat with a brim), `beanie` (a knitted cap), `chef-hat` (a tall white hat), `helmet` (a helmet), `hood` (a hood), `jacket` (an open jacket with lapels), `coat` (a coat to the knees), `puffer` (a quilted jacket), `cloak` (a cloak), `collar` (a high closed collar), `tie` (a shirt front and a tie), `apron` (an apron), `scarf` (a scarf), `belt` (a belt), `gown` (a dress to the shins), `skirt` (a skirt to the knees), `long-skirt` (a skirt to the ankles), `boots` (high boots), `bag` (a bag across the body), `backpack` (a backpack), `tail` (a furry tail that moves), `slim` (a slim build), `heavy` (a heavy build), `no-hand-r` (leaves out the `r` hand, so that a thing held there can be a hand of your own), `no-hand-l` (the same for the `l` hand).
 - `colors`: `body` (clothes, unless something below says otherwise), `torso` (chest), `arm` (sleeves), `legs` (trousers), `shoes` (shoes), `head` (skin of head and hands; with `face` it is the hair instead when the two differ), `face` (skin), `hair` (hair, brows and beard), `shirt` (what shows under a jacket), `tie` (tie), `hat` (anything on the head), `band` (the band of a hat, straps), `eyes` (glowing eyes), `tail` (tail), `apron` (apron), `scarf` (scarf), `bag` (bag).
 
-- **The fine figure.** Any of these makes a sculpted person with one body that bends, a real face, fingers that close around what they hold, and clothes with folds. Use it for everybody who is seen closer than from head to foot, and take `crowd` for the many behind them. It wears everything above except `tie`, `scarf`, `puffer`, `bag`, `backpack` and `tail`. `fine` (a sculpted body and face), `crowd` (the same with little detail, for the many in the back), `woman` (a woman's build), `old` (lines in the face), `waves` (long wavy hair), `curls` (short curly hair), `cropped` (hair cut close to the head), `short-beard` (a short beard), `goatee` (a beard around the mouth), `robe` (a full dress to the floor), `tunic` (a loose shirt over the hips), `open` (the jacket or coat stands open), `loose` (wide sleeves), `silk` (the cloth shines), `sleeveless` (bare arms), `short-sleeves` (sleeves to the middle of the upper arm), `rolled-sleeves` (sleeves rolled up to the elbow), `hanging-sleeves` (panels that hang from the arms to the ground), `low-neck` (a low neckline), `panel` (a long panel down the front of a dress), `torn` (a dress torn off at the knee), `short-trousers` (trousers to the calf), `buttons` (two rows of buttons), `wide-belt` (makes the belt wide), `jewels` (stones and a border on chest and belt), `sash` (a band across the chest), `shawl` (a cloth over one shoulder and around the hips), `cape` (a cape over one shoulder), `mantle` (a wide stiff collar over the shoulders), `veil` (a veil from the head to the ground), `epaulettes` (shoulder boards with a fringe), `breastplate` (a plate on chest and back), `bracers` (plates on the forearms), `armor` (plates from neck to foot), `visor` (a closed helmet with a dark face), `gloves` (gloves), `barefoot` (bare feet), `sandals` (sandals), `headband` (a band around the head), `headscarf` (a cloth around head and neck), `circlet` (a thin crown of leaves), `crown` (a broad crown), `goggles` (goggles pushed up on the forehead).
+- **The fine figure.** Any of these makes a sculpted person with one body that bends, a real face, fingers that close around what they hold, and clothes with folds. In a still picture use it for everybody who is seen closer than from head to foot, and take `crowd` for the many behind them. It wears everything above except `tie`, `scarf`, `puffer`, `bag`, `backpack` and `tail`. `fine` (a sculpted body and face), `crowd` (the same with little detail, for the many in the back), `woman` (a woman's build), `old` (lines in the face), `waves` (long wavy hair), `curls` (short curly hair), `cropped` (hair cut close to the head), `short-beard` (a short beard), `goatee` (a beard around the mouth), `robe` (a full dress to the floor), `tunic` (a loose shirt over the hips), `open` (the jacket or coat stands open), `loose` (wide sleeves), `silk` (the cloth shines), `sleeveless` (bare arms), `short-sleeves` (sleeves to the middle of the upper arm), `rolled-sleeves` (sleeves rolled up to the elbow), `hanging-sleeves` (panels that hang from the arms to the ground), `low-neck` (a low neckline), `panel` (a long panel down the front of a dress), `torn` (a dress torn off at the knee), `short-trousers` (trousers to the calf), `buttons` (two rows of buttons), `wide-belt` (makes the belt wide), `jewels` (stones and a border on chest and belt), `sash` (a band across the chest), `shawl` (a cloth over one shoulder and around the hips), `cape` (a cape over one shoulder), `mantle` (a wide stiff collar over the shoulders), `veil` (a veil from the head to the ground), `epaulettes` (shoulder boards with a fringe), `breastplate` (a plate on chest and back), `bracers` (plates on the forearms), `armor` (plates from neck to foot), `visor` (a closed helmet with a dark face), `gloves` (gloves), `barefoot` (bare feet), `sandals` (sandals), `headband` (a band around the head), `headscarf` (a cloth around head and neck), `circlet` (a thin crown of leaves), `crown` (a broad crown), `goggles` (goggles pushed up on the forehead).
 - Colours only the fine figure uses: `trim` (borders, buttons, buckles, crowns), `cape` (cape and cloak), `sash`, `shawl`, `armor` (plates), `jewel` (stones), `iris` (the colour of the eyes), `gloves`, `panel` (the panel of a dress), `sleeves` (hanging sleeves), `skirt` (when it differs from the top), `veil`.
 
 What is still missing, wings, a sword, a mask, you build as an object that sits on them: `held` with `"on": "head"`, `"chest"` or `"hips"`. The head is about 0.16 wide and 0.24 high, the chest 0.38 wide and 0.24 deep, for somebody 1.7 m tall. For a close-up of a hand doing something exact, take the figure's own hand away with `no-hand-r` and hold one you made.
@@ -415,6 +439,8 @@ A better model of the same thing changes no picture somebody has already chosen,
 
 <!-- topic: poses -->
 ## Poses and movements of your own
+
+For still pictures, and for a clip when a person asks for it. In the previs of a clip people are stand-ins without gestures (guide `scene`): a pose there is copied into the clip, and a loop most of all.
 
 Clips that are always there (examples in this guide make some of their own): `stand`, `walk`, `run`, `sit`, `kneel`, `crouch`, `lie`, `climb`, `jump`, `lunge`, `point`, `reach`, `carry`, `talk`, `wave`, `bow`, `lookUp`, `frozen`. There will not be more of them. For anything else make a pose for the scene:
 
@@ -427,6 +453,7 @@ Clips that are always there (examples in this guide make some of their own): `st
     {"t": 0, "joints": {"rShX": -0.9, "rElX": -1.2, "lShX": -0.9, "lElX": -0.8}},
     {"t": 0.25, "joints": {"rShX": -0.9, "rElX": -0.8, "lShX": -0.9, "lElX": -1.2}},
     {"t": 0.5, "joints": {"rShX": -0.9, "rElX": -1.2, "lShX": -0.9, "lElX": -0.8}}]}},
+  {"op": "entity", "id": "mei", "set": {"attach": ["face", "hair"]}},
   {"op": "entity", "id": "mei", "set": {"actions": [{"t0": 0, "clip": "walk"}, {"t0": 2, "clip": "stand", "blend": 0.3}, {"t0": 5, "clip": "pour", "blend": 0.5}]}}
 ]
 ```
@@ -465,7 +492,7 @@ A bridge at night: a cyclist stops, a dog looks up at her. This fills an empty s
       {"id": "lamp-post", "shape": "cylinder", "radius": 0.07, "height": 4, "pos": [1.5, 2, -2.2], "material": "metal"}
     ],
     "characters": [
-      {"id": "rider", "name": "Rider", "height": 1.68, "colors": {"body": "#c8a23a"}, "yaw": 1.57, "path": [{"t": 0, "v": [-9, 0.12, 0]}, {"t": 3, "v": [0, 0.12, 0], "ease": "smooth"}], "actions": [{"t0": 0, "clip": "pedal"}, {"t0": 3, "clip": "astride", "blend": 0.4}]},
+      {"id": "rider", "name": "Rider", "height": 1.68, "colors": {"body": "#d8a92a"}, "attach": ["pillar"], "yaw": 1.57, "path": [{"t": 0, "v": [-9, 0.12, 0]}, {"t": 3, "v": [0, 0.12, 0], "ease": "smooth"}], "gaze": [{"t": 3, "at": "dog"}]},
       {"id": "bicycle", "name": "Bicycle", "rig": "object", "yaw": 1.57, "path": [{"t": 0, "v": [-9, 0, 0]}, {"t": 3, "v": [0, 0, 0], "ease": "smooth"}], "body": [
         {"shape": "cylinder", "radius": 0.34, "height": 0.04, "pos": [0, 0.34, 0.52], "rot": [0, 0, 1.57], "material": "#1c1d20"},
         {"shape": "cylinder", "radius": 0.34, "height": 0.04, "pos": [0, 0.34, -0.52], "rot": [0, 0, 1.57], "material": "#1c1d20"},
@@ -480,20 +507,13 @@ A bridge at night: a cyclist stops, a dog looks up at her. This fills an empty s
         {"shape": "cylinder", "radius": 0.04, "height": 0.32, "pos": [0.07, 0.16, -0.22], "material": "#7c6a55"},
         {"shape": "cylinder", "radius": 0.04, "height": 0.32, "pos": [-0.07, 0.16, -0.22], "material": "#7c6a55"}]}
     ],
-    "poses": {
-      "pedal": {"loop": true, "keys": [
-        {"t": 0, "joints": {"hipsY": 0.86, "spineX": 0.45, "headX": -0.3, "rShX": -1.2, "lShX": -1.2, "rElX": -0.2, "lElX": -0.2, "rHipX": -1.3, "rKnX": 1.4, "lHipX": -0.5, "lKnX": 0.5}},
-        {"t": 0.4, "joints": {"hipsY": 0.86, "spineX": 0.45, "headX": -0.3, "rShX": -1.2, "lShX": -1.2, "rElX": -0.2, "lElX": -0.2, "rHipX": -0.5, "rKnX": 0.5, "lHipX": -1.3, "lKnX": 1.4}},
-        {"t": 0.8, "joints": {"hipsY": 0.86, "spineX": 0.45, "headX": -0.3, "rShX": -1.2, "lShX": -1.2, "rElX": -0.2, "lElX": -0.2, "rHipX": -1.3, "rKnX": 1.4, "lHipX": -0.5, "lKnX": 0.5}}]},
-      "astride": {"keys": [{"t": 0, "joints": {"hipsY": 0.84, "spineX": 0.2, "headX": 0.2, "rShX": -1, "lShX": -1, "rElX": -0.3, "lElX": -0.3, "rShZ": 0.1, "lShZ": -0.1}}]}
-    },
     "lights": [
       {"id": "night", "type": "sky", "color": "#8ea4c8", "ground": "#2a2d33", "intensity": 1.1},
       {"id": "lamp", "type": "point", "color": "#ffd9a0", "intensity": 30, "pos": [1.5, 3.9, -1.8], "distance": 14, "decay": 1.7}
     ],
     "shots": [
-      {"id": "S1", "t0": 0, "t1": 4, "desc": "A cyclist comes out of the dark and stops under a lamp. A dog stands in her way.", "camera": {"fov": 34, "pos": {"keys": [{"t": 0, "v": [0.5, 1.4, 6.5]}]}, "look": {"keys": [{"t": 0, "v": [-2.5, 1, 0]}, {"t": 3.2, "v": [0.5, 0.9, 0]}]}}, "notes": {"lighting": "One pool of warm light, everything else blue and dim."}},
-      {"id": "S2", "t0": 4, "t1": 7, "desc": "The dog looks up at her. She waits.", "camera": {"fov": 26, "pos": {"keys": [{"t": 4, "v": [3.4, 0.7, 1.6]}]}, "look": {"keys": [{"t": 4, "v": [0.6, 0.95, 0]}]}}}
+      {"id": "S1", "t0": 0, "t1": 4, "desc": "A cyclist rides out of the dark, bent low over the handlebars. She sees the dog in her way, brakes hard, and puts one foot down under the lamp.", "camera": {"fov": 34, "pos": {"keys": [{"t": 0, "v": [0.5, 1.4, 6.5]}]}, "look": {"keys": [{"t": 0, "v": [-2.5, 1, 0]}, {"t": 3.2, "v": [0.5, 0.9, 0]}]}}, "notes": {"lighting": "One pool of warm light, everything else blue and dim."}},
+      {"id": "S2", "t0": 4, "t1": 7, "desc": "The dog lifts its head and looks up at her, ears forward. She breathes out, her shoulders come down, and she lets go of the brake.", "camera": {"fov": 26, "pos": {"keys": [{"t": 4, "v": [3.4, 0.7, 1.6]}]}, "look": {"keys": [{"t": 4, "v": [0.6, 0.95, 0]}]}}}
     ]
   }}
 ]
@@ -507,7 +527,8 @@ Usually you make the clips, with a tool of your own: an MCP server of a video pl
 1. `read_playbook`: what this project has learned about models and prompts.
 2. `get_redo_plan`: pieces a model can make in one go. With `shots` it plans only those: that is how somebody asks for "only these shots again". `redo` are the shots that need it; the rest ride along and keep their old take. `tooLong` or `tooShort` means the division into segments has to change first. A piece out of the middle of a clip has to match the old take on both sides, in faces, light, movement and sound. When it probably will not, propose the whole clip again, with both costs, and let the person choose.
 3. `export_reference` with the shots of one piece. You get the previs, its first and last frame, a sheet with one frame per shot, the prompt, and the reference files with their numbers; and in numbers `cuts`, `spare`, and for each shot the camera, how large people are in the picture and when each line is said. `openNotes` are notes nobody has answered yet: deal with them before money is spent. Look at the sheet. If something under `undecided` matters, ask its owner before anything is spent. `nothingWritten` lists the departments that said nothing about a shot: a model fills every gap by itself, so an empty one should be meant. `models` says which model takes the piece and what is too long for it. Some platforms only take whole seconds: export with `seconds`, so that previs and clip are equally long.
-   Say what the model may copy. A grey figure in a black shirt has been drawn as a guard's uniform before. `{"op": "copy", "marks": {"window": "exact", "guard": "place"}}` writes it into the prompt: `exact` = shape and proportions as in the previs, `place` = a stand-in, only position, size and movement. The person can set the same in the page.
+   Say what the model may copy. A grey figure in a black shirt has been drawn as a guard's uniform before. `{"op": "copy", "marks": {"window": "exact", "guard": "place"}}` writes it into the prompt: `exact` = shape and proportions as in the previs, `place` = a stand-in, only position, size and movement. The person can set the same in the page. `actedInThePrevis` names people who gesture in the previs: make them stand-ins and put the acting into the words, unless a person wants exactly that.
+   Read the prompt once as somebody who knows nothing of the film. Does it say what everybody does, second by second, and where the light comes from? If not, write it into `desc` and `notes` and export again.
 4. `request_generation` with the exact prompt, the reference files and an honest cost. `count` asks for several alternatives at once. Then stop and wait: only when `get_request` says `accepted` may you spend anything. A listener tells you when it was answered.
 5. Generate, at the length `t1 - t0` and in the shape `aspect`. Set the shape in the tool as well: many make a wide picture unless told otherwise. Upload the previs first, then the references in the order given. The name labels in the previs only say who is who; the prompt tells the model to leave them out. Some clips come back with the names in the picture all the same. Then, and for upright clips from the start, export with `labels: false` and say in the notes of the segment which colour is who.
 6. Put the file in `projects/<project>/inbox/` and call `register_take`. Say where it was made in `via`, like "LibTV MCP" or "ComfyUI on this computer", and name the take it repairs in `patches`. It finds the cuts and gives you a sheet. Tick off `shouldShow` shot by shot: is everyone there, only once, in the right place, in the right clothes? Report every warning, and leave everything that looks wrong as a `comment` on the take at its second.
