@@ -8,14 +8,15 @@ import { spawn } from 'node:child_process';
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT } from './store.ts';
+import { characters, count, fromEnvironment, isSpeech, lacks, speak, usageOf, voicesOf, type Usage } from './speech.ts';
 
 export type ProviderKind = 'voice' | 'video' | 'image';
 export interface Provider {
   id: string;
   name: string;
   kind: ProviderKind;
-  /** windows = the speech built into Windows. command = a program on this computer. http = a service that answers a POST. */
-  type: 'windows' | 'command' | 'http';
+  /** google, azure = the speech services Film Set knows by itself, see server/speech.ts. windows = the speech built into Windows. command = a program on this computer. http = a service that answers a POST. */
+  type: 'windows' | 'command' | 'http' | 'google' | 'azure';
   /** For command: the program and its arguments. {job} is a JSON file with everything, {out} the file to write; for voice also {text}, {voice}, {rate}. */
   command?: string[];
   url?: string;
@@ -24,6 +25,18 @@ export interface Provider {
   voices?: string[];
   /** The language of a voice, so that nobody reads English with a Japanese voice: {"Ryan": "en"}. */
   languages?: Record<string, string>;
+  /** For voices, by name: "female, en-US". */
+  about?: Record<string, string>;
+  /** Ways a voice can say a line, by name: {"en-US-JennyNeural": ["cheerful", "whispering"]}. */
+  tones?: Record<string, string[]>;
+  /** For google and azure: the environment variable that holds the key, when it is not the usual one. */
+  keyFrom?: string;
+  /** For azure: the region of the resource. Otherwise AZURE_SPEECH_REGION. */
+  region?: string;
+  /** For google and azure: the languages to offer, like ["en-US", "cmn-CN"]. */
+  locales?: string[];
+  /** For google and azure: how many characters a month are free. After that a person has to agree. */
+  freeCharacters?: number;
   /** It costs money. Then it only runs for an approved request, like any other generation. */
   paid?: boolean;
   /** Seconds before it is given up. */
@@ -33,8 +46,8 @@ export interface Provider {
 
 /** What a provider is asked to make. Paths are absolute. */
 export type Job =
-  | { kind: 'voice'; text: string; voice: string; rate: number; out: string }
-  | { kind: 'video' | 'image'; model: string; prompt: string; seconds: number; aspect: [number, number]; previs: string | null; references: { number: number; path: string; use: string }[]; out: string };
+  | { kind: 'voice'; text: string; voice: string; rate: number; /** How it is said, in a word or two. */ tone?: string; out: string }
+  | { kind: 'video' | 'image'; model: string; prompt: string; seconds: number; aspect: [number, number]; previs: string | null; references: { number: number; path: string; use: string }[]; /** Sound of the preview dialogue, when a person decided it may be used. */ audio?: { use: 'timbre' | 'lipsync'; files: { number: number; who: string; path: string }[] }; out: string };
 
 const FILE = path.resolve(process.env.FILMSET_PROVIDERS ?? path.join(ROOT, 'providers.json'));
 const WINDOWS: Provider = { id: 'windows', name: 'Windows speech (on this computer, free)', kind: 'voice', type: 'windows', note: 'Only the voices installed in Windows. Good enough to hear the rhythm.' };
@@ -49,7 +62,8 @@ export async function providers(): Promise<Provider[]> {
   for (const p of own) checkProvider(p);
   const builtIn = process.platform === 'win32' && !own.some(p => p.id === 'windows') ? [{ ...WINDOWS, ...(await (windowsVoices ??= listWindowsVoices())) }] : [];
   // Your own come first: whoever set one up wants it used.
-  return [...own, ...builtIn];
+  const all = [...own, ...fromEnvironment().filter(p => !own.some(x => x.id === p.id || x.type === p.type)), ...builtIn];
+  return Promise.all(all.map(async p => (isSpeech(p.type) && !p.voices && !lacks(p) ? { ...p, ...(await voicesOf(p)) } : p)));
 }
 
 function checkProvider(p: Provider) {
@@ -58,7 +72,21 @@ function checkProvider(p: Provider) {
   if (!['voice', 'video', 'image'].includes(p.kind)) throw new Error(`${where}: kind is voice, video or image`);
   if (p.type === 'command' && !(Array.isArray(p.command) && p.command.length && p.command.every(a => typeof a === 'string'))) throw new Error(`${where}: command is a list like ["piper", "--model", "en_GB.onnx", "--output_file", "{out}"]`);
   if (p.type === 'http' && !(typeof p.url === 'string' && /^https?:\/\//.test(p.url))) throw new Error(`${where}: url starts with http:// or https://`);
-  if (!['windows', 'command', 'http'].includes(p.type)) throw new Error(`${where}: type is command or http`);
+  if (!['windows', 'command', 'http', 'google', 'azure'].includes(p.type)) throw new Error(`${where}: type is google, azure, command or http`);
+  if (isSpeech(p.type) && p.kind !== 'voice') throw new Error(`${where}: ${p.type} makes voices, so kind is "voice"`);
+  if (p.keyFrom !== undefined && !/^[A-Z][A-Z0-9_]{2,60}$/.test(p.keyFrom)) throw new Error(`${where}: keyFrom is the name of an environment variable, like MY_SPEECH_KEY. Never put the key itself into this file`);
+}
+
+const HOME = path.dirname(FILE);
+/** For the page and for agents: without addresses, commands and keys, with what is missing and what was used. */
+export async function listed() {
+  return Promise.all((await providers()).map(async p => { const { headers: _h, url: _u, command: _c, ...open } = p; return { ...open, ...(isSpeech(p.type) ? { lacks: lacks(p) ?? undefined, usage: await usageOf(p, HOME) } : {}) }; }));
+}
+/** The characters these lines would use, and whether that stays inside the free amount. Null = nothing is counted here. */
+export async function wouldUse(p: Provider, lines: { text: string; voice: string; rate: number; tone?: string }[]): Promise<(Usage & { need: number; over: boolean }) | null> {
+  if (!isSpeech(p.type)) return null;
+  const u = await usageOf(p, HOME), need = lines.reduce((n, l) => n + characters(p, l, p.tones?.[l.voice]), 0);
+  return { ...u, need, over: need > 0 && u.used + need > u.free };
 }
 
 export async function provider(id: string | undefined, kind: ProviderKind): Promise<Provider> {
@@ -97,7 +125,11 @@ async function listWindowsVoices(): Promise<Voices> {
 export async function make(p: Provider, job: Job): Promise<void> {
   await mkdir(path.dirname(job.out), { recursive: true });
   const timeout = p.timeout ?? (job.kind === 'voice' ? 60 : 1800);
-  if (p.type === 'windows') {
+  if (isSpeech(p.type)) {
+    if (job.kind !== 'voice') throw new Error(`${p.name} only makes voices`);
+    await writeFile(job.out, await speak(p, job, timeout));
+    await count(p, HOME, characters(p, job, p.tones?.[job.voice]));
+  } else if (p.type === 'windows') {
     if (job.kind !== 'voice') throw new Error('Windows speech only makes voices');
     // The text goes in through stdin, as JSON, so nothing in it can be read as a command.
     const script = '$j = [Console]::In.ReadToEnd() | ConvertFrom-Json; Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; if ($j.voice) { $s.SelectVoice($j.voice) }; $s.Rate = [int]$j.rate; $s.SetOutputToWaveFile($j.out); $s.Speak($j.text); $s.Dispose()';

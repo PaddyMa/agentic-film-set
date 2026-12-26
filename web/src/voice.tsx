@@ -1,7 +1,8 @@
 // Preview dialogue in the page: each line plays at its moment while the previs plays. On by default.
-// It is for judging rhythm only and is never part of a take.
+// It is for judging rhythm. A video model only gets it when a person decided so.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { linesFromText, linesToText } from '../../core/lines.ts';
+import type { Asset, PreviewAudio } from '../../core/types.ts';
+import { linesFromText, linesToText, TERMS } from '../../core/lines.ts';
 import { api, mediaUrl, type ProviderInfo, type Voices } from './api.ts';
 import { TextEditor } from './bits.tsx';
 import { playhead, useSession } from './session.ts';
@@ -16,7 +17,7 @@ export function useVoices() {
     setBusy(true);
     const r = await attempt(() => api.makeVoices(id, sceneId, actor));
     setBusy(false);
-    if (r) { setV(r); tell(say('{n} lines recorded.', { n: r.made })); }
+    if (r) { setV(r); window.dispatchEvent(new Event('voices-made')); tell(say('{n} lines recorded.', { n: r.made })); }
   }, [id, sceneId, actor]);
   return { voices: v, missing: v?.clips.filter(c => !c.file).length ?? 0, busy, make };
 }
@@ -52,25 +53,41 @@ export function LinesEditor() {
   const save = (text: string) => {
     try { change({ op: 'shot.set', shot: shot.id, set: { lines: linesFromText(text, people) } }); } catch (e) { tell((e as Error).message, true); }
   };
-  return <TextEditor label={say('Lines, one per row. Mei: Tea?')} value={linesToText(shot.lines, who => people.find(p => p.id === who)?.name ?? who)} saveLabel={say(mine ? 'Save' : 'Send as a request')} rows={Math.max(3, (shot.lines?.length ?? 0) * 2 + 1)} onSave={save} />;
+  return <TextEditor label={say('Lines, one per row. Mei: Tea? With a tone: Mei (whispering): Tea? A voice-over: Mei (V.O.): Tea.')} value={linesToText(shot.lines, who => people.find(p => p.id === who)?.name ?? who)} saveLabel={say(mine ? 'Save' : 'Send as a request')} rows={Math.max(3, (shot.lines?.length ?? 0) * 2 + 1)} onSave={save} />;
 }
 
-/** The preview voice of each person. */
+const LANGUAGE: Record<string, string> = { en: 'English', zh: '中文', ja: '日本語', ko: '한국어' }, USES: PreviewAudio[] = ['none', 'timbre', 'lipsync'];
+const USE_NAME: Record<PreviewAudio, string> = { none: 'Not used', timbre: 'Only the sound of the voices', lipsync: 'Lips follow the finished dialogue' };
+const nearly = (u: { used: number; free: number }) => u.used > u.free * 0.8;
+
+/** The preview voice of each person, and what a video model may get of them. */
 export function VoiceCast() {
-  const { id, data, say, can, change } = useSession(), [list, setList] = useState<ProviderInfo[]>([]), people = data.library.filter(a => a.kind === 'character');
-  useEffect(() => { let on = true; api.providers(id).then(r => { if (on) setList(r.filter(p => p.kind === 'voice')); }, () => {}); return () => { on = false; }; }, [id]);
+  const { id, data, say, can, change, attempt, actor, run } = useSession(), [list, setList] = useState<ProviderInfo[]>([]), [busy, setBusy] = useState<string | null>(null), sound = useRef<HTMLAudioElement | null>(null), people = data.library.filter(a => a.kind === 'character');
+  const load = () => api.providers(id).then(r => setList(r.filter(p => p.kind === 'voice')), () => {});
+  useEffect(() => { void load(); window.addEventListener('voices-made', load); return () => { window.removeEventListener('voices-made', load); sound.current?.pause(); }; }, [id]);
   if (!people.length || !list.length) return null;
-  const key = (p: string, v: string) => `${p}/${v}`;
+  const key = (p: string, v: string) => `${p}/${v}`, use = data.project.previewAudio ?? 'none', better = list.some(p => p.type !== 'windows');
+  const hear = async (a: Asset) => {
+    setBusy(a.id); sound.current?.pause();
+    const r = await attempt(() => api.tryVoice(id, actor, '', '', a.id));
+    setBusy(null);
+    if (r) { sound.current = new Audio(mediaUrl(id, r.file)); void sound.current.play().catch(() => {}); void load(); }
+  };
   return (
     <details className="layer"><summary><b>{say('Preview voices')}</b><span>{people.length}</span></summary>
-      <p className="muted">{say('Preview dialogue, only for judging rhythm. Never part of a take.')}</p>
+      <p className="muted">{say('Preview dialogue, for judging rhythm.')}</p>
+      {list.map(p => p.lacks ? <p key={p.id} className="warn">{say('{name} is not ready yet: its key is missing. Ask your agent, or see docs/VOICES.md.', { name: p.name })}</p> : p.usage && <p key={p.id} className={nearly(p.usage) ? 'warn' : 'muted'}>{say('{name}: {used} of {free} free characters used this month, counted here', { name: p.name, used: p.usage.used.toLocaleString('en-US'), free: p.usage.free.toLocaleString('en-US') })}</p>)}
+      {!better && <p className="muted">{say('Only the voices of Windows are here. Google and Azure offer better ones, free up to a monthly amount. Ask your agent to help you set one up.')}</p>}
       {people.map(a => (
-        <label key={a.id} className="field"><span>{a.name}</span>
-          <select disabled={!can('edit', { layer: 'styling' })} value={a.voice ? key(a.voice.provider ?? list[0].id, a.voice.voice) : ''} onChange={e => { const [provider, ...v] = e.target.value.split('/'); const { voice: _old, ...rest } = a; change({ op: 'asset', asset: v.length ? { ...rest, voice: { provider, voice: v.join('/') } } : rest }); }}>
+        <div key={a.id} className="field cast"><span>{a.name}</span>
+          <select aria-label={a.name} disabled={!can('edit', { layer: 'styling' })} value={a.voice?.voice ? key(a.voice.provider ?? list[0].id, a.voice.voice) : ''} onChange={e => { const [provider, ...v] = e.target.value.split('/'), { voice: old, ...rest } = a, sample = old?.sample ? { sample: old.sample } : {}; change({ op: 'asset', asset: v.length ? { ...rest, voice: { provider, voice: v.join('/'), ...(old?.rate ? { rate: old.rate } : {}), ...sample } } : old?.sample ? { ...rest, voice: { voice: '', ...sample } } : rest }); }}>
             <option value="">{say('any voice')}</option>
-            {list.map(p => <optgroup key={p.id} label={p.name}>{(p.voices ?? []).map(v => <option key={v} value={key(p.id, v)}>{v}</option>)}</optgroup>)}
-          </select></label>
+            {list.flatMap(p => [...new Set((p.voices ?? []).map(v => p.languages?.[v] ?? ''))].map(l => <optgroup key={`${p.id} ${l}`} label={`${p.name}${l ? ` · ${LANGUAGE[l] ?? l}` : ''}`}>{(p.voices ?? []).filter(v => (p.languages?.[v] ?? '') === l).map(v => <option key={v} value={key(p.id, v)}>{p.about?.[v] ? `${v.replace(/^[a-z]{2,3}-[A-Z]{2}-(Chirp3-HD-)?/, '').replace(/Neural$/, '')} · ${p.about[v]}` : v}</option>)}</optgroup>))}
+          </select>
+          <button disabled={busy !== null} onClick={() => hear(a)} aria-label={say('Hear {name}', { name: a.name })}>{busy === a.id ? '…' : say('Hear it')}</button></div>
       ))}
+      <label className="field"><span>{say('For the video model')}</span><select value={use} disabled={!can('manage')} onChange={e => run({ type: 'film', set: { previewAudio: e.target.value as PreviewAudio } }, true)}>{USES.map(u => <option key={u} value={u}>{say(USE_NAME[u])}</option>)}</select></label>
+      <p className="muted">{say(TERMS)}</p>
     </details>
   );
 }
@@ -82,7 +99,7 @@ export function VoiceBar({ on, set, v, shots }: { on: boolean; set: (on: boolean
   const warnings = (v.voices?.warnings ?? []).filter(w => !shots || shots.some(id => w.startsWith(`${id}:`)));
   return (
     <div className="voicebar">
-      <button aria-pressed={on} onClick={() => set(!on)} title={say('Preview dialogue, only for judging rhythm. Never part of a take.')}>{say('Preview voices')}</button>
+      <button aria-pressed={on} onClick={() => set(!on)} title={say('Preview dialogue, for judging rhythm.')}>{say('Preview voices')}</button>
       {v.missing > 0 && <button disabled={v.busy} onClick={v.make}>{v.busy ? say('Recording…') : say(v.voices?.paid ? 'Record {n} missing lines with {name}, paid' : 'Record {n} missing lines', { n: v.missing, name: v.voices?.provider ?? '' })}</button>}
       {warnings.length > 0 ? <details><summary className="warn">{say('{n} timing problems', { n: warnings.length })}</summary>{warnings.map(w => <p key={w} className="warn">{w}</p>)}</details> : v.voices && <span className="muted">{say('The lines fit their shots.')}</span>}
     </div>

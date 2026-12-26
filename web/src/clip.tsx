@@ -12,16 +12,21 @@ import { fingerprintAll } from '../../core/fingerprint.ts';
 import { buildPrompt, shouldShow } from '../../core/prompt.ts';
 import { api, mediaUrl } from './api.ts';
 import type { PrevisVersion } from '../../server/store.ts';
-import { cutTogether, pieceOf, Reels, wholeTake, type Piece, type Reel } from './reels.tsx';
-import { letterOf, seconds, spot, useSession, useUnder, type Source } from './session.ts';
+import { cutTogether, pieceOf, wholeTake, type Piece } from '../../core/edit.ts';
+import { Reels, type Reel } from './reels.tsx';
+import { previsAt, versionIn, versionsOf } from '../../core/versions.ts';
+import { previsName, SetHints, VersionBar, versionLine, VersionPicker, VersionShots } from './versions.tsx';
+import { letterOf, seconds, spot, useSession, useUnder, type Other, type Source } from './session.ts';
 import { Cancel, Pins, TextEditor, when } from './bits.tsx';
 import { Frame } from './pictures.tsx';
 import { cover, layersIn, stateName, whyAside, takeName } from './scene.tsx';
+import { SaveButton } from './save.tsx';
 import { Marker } from './talk.tsx';
 import { CutTable, Previs3D } from './views.tsx';
 
 export function ClipView({ clip }: { clip: Clip }) {
-  const { chosen, data } = useSession(), still = data.project.kind === 'still';
+  const { chosen, data, other, source } = useSession(), still = data.project.kind === 'still';
+  if (versionIn(source) !== null) return <div className="clipview"><Strip open={clip} /><div className="work"><Player clip={clip} />{other && <VersionShots clip={clip} other={other} />}</div></div>;
   return (
     <div className={`clipview ${chosen ? 'one' : ''}`}>
       <Strip open={clip} />
@@ -48,47 +53,56 @@ function Strip({ open }: { open: Clip }) {
 // ---------- The player ----------
 
 /** What lies behind the progress bar: shots, where people speak, and the notes on what is in the picture. `beside` = what stands next to it, whose notes show too. */
-export function Cells({ clip, pieces, total, beside }: { clip: Clip; pieces: Piece[]; total: number; beside?: string | null }) {
-  const { data, chosen, say } = useSession(), lines = useMemo(() => placeLines(data.scene).lines, [data.scene]), takes = new Map(data.takes.map(t => [t.file, t.id]));
-  const notes = data.comments.filter(c => !c.resolvedBy && clip.segment.shots.includes(c.shot));
+export function Cells({ clip, pieces, total, beside, main = null, others = {} }: { clip: Clip; pieces: Piece[]; total: number; beside?: string | null; /** What the pieces without a take are: the previs in use, or another version. */ main?: string | null; others?: Record<string, Other> }) {
+  const { data, chosen, say } = useSession(), drawn = main ? others[main]?.scene ?? data.scene : data.scene, lines = useMemo(() => placeLines(drawn).lines, [drawn]), takes = new Map(data.takes.map(t => [t.file, t.id]));
+  const notes = data.comments.filter(c => !c.resolvedBy), told = [...Object.values(clip.told.shots).flat(), ...clip.others.flatMap(o => o.told)].filter(x => !x.whole);
+  /** The time a note on the first frame of a shot has: in its take, in the scene, or in another version. */
+  const start = (on: string | null, shot: string, own: number) => { const o = on === null ? undefined : others[on]; return o ? o.t0 + (o.scene.shots.find(s => s.id === shot)?.t0 ?? 0) : on === null || !data.takes.some(t => t.id === on) ? data.scene.shots.find(s => s.id === shot)?.t0 ?? own : cutOf(data.takes.find(t => t.id === on), shot)?.in ?? 0; };
   let at = 0;
   return <>{pieces.map((p, i) => {
     const from = at, n = p.out - p.in, pc = (x: number) => `${Math.min(100, Math.max(0, (x / n) * 100))}%`, take = p.file ? takes.get(p.file) : undefined;
     at += n;
-    const on = take ?? null, second = beside !== undefined && beside !== on ? beside : undefined, start = second ? cutOf(data.takes.find(t => t.id === second), p.shot ?? '')?.in ?? 0 : p.t0;
+    const on = take ?? main, second = beside !== undefined && beside !== on ? beside : undefined;
     const here = notes.flatMap(c => {
-      if (noteOn(c) === second && c.shot === p.shot) return [{ c, at: c.t - start }];
-      if (noteOn(c) !== on) return [];
-      return c.take ? (c.t >= p.in && c.t < p.out ? [{ c, at: c.t - p.in }] : []) : c.shot === p.shot ? [{ c, at: c.t - p.t0 }] : [];
+      const about = noteOn(c, clip.version);
+      if (about !== on && about !== second) return [];
+      if (about === on && c.take) return c.t >= p.in && c.t < p.out ? [{ c, at: c.t - p.in }] : [];
+      return p.shot && c.shot === p.shot ? [{ c, at: c.t - start(about, p.shot, p.t0) }] : [];
     });
     return (
       <span key={i} className={`${p.shot ? '' : 'spare'} ${p.shot && p.shot === chosen?.id ? 'on' : ''}`} style={{ left: `${(from / total) * 100}%`, width: `calc(${(n / total) * 100}% - 2px)` }}>
         {p.shot && letterOf(clip, p.shot)}
         {lines.filter(l => l.shot === p.shot).map(l => <u key={l.i} style={{ left: pc(l.start - p.t0), right: `calc(100% - ${pc(l.end - p.t0)})` }} />)}
         {here.map(({ c, at }) => <em key={c.id} style={{ left: `min(calc(100% - 10px), ${pc(at)})` }} title={`${c.by.kind === 'agent' ? 'QC' : say(c.by.name)}: ${c.text}`} />)}
-        {p.shot && (clip.told.shots[p.shot] ?? []).filter(x => noteOn(x) === on || noteOn(x) === second).map(x => <em key={x.id} style={{ left: `min(calc(100% - 10px), ${pc((x.t ?? p.t0) - p.t0)})` }} title={`${say(x.by.name)}: ${x.text}`} />)}
+        {p.shot && told.filter(x => x.shot === p.shot && [on, second].includes(noteOn(x, clip.version))).map(x => <em key={x.id} style={{ left: `min(calc(100% - 10px), ${pc(x.t === null ? 0 : x.t - start(x.take ? null : noteOn(x, clip.version), p.shot!, p.t0))})` }} title={`${say(x.by.name)}: ${x.text}`} />)}
       </span>
     );
   })}</>;
 }
 
 function Player({ clip }: { clip: Clip }) {
-  const s = useSession(), { data, states, source, setSource, say, pair: [left, right], versions, compare, chosen } = s, still = data.project.kind === 'still', [checking, setChecking] = useState(false);
+  const s = useSession(), { data, states, source, setSource, say, pair: [left, right], versions, compare, chosen, other, others: pairs } = s, still = data.project.kind === 'still', [checking, setChecking] = useState(false);
   const swapped = Object.keys(clip.swapped).length > 0, takes = clip.takes.filter(g => g.take.file), take = clip.takes.find(g => g.take.id === source) ?? null, flat = !has3D(data.scene);
   // Back from the previs, the button brings the take that was looked at last.
   const [last, setLast] = useState<string | null>(null);
   useEffect(() => { if (take) setLast(take.take.id); }, [take?.take.id]);
   const near = take ?? takes.find(g => g.take.id === last) ?? takes.find(g => g.take === clip.shown) ?? takes[0], full = (g: Generation) => `${takeName(clip, g.take.id, say)}${clip.chosen && clip.main === g.take ? ` · ${say('main')}` : g.take.void ? ` · ${say('put aside')}` : ''}${countNotes(clip, g.take.id) ? ` · ${say('{n} notes', { n: countNotes(clip, g.take.id) })}` : ''}`;
-  const name = (x: string) => (x === 'previs' ? say('Previs') : takeName(clip, x, say));
+  const name = (x: string) => (x === 'previs' || versionIn(x) !== null ? previsName(clip, x, say) : takeName(clip, x, say)), listed = versionsOf(data, clip.segment.id);
   // Earlier states of the previs, and the scenes they are drawn from.
   const [olds, setOlds] = useState<PrevisVersion[]>([]), [scenes, setScenes] = useState<Record<string, Scene>>({}), scene = data.scene.id, asking = source === 'side' || !takes.length;
   useEffect(() => { if (!asking) return; let on = true; api.versions(s.id, scene).then(l => { if (on) setOlds(l); }, () => {}); return () => { on = false; }; }, [s.id, scene, data.scene.rev, asking]);
-  const early = olds.filter(v => v.clips.includes(clip.segment.id)), needed = source === 'side' ? [left, right].flatMap(x => (x.startsWith('previs@') && !scenes[x.slice(7)] ? [x.slice(7)] : [])) : [];
+  // What a version was made from is in the list of versions already.
+  const early = olds.filter(v => v.clips.includes(clip.segment.id) && !listed.some(x => x.instruction === v.id)), needed = source === 'side' ? [left, right].flatMap(x => (x.startsWith('previs@') && !scenes[x.slice(7)] ? [x.slice(7)] : [])) : [];
   useEffect(() => { for (const v of needed) api.before(s.id, scene, v).then(c => { if (c) setScenes(all => ({ ...all, [v]: { ...(c as SceneContent), id: scene, rev: 0 } })); }, () => {}); }, [needed.join()]);
   const earlier = (v: PrevisVersion) => `${say('Previs until {time}', { time: when(v.time) })}${v.why ? ` · ${v.why.length > 40 ? `${v.why.slice(0, 40)}…` : v.why}` : ''}`;
   /** One side: the whole clip, or only the chosen shot of it. */
   const reel = (x: string): Reel => {
     const t = clip.takes.find(g => g.take.id === x)?.take ?? null, list = chosen ? [chosen] : clip.shots;
+    if (versionIn(x) !== null) {
+      const was = pairs[x], only = chosen && was?.scene.shots.find(y => y.id === chosen.id);
+      let at = clip.t0;
+      return { label: name(x), scene: was?.scene, pieces: !was ? [] : (only ? [only] : was.scene.shots).map(q => { const p = pieceOf(was.scene, q, 'previs')!, t0 = data.scene.shots.find(y => y.id === q.id)?.t0 ?? at; at = t0 + q.t1 - q.t0; return { ...p, t0 }; }) };
+    }
     if (x.startsWith('previs@')) {
       const was = scenes[x.slice(7)];
       return { label: say('Previs'), scene: was, pieces: !was ? [] : list.flatMap(q => { const o = was.shots.find(y => y.id === q.id), p = o && pieceOf(was, o, 'previs'); return p ? [{ ...p, t0: q.t0 }] : []; }) };
@@ -96,25 +110,28 @@ function Player({ clip }: { clip: Clip }) {
     return { label: name(x), pieces: x === 'previs' ? list.map(q => pieceOf(data.scene, q, 'previs')!) : list.flatMap(q => pieceOf(data.scene, q, t) ?? []) };
   };
   /** Who stands next to whom. */
-  const picker = (side: 0 | 1) => <select value={side ? right : left} aria-label={say(side ? 'Right' : 'Left')} onChange={e => compare(chosen?.id ?? null, side ? left : e.target.value, side ? e.target.value : right)}><option value="previs">{say(early.length ? 'Previs as it is now' : 'Previs')}</option>{early.map(v => <option key={v.id} value={`previs@${v.id}`}>{earlier(v)}</option>)}{[...takes].reverse().map(g => <option key={g.take.id} value={g.take.id}>{full(g)}</option>)}</select>;
+  const picker = (side: 0 | 1) => <select value={side ? right : left} aria-label={say(side ? 'Right' : 'Left')} onChange={e => compare(chosen?.id ?? null, side ? left : e.target.value, side ? e.target.value : right)}><option value="previs">{listed.length > 1 ? versionLine(listed.find(v => v.current)!, say) : say(early.length ? 'Previs as it is now' : 'Previs')}</option>{[...listed].reverse().filter(v => !v.current).map(v => <option key={v.n} value={previsAt(v.n)}>{versionLine(v, say)}</option>)}{early.map(v => <option key={v.id} value={`previs@${v.id}`}>{earlier(v)}</option>)}{[...takes].reverse().map(g => <option key={g.take.id} value={g.take.id}>{full(g)}</option>)}</select>;
   const reels: Reel[] = source === 'side' ? [{ ...reel(left), head: picker(0) }, { ...reel(right), head: picker(1) }]
+    : versionIn(source) !== null ? [{ label: '', scene: other?.scene, pieces: other ? other.scene.shots.map(q => pieceOf(other.scene, q, 'previs')!) : [] }]
     : [{ label: '', pieces: take ? wholeTake(data, take.take) : source === 'picked' ? cutTogether(data, clip.shots, roughCut(data, states)) : clip.shots.map(q => pieceOf(data.scene, q, 'previs')!) }];
   const total = Math.max(0.01, ...reels.map(r => r.pieces.reduce((n, p) => n + p.out - p.in, 0)));
+  const side = source === 'side', save = <SaveButton now={{ scene, segment: clip.segment.id, ...(side ? { source: left, beside: right, ...(chosen ? { shot: chosen.id } : {}) } : { source: take ? take.take.id : source === 'picked' || versionIn(source) !== null ? source : 'previs' }) }} title={`${side && chosen ? chosen.id : clip.segment.id} · ${side ? say('Side by side') : take ? takeName(clip, take.take.id, say) : source === 'picked' ? say('As picked') : previsName(clip, source, say)}`} />;
   return (
     <div className="player">
       <div className="cliphead"><h2>{clip.segment.id}{clip.segment.name && ` · ${clip.segment.name}`}</h2>
         <div className="seg">
-          <button aria-pressed={source === 'previs'} onClick={() => setSource('previs')}>{say('Previs')}</button>
+          <button aria-pressed={source === 'previs' || versionIn(source) !== null} onClick={() => setSource('previs')}>{previsName(clip, versionIn(source) !== null ? source : null, say)}</button><VersionPicker clip={clip} />
           {near && <button aria-pressed={!!take} className={near.take.void ? 'void' : ''} onClick={() => setSource(near.take.id)}>{takeName(clip, near.take.id, say)}</button>}
           {takes.length > 1 && <select className={`arrow ${take ? 'on' : ''}`} aria-label={say('Takes')} title={say('{n} takes', { n: takes.length })} value={near!.take.id} onChange={e => setSource(e.target.value)}>{[...takes].reverse().map(g => <option key={g.take.id} value={g.take.id}>{full(g)}</option>)}</select>}
           {swapped && <button aria-pressed={source === 'picked'} onClick={() => setSource('picked')}>{say('As picked')}</button>}
-          {takes.length + early.length > 0 && <button aria-pressed={source === 'side'} onClick={() => (takes.length ? setSource('side') : compare(chosen?.id ?? null, `previs@${early[0].id}`, 'previs'))}>{say('Side by side')}</button>}
+          {takes.length + early.length + listed.length > 1 && <button aria-pressed={source === 'side'} onClick={() => (versionIn(source) !== null ? compare(null, source, 'previs') : takes.length && source !== 'previs' ? setSource('side') : listed.length > 1 ? compare(chosen?.id ?? null, previsAt(listed.findLast(v => !v.current)!.n), 'previs') : takes.length ? setSource('side') : compare(chosen?.id ?? null, `previs@${early[0].id}`, 'previs'))}>{say('Side by side')}</button>}
         </div>
       </div>
-      {source === 'previs' && !flat ? <Previs3D clip={clip} />
-        : <Reels reels={reels} overlay={source === 'side' ? undefined : <><Pins on={shot => versions(shot)[0]} /><Marker /></>} voices={!take && source !== 'side'}
-          bar={<Cells clip={clip} pieces={reels[0].pieces} total={total} beside={source !== 'side' || right.startsWith('previs@') ? undefined : right === 'previs' ? null : right} />}
+      {source === 'previs' && !flat ? <Previs3D clip={clip} save={save} />
+        : <Reels reels={reels} save={save} overlay={source === 'side' ? undefined : <><Pins on={shot => versions(shot)[0]} /><Marker /></>} voices={!take && !other && source !== 'side'}
+          bar={<Cells clip={clip} pieces={reels[0].pieces} total={total} main={side && versionIn(left) !== null ? left : versionIn(source) !== null ? source : null} others={pairs} beside={source !== 'side' || right.startsWith('previs@') ? undefined : right === 'previs' ? null : right} />}
           tools={take && !checking && <Verdict clip={clip} g={take} />} />}
+      {!take && source !== 'side' && source !== 'picked' && !still && <><VersionBar clip={clip} /><SetHints clip={clip} /></>}
       {take && !still && !checking && <TakeLine clip={clip} g={take} check={() => setChecking(true)} />}
       {take && checking && <CutTable key={take.take.id} take={take.take} spot={() => (spot.file === take.take.file ? spot.time : 0)} onDone={() => setChecking(false)} />}
     </div>
@@ -155,13 +172,13 @@ function TakeLine({ clip, g, check }: { clip: Clip; g: Generation; check: () => 
   const { say, can, run, data, states } = useSession(), t = g.take, [aside, setAside] = useState(false), [why, setWhy] = useState(''), signed = clip.segment.shots.some(id => states[id].entry.take === t.id && states[id].entry.signedBy), planned = useMemo(() => Object.entries(shouldShow(data, g.shots)).filter(([, p]) => p.length), [data.scene, t]);
   return (
     <div className="takeline">
-      <small className="muted">{[t.model ?? say('model not recorded'), t.via, t.cost ? `${t.cost} ${data.project.currency}` : null, t.duration ? seconds(t.duration) : null, t.time ? when(t.time) : null, t.patches && clip.takes.some(x => x.take.id === t.patches) ? say('repairs {take}', { take: takeName(clip, t.patches, say) }) : null].filter(Boolean).join(' · ')}</small>
+      <small className="muted">{[t.model ?? say('model not recorded'), t.via, t.cost ? `${t.cost} ${data.project.currency}` : null, t.duration ? seconds(t.duration) : null, t.time ? when(t.time) : null, clip.others.length ? say('from previs v{n}', { n: t.previs ?? 1 }) : null, t.patches && clip.takes.some(x => x.take.id === t.patches) ? say('repairs {take}', { take: takeName(clip, t.patches, say) }) : null].filter(Boolean).join(' · ')}</small>
       <span className="space" />
       <details className="menu"><summary>{say('More')}</summary><div>
         {can('review') && <button onClick={check} title={say('Optional. Exact cuts are a job for the editor, later.')}>{say('Check cuts')}</button>}
         {(can('review') || can('sign')) && !t.void && !signed && <button onClick={e => { setAside(true); e.currentTarget.closest('details')!.open = false; }}>{say('Put aside')}</button>}
         {planned.length > 0 && <details><summary>{say('Who should be in it')}</summary>{planned.map(([id, people]) => <small key={id}>{id}: {people.join(', ')}</small>)}</details>}
-        <small className="muted">{t.id}{t.note && <><br />{t.note}</>}</small>
+        <small className="muted">{t.id}{t.audio && <><br />{say(t.audio.use === 'timbre' ? 'Made with samples of these voices' : 'Made with the finished preview dialogue')}: {t.audio.voices.join('; ')}</>}{t.note && <><br />{t.note}</>}</small>
       </div></details>
       {aside && <form className="row" onSubmit={async e => { e.preventDefault(); if (why.trim() && (await run({ type: 'void', take: t.id, note: why }))) { setAside(false); setWhy(''); } }}>
         <input autoFocus value={why} aria-label={say('Why?')} placeholder={say('Why? So nobody tries it again for the same reason')} onChange={e => setWhy(e.target.value)} /><button className="main" disabled={!why.trim()}>{say('Put aside')}</button><Cancel onClick={() => setAside(false)} /></form>}
@@ -185,7 +202,7 @@ function Directions({ clip }: { clip: Clip }) {
       {chosen && <section>{head(say('Only in {shot}', { shot: chosen.id }), 'shot')}<p>{chosen.desc}</p>{writing === 'shot' ? editors(own, (layer, text) => change({ op: 'shot.notes', shot: chosen.id, layer, text })) : written(own)}</section>}
       <section>{head(say('For the whole clip'), 'clip')}
         {writing === 'clip' ? editors(notes, (layer, text) => change({ op: 'segment.notes', segment: clip.segment.id, layer, text })) : Object.keys(notes).length ? written(notes) : <p className="muted">{say('Nothing written for the whole clip yet. What holds for every shot belongs here, once.')}</p>}</section>
-      {lines.length > 0 && <section><h3>{say('Dialogue')}</h3>{lines.map(({ q, l, i }) => <p key={`${q.id} ${i}`} className="line"><small>{letterOf(clip, q.id)}</small> <b>{name(l.who)}</b> {l.text}</p>)}</section>}
+      {lines.length > 0 && <section><h3>{say('Dialogue')}</h3>{lines.map(({ q, l, i }) => <p key={`${q.id} ${i}`} className="line"><small>{letterOf(clip, q.id)}</small> <b>{name(l.who)}{l.vo && ' (V.O.)'}</b> {l.text}</p>)}</section>}
       {!chosen && clip.shots.some(q => q.desc) && <details><summary>{say('What happens, shot by shot')}</summary>{clip.shots.map(q => <p key={q.id} className="line"><small>{letterOf(clip, q.id)}</small> {q.desc}</p>)}</details>}
       {built.refs.length > 0 && <details><summary>{say('References')} ({built.refs.length})</summary><div className="refs">{built.refs.map(r => <img key={r.file} src={mediaUrl(id, r.file)} alt={r.use} title={r.use} loading="lazy" />)}</div></details>}
       <details><summary>{say(take?.prompt ? 'The prompt this take was made with' : 'Full prompt, as it stands now')}</summary><pre>{take?.prompt ?? built.text}</pre><button className="quiet" onClick={() => navigator.clipboard.writeText(take?.prompt ?? built.text).then(() => tell(say('Copied')))}>{say('Copy')}</button></details>

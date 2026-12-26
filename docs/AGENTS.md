@@ -32,7 +32,7 @@ Shots are `draft` (no take yet), `stale` (something changed since the take was m
 
 A comment is a note between people. It never goes into a prompt. What the model has to know belongs in `desc`, `notes`, `lines` or a `setting`.
 
-**Every note belongs to one version:** to a take, or to the previs. The page shows it only there. `on` in `get_instructions`, `get_scene` and `get_shot` says which. A mistake in take 1 is not a mistake in take 2, so check before you carry a note over, and name the take when you write one yourself.
+**Every note belongs to one version:** to a take, or to a version of the previs. The page shows it only there. `on` in `get_instructions`, `get_scene` and `get_shot` says which. A mistake in take 1 is not a mistake in take 2, so check before you carry a note over, and name the take when you write one yourself.
 
 ## When somebody gives you work
 
@@ -59,9 +59,11 @@ A finished clip cannot be edited, so a note on a take is about the next one. Fin
 
 Answer with what you found and how you would fix it. Do small corrections of words right away. Before you rebuild the staging or the camera because of a note on a take, say what you want to change and ask, unless the person told you to go ahead. Making the clip again is always a request of its own: `request_generation`, and nothing is spent before `accepted`. Several notes on one clip go into one new take, not one each.
 
-A note on the previs is simpler: change the previs, and say which takes are out of date because of it. The page keeps the earlier previs, so the person can put both side by side.
+A note on the previs is simpler: change the previs, and say which takes are out of date because of it. When you answer `done`, the clips you changed get their next version by themselves, and the one before is kept: the person can put both side by side (guide `assets`).
 
 The person then keeps it or takes it back. If they write more, the instruction is `waiting` again, with the conversation in it.
+
+**Every note gets its answer in the page, right after its work is done, one by one.** Also when you already talked about it in the chat: the person sees in the page what is still open, and so does the next agent. Read notes with `get_instructions`, not from the files of the project, so that nobody takes up the same one twice.
 
 Do what was asked and nothing beside it. If you see something else that is wrong, say so in the answer.
 
@@ -167,6 +169,17 @@ Everything that moves has keyframes: `[{"t": 0, "v": [0, 0, 0]}, {"t": 3, "v": [
 
 Walking is about 1.3 m/s, running 4 to 6. Move the path and play a matching clip, or the figure glides.
 
+### How fast the camera feels
+
+People judge a camera by how fast the **picture** moves. Metres per second do not say: the same push is quick between pillars and slow across a desert. `camera_speed` measures it, in percent of the picture's width per second, and sets it.
+
+- "A bit slower": `do: "set"`, the shot, `factor: 0.85`. "As fast as shot A": `like: "A"`. Speeding up or braking: two or three `speeds`, like `[{"at": 0, "speed": 5}, {"at": 1, "speed": 14}]`.
+- `hold: "end"` keeps the last picture where it is, for a push that has to arrive somewhere. Otherwise the first picture stays.
+- When the way is too short for the speed, the tool says after how many seconds the camera would stand still. Make the shot shorter, give the camera a longer way, or let it go on in a straight line with `extend`. Then look for walls.
+- Shots that are cut against each other should not differ much unless it is meant. `do: "read"` gives all of them at once. Report the numbers before and after, so that the next note can be answered with a number.
+
+It is kept as `pace` in the camera, a few points over the keys. The person can pull the same points in the page, under "Adjust by hand". For one even move, set both keys of `pos` to where the shot begins and ends, and leave the rest to the pace.
+
 ### Every change
 
 `change` takes a list. These run in order; later ones may use what earlier ones made.
@@ -206,10 +219,11 @@ Props, animals, vehicles and everything else that needs a design are assets too,
 ```
 
 - `environment` with `place` ties the scene to a place from the library. Without it the description of the place does not reach the prompt.
+- Outdoors give `environment` a `sky`: `{"top": "#5b7fa6", "horizon": "#d9c9a8"}`. Without `horizon` it takes the colour of the fog, and the ground runs into the sky without an edge. Metal and glass mirror it, so it helps indoors too.
 - **Shapes**: `plane` (`size` [w, d], lies flat), `disc` (`radius`), any solid (`box` with `size` [w, h, d], `cylinder` with `radius` and `height`, `sphere` with `radius`, and six more in guide `models`), `group` (`parts`: up to 400 solids placed relative to the group) and `model` (`file` from `add_file`, `size` it is scaled to fit into, standing on `pos`).
-- **Materials**: a colour like `#8d8f92`; a finish with a colour: `glow:#ffcc66` for something that shines by itself (a sign, a screen, fire), `metal:`, `gloss:`, `glass:` (see-through), `cloth:`, `wood:`, `planks:`, `plaster:`, `concrete:`, `tiles:`, `grass:`; or a built-in one: `brick`, `cobble`, `wood`, `planks`, `plaster`, `concrete`, `tiles`, `grass`, `metal`, `puddle`. Textures keep their real size; `repeat` [x, y] tiles them that often instead.
+- **Materials**: a colour like `#8d8f92`; a finish with a colour: `glow:#ffcc66` for something that shines by itself (a sign, a screen, fire), `metal:`, `gloss:`, `glass:` (see-through), `cloth:`, `mist:` (soft and see-through at its edges: many overlapping `blob`s or `sphere`s of it are fog, smoke or dust), `wood:`, `planks:`, `plaster:`, `concrete:`, `tiles:`, `grass:`; or a built-in one: `brick`, `cobble`, `wood`, `planks`, `plaster`, `concrete`, `tiles`, `grass`, `metal`, `puddle`. Textures keep their real size; `repeat` [x, y] tiles them that often instead.
 - `rot` turns around [x, y, z].
-- **Lights**: `sky` (from everywhere), `sun` (`pos`, `target`), `point` (`pos`, `distance`, `decay`), `spot` (`pos`, `target`, `angle`), `beam` (a visible ray `from` one character or prop `to` another, with `height`, `width` and `visible: [t0, t1]`). Every scene needs a `sky` or it is black. Keep it bright enough to read the previs, also at night. Lights are only for the picture: say in `notes` on the `lighting` layer what the light should be like, or the prompt knows nothing of it. `level` keyframes change a light over time: 1 is its full `intensity`, 0 is off. A `beam` has no `level`.
+- **Lights**: `sky` (from everywhere), `sun` (`pos`, `target`; `disc`: how many degrees wide it stands in the sky, 0.5 is ours, only with an `environment.sky`; `area`: how many metres around `target` it throws shadows, for big sets), `point` (`pos`, `distance`, `decay`), `spot` (`pos`, `target`, `angle`), `beam` (a visible ray `from` one character or prop `to` another, with `height`, `width` and `visible: [t0, t1]`). Every scene needs a `sky` or it is black. Keep it bright enough to read the previs, also at night. Lights are only for the picture: say in `notes` on the `lighting` layer what the light should be like, or the prompt knows nothing of it. `level` keyframes change a light over time: 1 is its full `intensity`, 0 is off. A `beam` has no `level`.
 - Set pieces stand still. Props can fall once: `"fall": {"t0": 2, "dur": 0.5, "pos": [...], "rot": [...]}`. Anything that moves on its own, such as a car, a bird or a door, is a character with `rig: "object"` and `body` (a list of parts) or `model`.
 
 Block the scene with simple shapes first and get places, sizes and cameras right. Then give the things the film is about a proper model: read guide `models`. If you are a flagship model, do that without being asked.
@@ -289,6 +303,11 @@ Shots follow each other without overlapping. **Segments** hold whole shots in st
 
 `lines` go into the prompt with the speaker's name, so do not repeat them in `desc`. A line starts right after the one before it; give it `t` (scene time) to place it yourself. The previs is played with stand-in voices, so everybody can hear whether a line fits its shot: `get_voices` lists the lines with their timing problems, `record_voices` records what is missing. Give a person a voice with `voice` in their `asset`, for example `{"voice": "Microsoft Zira Desktop"}`. Computer voices speak slower than actors: a small overrun is a hint, not a mistake.
 
+- **Tone.** `"tone": "whispering"` on a line, in a word or two of the language of the line. It goes into the prompt, and to the voice if that can do it: `get_voices` lists `tones` per voice, and those exact words work best.
+- **Which voice.** Choose by age, manner and language, not by the first name in the list. `try_voice` makes a sample; offer two or three for a leading part and let the person choose by ear.
+- **Only Windows speech there?** Say once that Google and Azure have natural voices with a free monthly amount, and offer to go through `docs/VOICES.md`. The person makes the key and puts it into an environment variable. Never ask for a key in the chat, and do not read one.
+- **The free amount.** Film Set counts the characters. When `usage` comes near `free`, say so. Past it only a person who may spend can record, in the page.
+
 **Changing what is there**
 
 ```json
@@ -318,6 +337,10 @@ Two more: `{"op": "scene", "content": {...}}` replaces the **whole scene** with 
 ### Checking
 
 `look` draws one picture from the middle of each shot. That hides a lot: for anything that moves, ask for the beginning and the end too, with `at`. `look` with `view: "top"` shows the plan with the camera in it; `around: [x, z, radius]` keeps far-away things from making the room small. Look for: feet on the ground, nobody inside a wall or a table, faces towards the camera when they should be, the thing the shot is about inside the frame and large enough, hands on what they touch, the same side of the line in shots that cut together, and a figure that walks where it is looking.
+
+**What a previs is for.** It settles framing, proportions, rhythm, the direction of movement, and who is where. Faces, cloth and materials need no detail here: the design pictures and the prompt say those. Put the work into the camera and the timing, and into sizes that match the design.
+
+To put versions side by side for the person, use `compare` (see "Showing people what to choose from").
 
 If a shot shows nothing, the camera is usually inside something or looks the wrong way. Check with the top view.
 
@@ -381,9 +404,12 @@ The built-in figure (`rig: "mannequin"`) walks, sits and holds things, which a m
 - `attach`: `face` (eyes, brows and a mouth. Use it whenever a face matters), `hair` (short hair), `long-hair` (hair over the shoulders), `bob` (hair to the chin), `bun` (hair in a bun), `ponytail` (a low ponytail), `braid` (one braid down the back), `beard` (a full beard), `moustache` (a moustache), `glasses` (glasses), `sunglasses` (dark glasses), `eyes` (glowing eyes), `cap` (a cap with a peak), `peaked-cap` (an officer's cap), `fedora` (a hat with a brim), `beanie` (a knitted cap), `chef-hat` (a tall white hat), `helmet` (a helmet), `hood` (a hood), `jacket` (an open jacket with lapels), `coat` (a coat to the knees), `puffer` (a quilted jacket), `cloak` (a cloak), `collar` (a high closed collar), `tie` (a shirt front and a tie), `apron` (an apron), `scarf` (a scarf), `belt` (a belt), `gown` (a dress to the shins), `skirt` (a skirt to the knees), `long-skirt` (a skirt to the ankles), `boots` (high boots), `bag` (a bag across the body), `backpack` (a backpack), `tail` (a furry tail that moves), `slim` (a slim build), `heavy` (a heavy build), `no-hand-r` (leaves out the `r` hand, so that a thing held there can be a hand of your own), `no-hand-l` (the same for the `l` hand).
 - `colors`: `body` (clothes, unless something below says otherwise), `torso` (chest), `arm` (sleeves), `legs` (trousers), `shoes` (shoes), `head` (skin of head and hands; with `face` it is the hair instead when the two differ), `face` (skin), `hair` (hair, brows and beard), `shirt` (what shows under a jacket), `tie` (tie), `hat` (anything on the head), `band` (the band of a hat, straps), `eyes` (glowing eyes), `tail` (tail), `apron` (apron), `scarf` (scarf), `bag` (bag).
 
-What is still missing, a crown, armour, wings, a sword, you build as an object that sits on them: `held` with `"on": "head"`, `"chest"` or `"hips"`. The head is about 0.16 wide and 0.24 high, the chest 0.38 wide and 0.24 deep, for somebody 1.7 m tall. For a close-up of a hand doing something exact, take the figure's own hand away with `no-hand-r` and hold one you made.
+- **The fine figure.** Any of these makes a sculpted person with one body that bends, a real face, fingers that close around what they hold, and clothes with folds. Use it for everybody who is seen closer than from head to foot, and take `crowd` for the many behind them. It wears everything above except `tie`, `scarf`, `puffer`, `bag`, `backpack` and `tail`. `fine` (a sculpted body and face), `crowd` (the same with little detail, for the many in the back), `woman` (a woman's build), `old` (lines in the face), `waves` (long wavy hair), `curls` (short curly hair), `cropped` (hair cut close to the head), `short-beard` (a short beard), `goatee` (a beard around the mouth), `robe` (a full dress to the floor), `tunic` (a loose shirt over the hips), `open` (the jacket or coat stands open), `loose` (wide sleeves), `silk` (the cloth shines), `sleeveless` (bare arms), `short-sleeves` (sleeves to the middle of the upper arm), `rolled-sleeves` (sleeves rolled up to the elbow), `hanging-sleeves` (panels that hang from the arms to the ground), `low-neck` (a low neckline), `panel` (a long panel down the front of a dress), `torn` (a dress torn off at the knee), `short-trousers` (trousers to the calf), `buttons` (two rows of buttons), `wide-belt` (makes the belt wide), `jewels` (stones and a border on chest and belt), `sash` (a band across the chest), `shawl` (a cloth over one shoulder and around the hips), `cape` (a cape over one shoulder), `mantle` (a wide stiff collar over the shoulders), `veil` (a veil from the head to the ground), `epaulettes` (shoulder boards with a fringe), `breastplate` (a plate on chest and back), `bracers` (plates on the forearms), `armor` (plates from neck to foot), `visor` (a closed helmet with a dark face), `gloves` (gloves), `barefoot` (bare feet), `sandals` (sandals), `headband` (a band around the head), `headscarf` (a cloth around head and neck), `circlet` (a thin crown of leaves), `crown` (a broad crown), `goggles` (goggles pushed up on the forehead).
+- Colours only the fine figure uses: `trim` (borders, buttons, buckles, crowns), `cape` (cape and cloak), `sash`, `shawl`, `armor` (plates), `jewel` (stones), `iris` (the colour of the eyes), `gloves`, `panel` (the panel of a dress), `sleeves` (hanging sleeves), `skirt` (when it differs from the top), `veil`.
 
-If you work in this repository and a film needs more than that, improve the figure itself in `web/src/figure.ts`. Its joints have to stay where they are, because `core/evaluate.ts` calculates with them.
+What is still missing, wings, a sword, a mask, you build as an object that sits on them: `held` with `"on": "head"`, `"chest"` or `"hips"`. The head is about 0.16 wide and 0.24 high, the chest 0.38 wide and 0.24 deep, for somebody 1.7 m tall. For a close-up of a hand doing something exact, take the figure's own hand away with `no-hand-r` and hold one you made.
+
+If you work in this repository and a film needs more than that, improve the figure itself in `web/src/figure.ts` (simple) or `web/src/person.ts` (fine). Its joints have to stay where they are, because `core/evaluate.ts` calculates with them.
 
 A better model of the same thing changes no picture somebody has already chosen, but Film Set cannot know that and marks the clips it is in. Send the change with `wording: true` and say so in its note; the person can then clear them in one go.
 
@@ -480,7 +506,8 @@ Usually you make the clips, with a tool of your own: an MCP server of a video pl
 
 1. `read_playbook`: what this project has learned about models and prompts.
 2. `get_redo_plan`: pieces a model can make in one go. With `shots` it plans only those: that is how somebody asks for "only these shots again". `redo` are the shots that need it; the rest ride along and keep their old take. `tooLong` or `tooShort` means the division into segments has to change first. A piece out of the middle of a clip has to match the old take on both sides, in faces, light, movement and sound. When it probably will not, propose the whole clip again, with both costs, and let the person choose.
-3. `export_reference` with the shots of one piece. You get the previs, a sheet with one frame per shot, the prompt, and the reference files with their numbers. Look at the sheet. If something under `undecided` matters, ask its owner before anything is spent. `nothingWritten` lists the departments that said nothing about a shot: a model fills every gap by itself, so an empty one should be meant. `models` says which model takes the piece and what is too long for it.
+3. `export_reference` with the shots of one piece. You get the previs, its first and last frame, a sheet with one frame per shot, the prompt, and the reference files with their numbers; and in numbers `cuts`, `spare`, and for each shot the camera, how large people are in the picture and when each line is said. `openNotes` are notes nobody has answered yet: deal with them before money is spent. Look at the sheet. If something under `undecided` matters, ask its owner before anything is spent. `nothingWritten` lists the departments that said nothing about a shot: a model fills every gap by itself, so an empty one should be meant. `models` says which model takes the piece and what is too long for it. Some platforms only take whole seconds: export with `seconds`, so that previs and clip are equally long.
+   Say what the model may copy. A grey figure in a black shirt has been drawn as a guard's uniform before. `{"op": "copy", "marks": {"window": "exact", "guard": "place"}}` writes it into the prompt: `exact` = shape and proportions as in the previs, `place` = a stand-in, only position, size and movement. The person can set the same in the page.
 4. `request_generation` with the exact prompt, the reference files and an honest cost. `count` asks for several alternatives at once. Then stop and wait: only when `get_request` says `accepted` may you spend anything. A listener tells you when it was answered.
 5. Generate, at the length `t1 - t0` and in the shape `aspect`. Set the shape in the tool as well: many make a wide picture unless told otherwise. Upload the previs first, then the references in the order given. The name labels in the previs only say who is who; the prompt tells the model to leave them out. Some clips come back with the names in the picture all the same. Then, and for upright clips from the start, export with `labels: false` and say in the notes of the segment which colour is who.
 6. Put the file in `projects/<project>/inbox/` and call `register_take`. Say where it was made in `via`, like "LibTV MCP" or "ComfyUI on this computer", and name the take it repairs in `patches`. It finds the cuts and gives you a sheet. Tick off `shouldShow` shot by shot: is everyone there, only once, in the right place, in the right clothes? Report every warning, and leave everything that looks wrong as a `comment` on the take at its second.
@@ -491,9 +518,113 @@ If a request is declined, read the answer, change what it asks for, and ask agai
 
 `export_edit` builds the package for the editor when every shot has a take. It needs the `organize` permission.
 
+### Preview voices and the video model
+
+A video model gets the words in the prompt and no sound, unless a person chose otherwise for the film (**Preview voices**, **For the video model**). Then `export_reference` adds `audio`: with `timbre` one clean sample per speaker, with `lipsync` the finished dialogue of the piece, and the prompt says what each file is for. Give the files to the model in that order, and pass `audio.forTheRequest` on to `request_generation` unchanged, so that people see it before they approve and the take remembers it.
+
+If you think a piece would gain from it while the film is set to none, say why and export with `audio`; the request then waits for a person, also inside a lent budget. Do not talk anybody into it: whether a voice may be used this way depends on the terms of the speech service and of the video platform, and the person answers for that. For a voice of their own, let them put a recording in the inbox, take it in with `add_file` (`"kind": "voice"`), and set it as `sample`:
+
+```json
+{"op": "asset", "asset": {"id": "mei", "kind": "character", "name": "Mei", "voice": {"voice": "", "sample": "voice/mei.wav"}}}
+```
+
 ### Pictures of people and places
 
-Under **People, places, look** a person can ask you to prepare the art: read the scenes, list the people, places and things that need a picture, and make a `setting` for each. Asking for pictures that cost something goes through the same approval as clips. Put a finished picture into the inbox, `add_file` with kind `picture` and a `name` that says what it shows (`hall-towards-windows`), add the file to `images` of the setting, and write the same in `views`. A place needs its main view and the other directions; an animal, a vehicle or an important prop needs its front and its side. People open it large and write notes on it; those reach you as instructions. A changed picture is a new file and a new entry, so the finished shots that show it are marked.
+Under **People, places, look** a person can ask you to prepare the art: read the scenes, list the people, places and things that need a picture, and make a `setting` for each. Asking for pictures that cost something goes through the same approval as clips. Put a finished picture into the inbox, `add_file` with kind `picture` and a `name` that says what it shows (`hall-towards-windows`), add the file to `images` of the setting, and write the same in `views`. A place needs its main view and the other directions; an animal, a vehicle or an important prop needs its front and its side. People open it large and write notes on it; those reach you as instructions. A changed picture is a new file and a new version (guide `assets`), so the finished shots that show it are marked.
+
+<!-- topic: assets -->
+## Pictures, models and their versions
+
+Everything somebody designs is kept as **versions**: the design pictures of a `setting`, the 3D models of a place or a thing, and the previs of every clip. A version is never written over and never thrown away. One of them is in use. People compare them, go back to an earlier one, and settle the one they want. All of this belongs to the whole film: `change` needs no `scene` for it, as long as nothing else is in the same call.
+
+`get_assets` is the list of what has to be made: every person, place and thing, with its parts and how far each is. `todo`: nothing there yet. `working`: an instruction about it is open. `look`: a new version waits for a person to look at it. `redo`: somebody asked for changes. `parked`: left for later on purpose. `settled`: decided. Take what is marked `first` first. The page shows the same list under **Breakdown**.
+
+### Showing people what to choose from
+
+Some people judge in the page, others in the chat, for instance on a phone. Both are fine, and the person decides. `compare` makes one picture you can show in either: versions of a design picture, a 3D model against the design picture of the same view, or versions of the previs of a clip, a row each. `{"setting": "tea-house-look"}` shows the latest ones, `versions` picks them.
+
+Write what they decide into the project, whichever way they said it: a `comment` for a note, `settle` only for what they called settled. Otherwise the page and the next agent know nothing of it.
+
+For a model, `compare` lays it over the design picture with lines at every tenth. Measure the same thing in both before you say it fits: a window that fills 87 % of the wall in the design and 70 % in the model is the kind of thing nobody sees until the first clip comes back.
+
+### Design pictures
+
+Put the files in with `add_file`, then make the version:
+
+```json
+[
+  {"op": "picture.version", "setting": "tea-house-look", "version": {"images": ["refs/tea-house-2.jpg"], "views": {"refs/tea-house-2.jpg": "Towards the counter"}, "why": "Darker wood, only one lamp", "madeFrom": "v1", "prompt": "A narrow tea house, worn dark wood, one hanging lamp, seen towards the counter", "cost": 4}}
+]
+```
+
+`why` is one sentence for the person: what is different, and because of which note. Write down `prompt`, `refs`, `cost` and `task` (the number of the job at the service) as far as you know them, so that the picture can be made again. `{"op": "picture.use", "setting": "tea-house-look", "version": 1}` goes back. `"use": false` adds a version without putting it to use. Clean the prompt before you store it: the version holds what was really sent.
+
+A place that looks different before and after something happens (whole, then burnt) has a `setting` with `scenes` for each state, and each has versions of its own.
+
+### 3D models
+
+A place or a thing can have a model in the library, which any scene can put up. Build it in a scene, look at it there, then keep it:
+
+```json
+[
+  {"op": "model.version", "asset": "tea-house", "from": {"scene": "s01"}, "version": {"why": "The first one, built for the arrival", "cameras": [{"name": "Towards the counter", "pos": [0, 1.6, 3.4], "look": [0, 1.2, -2], "fov": 45}]}}
+]
+```
+
+- `from` says what it is made from: a `scene` (with `clip` if that clip has a set of its own, and with `only`, a list of ids, for a single thing in it), an earlier `version`, or `content` with `set`, `props` and `lights` written out. With `changes`, a list like the one `change` takes (`add`, `remove`, `entity`, `environment`), you change it on the way: `{"version": 1, "changes": [{"op": "entity", "id": "counter", "set": {"pos": [0, 0.525, -1.8]}}]}`.
+- `cameras` are places to look from. Give them the names of the views of the design pictures, so picture and model can be compared. `look` with `asset` draws the model through them.
+- A thing stands on [0, 0, 0] with its foot, so that scenes can put it anywhere. A large set and a small wagon are two models: `model` names the second one, like `"model": "ruin"`.
+
+Put it into a scene with `use`:
+
+```json
+[
+  {"op": "use", "asset": "tea-house"}
+]
+```
+
+A thing takes `pos` and `rot`, and `as` when there are several of them: `{"op": "use", "asset": "cab", "as": "cab-2", "pos": [4, 0, -2], "rot": 1.57}`. With `"moves": true` it becomes a figure with a `path`. `"replace": true` clears the old set away first when a place is put in.
+
+**A new version changes no scene by itself.** `newerModels` in `get_scene` says where an older one stands. Tell the person, and exchange it when they want it: the same `use` again, with `version`. What the scene changed for itself stays as it is.
+
+### One clip with another set
+
+A change to the set, the people or the light holds for the whole scene. With `"clip": "A02"` in `add`, `remove`, `entity`, `environment` or `use` it is made only for that clip, and the clip has a set of its own from then on. `clipsWithTheirOwn` in `get_scene` lists them. `notIn` in the answer to a change names clips that kept what they have. `{"op": "set.share", "clip": "A02"}` gives the set of one clip to the whole scene. Do that when the person says so.
+
+### Versions of the previs
+
+They are counted for each clip, because a clip is what gets generated. `previs_version` lists them, starts one, puts one to use and brings one in from another scene or project.
+
+- When you finish an instruction from the page, every clip that looks different because of it gets its next version by itself, with the words of the person as the reason. You do nothing for it. Small corrections by hand belong to the version that is there.
+- When you work without an instruction, or want to try something that is worth comparing, `start` a version before you change anything, and say in one sentence what is different about it.
+- Usually one clip gets a version. When what you try concerns several clips, or the whole scene, name them all in one call and say why.
+- **Another staging of the same scene is a new version, never a new scene.** Then its notes, takes and versions stay in one place. `sceneAdd` is only for scenes that are in the script.
+- A take remembers which version of the previs it was made from. A note belongs to the version it was written on.
+- `use` and `import` do not throw anything away. When a version is longer or shorter, the clips after it move.
+
+### One library for two projects
+
+A long film and the short demo made from it can share people, places and things. One project owns the library; the other takes over what it needs with `share_library`: `list` what is there, then `take` with `from` and `assets`, or `all`. Entries come with the pictures and models in use there, and the files are not stored twice.
+
+- The project remembers which version it took. When the owner has a newer one, `news` lists it and the page says so beside the entry. **Nothing changes by itself.** Tell the person, and `take` it again when they want it. The older version stays beside it.
+- What was set here stays: a voice, a name, a figure, other pictures.
+- A costume that holds only in some scenes there stays behind, because the scenes here are others. `take` it with `scenes`: `{"mei-coat": ["s02", "s03"]}`.
+- Work on the look of something shared in the project that owns it, so there is one place for it.
+- `own` cuts the tie. The project has all its files anyway, so it can be handed over by itself.
+
+### Settling
+
+A person settles a version, in the page or by telling you. If they tell you, write down exactly what they said:
+
+```json
+[
+  {"op": "settle", "setting": "tea-house-look", "approval": {"who": "Mei Lin", "words": "Yes, the dark one. That's it.", "source": "chat"}}
+]
+```
+
+Never settle on a guess, a "looks good so far" or your own judgement. Something settled can only be changed after a person opens it again. You can always add a version next to it with `"use": false`. `{"op": "asset.mark", "asset": "tea-house", "first": true}` puts something at the top of the list, `"parked": true` leaves it for later; do that when they say so.
+
+Whether people judge pictures in the page or in the chat is up to them. Some do it in the chat, from a phone. Then show the picture there, and still write the version, the note and the approval down here: the project is where the next person looks.
 
 <!-- topic: revise -->
 ## When the script changes
@@ -516,7 +647,7 @@ What to use for what:
 | Other action | `desc`, `notes` and the previs of those shots. Start from what is there and do not rebuild the scene |
 | A new moment inside a scene | `shot.add` with `"push": true`, then put it into a segment |
 | A moment is gone | `shot.remove` with `"close": true` |
-| A new scene | `edit_film` with `sceneAdd` and `after`; `same_place_as` copies the set of another scene |
+| A new scene in the script | `edit_film` with `sceneAdd` and `after`; `same_place_as` copies the set of another scene |
 | A scene is gone | `edit_film` with `{"type":"sceneSet","scene":"s02","set":{"omitted":true}}`. It stays with everything in it and can come back |
 | Scenes are in another order | `edit_film` with `sceneMove`. `renumberScenes` only if the person wants new numbers: they may be written down elsewhere |
 | A person or place looks different in the whole film | change its `setting` once. Every shot that shows it is marked |

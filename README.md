@@ -57,7 +57,11 @@ Start from nothing the same way: a new project, a sentence about the scene, and 
 - **Layers with owners.** Blocking, camera, lighting, art, styling, sound, edit and look. Change your own layer and it applies. Change someone else's and it becomes a request. Alone? Work as Solo and own them all.
 - **Only the affected shots.** Each take remembers what it was made from. Move the camera in shot 5 and shot 5 needs a redo. Design the drone and only the shots that see it do. Put the old value back and they lock again.
 - **Repairs keep their surroundings.** A shot that has to be made again is generated together with its neighbours, so it still fits between them. Neighbours that did not change keep their old take.
-- **Previs you can hear.** Dialogue belongs to the shot and is spoken by stand-in voices, so you know whether a line fits before anything is generated.
+- **Previs you can hear.** Dialogue belongs to the shot and is spoken by stand-in voices, so you know whether a line fits before anything is generated. With your own key it uses the natural voices of Google or Azure, with a tone per line, see [docs/VOICES.md](docs/VOICES.md).
+- **Versions of everything.** A clip keeps every version of its previs, a person, place or prop every design picture and 3D model. Try another set without losing the old one, put two versions side by side, and choose. Settled things stay as they are until somebody opens them again.
+- **Camera moves you can shape.** The page shows how fast the picture moves, as a curve. Pull a point, make it slower, or give it the speed of another shot.
+- **One library for two projects.** A trailer and the film share their people, places and props. What was changed in one can be taken over in the other.
+- **Videos to pass around.** Save any previs, take or rough cut as an MP4, with time and shot names on it if you want.
 - **Takes as they came back.** One generation is one clip, watched whole. Choose a main take, and take a single shot from another one if that is better. Notes go on the whole clip or on one shot. The fine cut stays with the editor.
 - **Projects that change.** Rename, reorder, cut or bring back scenes. When the script is rewritten, hand in the new one: the agent compares, and changes only the scenes it touches.
 - **Upright too.** A project is 16:9 or 9:16 from the start, and the page arranges itself for it.

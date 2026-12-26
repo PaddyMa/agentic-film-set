@@ -70,6 +70,8 @@ export interface Project {
   templates: DeliveryTemplate[];
   template: string;
   notice?: string;
+  /** What a video model may get of the preview dialogue. Only a person sets it. Missing = none. */
+  previewAudio?: PreviewAudio;
   /** What a new film starts from, until its scenes stand. */
   start?: Start;
 }
@@ -116,6 +118,8 @@ export interface Character {
   /** none = known by name only, the scene has no 3D for it.
    *  object = built from `body` or a `model`, for cars, animals and anything else that moves on its own. */
   rig: 'mannequin' | 'drone' | 'object' | 'none';
+  /** What a video model may take from its look in the previs: see `Copy`. */
+  copy?: Copy;
   body?: Part[];
   /** Instead of `body`: a .glb file in media/models/, scaled to fit into `size`. */
   model?: { file: string; size: Vec3 };
@@ -179,8 +183,12 @@ export type Shape =
   | { shape: 'plane'; size: [number, number] }
   | { shape: 'disc'; radius: number; stretch?: number };
 
+/** exact = shape, size and colours are meant as the previs shows them. place = a stand-in: only where it is, how big it is and how it moves. Missing = nobody said. */
+export type Copy = 'exact' | 'place';
+
 export type SetPiece = Shape & {
   id: string;
+  copy?: Copy;
   layer: Layer;
   pos: Vec3;
   rot?: Vec3;
@@ -199,7 +207,8 @@ export type Light = LightBase &
   (
     | { type: 'point'; pos: Vec3; distance: number; decay: number; shadow?: number }
     | { type: 'spot'; pos: Vec3; target: Vec3; distance: number; angle: number; penumbra: number; decay: number }
-    | { type: 'sun'; pos: Vec3; target: Vec3; shadow?: number }
+    /** `disc` = how wide it is in the sky, in degrees. `area` = how far around `target` it throws shadows, in metres. */
+    | { type: 'sun'; pos: Vec3; target: Vec3; shadow?: number; disc?: number; area?: number }
     | { type: 'sky'; ground: string }
     /** A visible beam from a character to a height on another character. */
     | { type: 'beam'; from: string; to: string; height: Track; width: number; visible: [number, number] }
@@ -212,7 +221,9 @@ export type Aim =
   | { follow: string; axes?: string; offset: Vec3 }
   | { lookAt: string; offset?: Vec3 };
 
-export interface Camera { fov: number; pos: Aim; look: Aim }
+export interface Camera { fov: number; pos: Aim; look: Aim; /** How fast it goes along its keys. Missing = as the keys say. */ pace?: Pace }
+/** `at` runs from 0 (first frame of the shot) to 1 (last). `speed` 1 = as the keys say, 2 = twice that, with straight lines between the points. `start` = where on its way it begins: 0 = where the keys have it at the first frame, 1 = at the last. */
+export interface Pace { start?: number; speeds: { at: number; speed: number }[] }
 
 export interface Shot {
   id: string;
@@ -235,8 +246,9 @@ export interface Shot {
   /** What is said, in order. Part of the sound layer. */
   lines?: Line[];
 }
-/** One line of dialogue. `t` = scene time it starts; missing = right after the line before it in the shot. */
-export interface Line { who: string; text: string; t?: number }
+/** One line of dialogue. `t` = scene time it starts; missing = right after the line before it in the shot.
+ *  `vo` = a voice-over: nobody in the picture says it, and it may run on over the next shots. */
+export interface Line { who: string; text: string; t?: number; vo?: boolean; /** How it is said: "angry", "whispering". Goes to the preview voice and into the prompt. */ tone?: string }
 
 /** A stretch of a scene that is generated in one go. Holds whole shots that follow each other. */
 export interface Segment {
@@ -247,7 +259,14 @@ export interface Segment {
   notes?: Partial<Record<Layer, string>>;
   /** A previs clip or picture made elsewhere, inside media/. Its time starts at the segment's first frame. */
   previs?: string;
+  /** A set, people and light of its own. Missing = it shares those of the scene. */
+  world?: World;
 }
+
+/** Everything a camera can see, with its movement. */
+export type World = Pick<Scene, 'environment' | 'characters' | 'set' | 'props' | 'lights' | 'poses' | 'place' | 'uses'>;
+/** A model from the library that stands in a scene: which one, and which version of it. The pieces themselves are in the scene, so nothing changes in it by itself. */
+export interface Use { /** It stands in the scene as a character, because it moves. */ moves?: true; asset: string; /** One of the models of the asset, like "main" or "after-the-fight". */ model: string; version: number; /** Things only: what its pieces are called here, and where it stands. */ as?: string; pos?: Vec3; rot?: number }
 
 /** What the script asks for in a scene. It never goes into a prompt: it is there to compare with. */
 export interface Breakdown {
@@ -271,7 +290,7 @@ export interface Scene {
   place?: string;
   /** The shape of the picture, when it is not the film's own. */
   aspect?: [number, number];
-  environment: { background: string; fog: { color: string; density: number }; exposure: number };
+  environment: { background: string; fog: { color: string; density: number }; exposure: number; /** Drawn behind everything. `horizon` defaults to the colour of the fog, so the ground runs into it. Metal and glass mirror it. */ sky?: { top: string; horizon?: string } };
   characters: Character[];
   set: SetPiece[];
   props: Prop[];
@@ -279,9 +298,29 @@ export interface Scene {
   shots: Shot[];
   segments: Segment[];
   poses?: Record<string, PoseDef>;
+  /** Models from the library that stand in it. */
+  uses?: Use[];
   breakdown?: Breakdown;
 }
 export type SceneContent = Omit<Scene, 'id' | 'rev'>;
+
+/** One clip as it was, with the world it stood in. `t0` = where in its scene it began. */
+export interface ClipContent { t0: number; segment: Omit<Segment, 'world'>; shots: Shot[]; world: World }
+/** What a person said when they settled something. In the page they click, then there are no words. */
+export interface Approval { by: string; time: string; words: string; /** "page", or where it was said. */ source: string; /** The agent that wrote it down. */ via?: string }
+/** One version of the previs of a clip. The one in use is in the scene; the others lie in files. */
+export interface ClipVersion {
+  clip: string; n: number; time: string; by: string; kind?: 'human' | 'agent'; why: string;
+  current?: true;
+  /** Below the folder of the scene. */
+  file?: string;
+  shots: string[]; seconds: number;
+  /** Clips that got a version for the same reason. */
+  with?: string[];
+  instruction?: string;
+  /** Where it was brought in from. */
+  from?: string;
+}
 
 // ---------- Library: people, places and objects of the film ----------
 
@@ -295,9 +334,38 @@ export interface Asset {
   name: string;
   /** How a character stands in for itself in the grey previs. Scenes copy it, and follow it until they set their own. */
   figure?: Figure;
-  /** The voice for preview dialogue in the previs: a voice of a speech provider. Only for judging rhythm, never sent to a video model. */
-  voice?: { provider?: string; voice: string; rate?: number };
+  /** The voice for preview dialogue in the previs: a voice of a speech provider. It goes to a video model only when a person decided so, see `PreviewAudio`. */
+  voice?: Voice;
+  /** 3D models of a place or a thing, each with all its versions. A place can have several, like before and after the fight. */
+  models?: Model[];
+  /** Kept for later, on purpose. */
+  parked?: true;
+  /** To be made before the others. */
+  first?: true;
+  /** It belongs to another project, which shares it. What is here is a copy of what was taken over. */
+  linked?: Linked;
 }
+/** `sample` = a clean recording of how this person sounds, inside media/voice/, the same for the whole film. Only a sample: `voice` is empty. */
+export interface Voice { provider?: string; voice: string; rate?: number; sample?: string }
+/** What a video model gets of the preview dialogue. none = only the words in the prompt. timbre = one clean sample of each person, for the sound of their voice. lipsync = the finished dialogue of the clip, to be spoken at the same moments. */
+export type PreviewAudio = 'none' | 'timbre' | 'lipsync';
+/** Sound that went to a video model, and whose voices these were: "Mei: google, en-US-Chirp3-HD-Kore". */
+export interface AudioUsed { use: Exclude<PreviewAudio, 'none'>; files: string[]; voices: string[] }
+
+/** Where something shared came from. `version` = the version that was taken over, by its number there; `print` and `took` = what it was like then. */
+export interface Linked { project: string; id: string; version?: number; print?: string; took?: Partial<Pick<Asset, 'name' | 'type' | 'figure'>> }
+
+/** What a kept model consists of: pieces, light and air, the same as in a scene. */
+export type ModelContent = Pick<Scene, 'set' | 'props' | 'lights'> & { environment?: Scene['environment'] };
+/** Where the content of a new version comes from: a scene (all of its set, or only some pieces of it), an earlier version, or written out. Then `changes` are made to it. */
+export interface ModelSource { scene?: string; clip?: string; only?: string[]; model?: string; version?: number; content?: Partial<ModelContent>; changes?: Change[] }
+/** A place to look at a model from. Named like the view of a design picture, so the two can be compared. */
+export interface ViewCamera { name: string; pos: Vec3; look: Vec3; fov: number }
+interface VersionBase { n: number; time: string; by: string; kind?: 'human' | 'agent'; why: string; /** What it was made from, in words. */ madeFrom?: string; refs?: string[]; cost?: number; /** The number of the job at the service that made it. */ task?: string; settled?: Approval }
+/** A version of a model never changes. A correction is the next version. */
+export interface ModelVersion extends VersionBase { /** Below the folder of the project. */ file: string; pieces: number; size: Vec3 | null; cameras: ViewCamera[] }
+export interface Model { id: string; name?: string; current: number; versions: ModelVersion[]; linked?: Linked }
+export interface PictureVersion extends VersionBase { text: string | null; images: string[]; views?: Record<string, string>; prompt?: string }
 
 // ---------- Settings: what things look like ----------
 
@@ -316,6 +384,10 @@ export interface Setting {
   views?: Record<string, string>;
   /** Only counts while this look is in use. Missing = always. */
   look?: string;
+  /** All versions of its pictures, with the one in use, which is what stands in `text`, `images` and `views`. Missing = there was only one so far. */
+  versions?: PictureVersion[];
+  version?: number;
+  linked?: Linked;
 }
 
 // ---------- Takes ----------
@@ -355,8 +427,12 @@ export interface Take {
   time?: string;
   /** The segment it was made for. A take is reviewed as a whole: one generation, one clip. */
   segment?: string;
+  /** The version of the previs it was made from. */
+  previs?: number;
   /** The take it repairs, when only part of a segment was made again. */
   patches?: string;
+  /** Sound it was made with. */
+  audio?: AudioUsed;
   /** Where and how it was generated, in words: "LibTV MCP", "Lovart (MCP)", "ComfyUI on this computer", "own API". */
   via?: string;
   /** Put aside, with the reason. It stays in the project and can be brought back. */
@@ -395,16 +471,42 @@ export type Change =
   /** `ripple` moves everything after the shot along with its end. */
   | { op: 'shot.time'; shot: string; t0: number; t1: number; ripple?: boolean }
   | { op: 'shot.option'; shot: string; option: string }
-  | { op: 'entity'; id: string; set: Record<string, unknown> }
+  | { op: 'entity'; id: string; set: Record<string, unknown>; clip?: string }
+  /** What a video model may take from the look of these things: exact, place (a stand-in), or null for nobody said. */
+  | { op: 'copy'; marks: Record<string, Copy | null> }
   | { op: 'setting'; setting: Setting }
   | { op: 'look'; look: string }
   | { op: 'asset'; asset: Asset }
   | { op: 'forget'; what: 'setting' | 'asset'; id: string }
+  // Versions of design pictures and models. Who and when is written in by the server.
+  /** `use` = put it to use at once. Left out: yes, unless the one in use was settled. */
+  | { op: 'picture.version'; setting: string; version: { images: string[]; text?: string | null; views?: Record<string, string>; why: string; madeFrom?: string; prompt?: string; refs?: string[]; cost?: number; task?: string }; use?: boolean }
+  | { op: 'picture.use'; setting: string; version: number }
+  /** `content` is put in by the server, from a scene, an earlier version or a file. */
+  | { op: 'model.version'; asset: string; model?: string; name?: string; version: { why: string; madeFrom?: string; cameras?: ViewCamera[]; refs?: string[]; cost?: number; task?: string }; use?: boolean; from?: ModelSource; content?: ModelContent; file?: string }
+  | { op: 'model.use'; asset: string; model?: string; version: number }
+  /** `approval: null` opens it again. Of a setting its pictures are meant, of an asset one of its models. */
+  | { op: 'settle'; setting?: string; asset?: string; model?: string; version?: number; approval: { who?: string; words?: string; source?: string } | null }
+  | { op: 'asset.mark'; asset: string; first?: boolean; parked?: boolean }
+  // One library for two projects.
+  /** Takes people, places and things over from another project, or their newer state. `scenes` = where a setting holds here that holds only in some scenes there. The server puts in what is handed over. */
+  | { op: 'share.take'; from: string; assets: string[]; scenes?: Record<string, string[]>; content?: { assets: Asset[]; settings: Setting[]; files?: Record<string, string> } }
+  /** Cuts the tie: from now on they belong to this project alone. */
+  | { op: 'share.own'; assets: string[] }
+  | { op: 'restore'; what: 'several'; id: string; value: { assets: Record<string, Asset | null>; settings: Record<string, Setting | null> } }
+  /** Only for taking something back: puts the old value there as it was. */
+  | { op: 'restore'; what: 'setting' | 'asset'; id: string; value: Setting | Asset | null }
   // Building: what is in a scene, and how it is divided.
-  | { op: 'add'; kind: 'characters' | 'set' | 'props' | 'lights'; item: { id: string } & Record<string, unknown>; at?: number }
-  | { op: 'remove'; id: string }
-  | { op: 'pose'; name: string; pose: PoseDef | null }
-  | { op: 'environment'; environment?: Scene['environment']; place?: string | null }
+  // `clip` = only for this clip: it gets a set and people of its own. Without it: for the whole scene.
+  | { op: 'add'; kind: 'characters' | 'set' | 'props' | 'lights'; item: { id: string } & Record<string, unknown>; at?: number; clip?: string }
+  | { op: 'remove'; id: string; clip?: string }
+  | { op: 'pose'; name: string; pose: PoseDef | null; clip?: string }
+  | { op: 'environment'; environment?: Scene['environment']; place?: string | null; clip?: string }
+  /** Puts a model from the library into the scene, or another version of one that stands there. `as` = the name of a thing here; `moves` = it becomes a character.
+   *  `replace` = everything of the set that stands there now goes. `content` and `was` are put in by the server. */
+  | { op: 'use'; asset: string; model?: string; version?: number; as?: string; pos?: Vec3; rot?: number; moves?: boolean; replace?: boolean; remove?: boolean; clip?: string; content?: ModelContent; was?: ModelContent }
+  /** Gives every clip of the scene the set of this one. People and their moves stay. */
+  | { op: 'set.share'; clip: string }
   | { op: 'duration'; duration: number }
   /** `push` moves everything after it later, to make room. */
   | { op: 'shot.add'; shot: { id: string; t0: number; t1: number; desc: string } & Partial<Shot>; push?: boolean }
@@ -449,8 +551,11 @@ export interface GenerationRequest extends RequestBase {
   prompt: string;
   refs: string[];
   cost: number;
+  audio?: AudioUsed;
   /** Fingerprints at the time of asking, so later edits still show up as changes. */
   inputs: Record<string, LayerHashes>;
+  /** The version of the previs it was asked for with. */
+  previs?: number;
   /** The latest take made for it. */
   take: string | null;
   /** How many takes it allows, for alternatives made in one go. Missing = 1. */
@@ -474,6 +579,8 @@ export interface Comment {
   whole?: true;
   /** A note on one take: then `t` is the time inside that clip, not scene time. Without it the note is on the previs. */
   take?: string;
+  /** For a note on the previs: which version of it. Missing = the first. */
+  version?: number;
   layer: Layer | null;
   /** Scene time, and place in the picture from 0 to 1. */
   t: number;
@@ -486,7 +593,8 @@ export interface Comment {
 /** One thing an agent did for an instruction. */
 export interface Done {
   scene: string;
-  op: Change['op'];
+  /** `version` = another version of the previs was put to use. */
+  op: Change['op'] | 'version';
   target: string;
   /** Finished shots that need a redo because of it. */
   shots: string[];
@@ -514,6 +622,8 @@ export interface Instruction {
   whole?: true;
   /** The take the person was looking at. Without it, for a shot or a clip: the previs. */
   take?: string;
+  /** The version of that previs. Missing = the first. */
+  version?: number;
   /** It is about this person, place or thing in the library. */
   asset?: string;
   /** It is about this part of a plan nobody agreed to yet, in words. */
@@ -551,6 +661,8 @@ export interface Event {
 
 export interface ModelProfile { id: string; name: string; minSeconds: number; maxSeconds: number; note?: string;
   /** Longest prompt it takes, in characters, and most reference files. Missing = not known. */ maxPrompt?: number; maxReferences?: number;
+  /** What it can do with a sound file. Missing = not known. */ audio?: Exclude<PreviewAudio, 'none'>[];
+  /** It only takes whole seconds. */ wholeSeconds?: boolean;
   /** What a second costs, in the unit the film counts in. Fill in what your platform charges you. */ costPerSecond?: number }
 
 /** How media is named and filed for the edit. Paths use {tokens}, see core/deliver.ts. */
@@ -583,6 +695,8 @@ export interface SceneData {
   requests: Request[];
   comments: Comment[];
   snapshots: Record<string, LayerInput>;
+  /** Versions of the previs. Only clips that have more than one are in it. */
+  versions?: ClipVersion[];
 }
 /** One scene with everything the film shares. The rules look at one scene at a time. */
 export type ProjectData = FilmData & SceneData;

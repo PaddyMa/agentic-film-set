@@ -11,17 +11,21 @@ import { SettingCard } from './shot.tsx';
 import { STATE } from './scene.tsx';
 import { Card, useAsk, type About } from './talk.tsx';
 import { Cancel, NewAsset, TypeField } from './bits.tsx';
+import { workOf, type Work, type WorkState } from '../../core/assets.ts';
+import { Models, PlanButtons, WORK, WorkMark } from './assets.tsx';
+import { ShareDialog, SharedFrom, useSharing } from './share.tsx';
+import type { Sharing } from './api.ts';
 
 const isAbout = (x: Instruction, a: About) => (a.asset ? x.asset === a.asset : a.planned ? x.planned === a.planned : x.scene === a.scene && (a.shot ? x.shot === a.shot && !!x.whole === !!a.whole : !x.shot));
 
 interface Row { key: string; label: string; name: string; synopsis: string; place?: string; has: string[]; absent: string[]; seconds: number; clips: number; shots: number; guess: boolean; script?: string; line?: SceneLine; about: About }
-interface Thing { key: string; group: Group; name: string; type?: string; text: string; picture?: string; scenes: string[]; asset?: Asset; looks?: Looks; planned?: PlannedThing; about: About }
+interface Thing { key: string; group: Group; name: string; type?: string; text: string; picture?: string; scenes: string[]; asset?: Asset; work?: Work; looks?: Looks; planned?: PlannedThing; about: About }
 const GROUPS: [Group, string][] = [['people', 'People'], ['places', 'Places'], ['things', 'Things']];
 const two = (n: number) => `s${String(n).padStart(2, '0')}`;
 
 /** The story and its people, from the film or from a plan. */
 function useSheet(plan?: Plan): { rows: Row[]; things: Thing[] } {
-  const { data: { library, settings, project }, outline } = useSession();
+  const { data: { library, settings, project, instructions }, outline } = useSession();
   return useMemo(() => {
     if (plan) return {
       rows: plan.scenes.map((s, i) => ({ key: two(i + 1), label: two(i + 1), name: s.name, synopsis: s.synopsis, place: s.place && `places ${s.place}`, has: [...(s.people ?? []).map(n => `people ${n}`), ...(s.things ?? []).map(n => `things ${n}`)], absent: [], seconds: s.seconds, clips: s.clips, shots: 0, guess: true, script: s.script, about: { planned: `${two(i + 1)} ${s.name}` } })),
@@ -32,20 +36,21 @@ function useSheet(plan?: Plan): { rows: Row[]; things: Thing[] } {
       rows: shown.map(s => ({ key: s.id, label: s.id, name: s.name, synopsis: s.synopsis ?? '', place: s.parts.place, has: s.parts.has, absent: s.parts.absent, seconds: s.shots ? s.seconds : s.parts.guess?.seconds ?? 0, clips: s.shots ? s.segments : s.parts.guess?.clips ?? 0, shots: s.shots, guess: !s.shots, line: s, about: { scene: s.id } })),
       things: library.map(a => {
         const scenes = shown.filter(s => s.parts.has.includes(a.id) || s.parts.place === a.id).map(s => s.id), looks = looksOf(settings, a.id, scenes, project.look), all = [...looks.always, ...looks.some];
-        return { key: a.id, group: groupOf(a), name: a.name, type: a.type, text: looks.always.map(s => s.text).filter(Boolean).join(' '), picture: all.find(s => s.images.length)?.images[0], scenes, asset: a, looks, about: { asset: a.id } };
+        return { key: a.id, group: groupOf(a), name: a.name, type: a.type, text: looks.always.map(s => s.text).filter(Boolean).join(' '), picture: all.find(s => s.images.length)?.images[0], scenes, asset: a, work: workOf(a, settings, instructions), looks, about: { asset: a.id } };
       }),
     };
-  }, [plan, library, settings, outline, project.look]);
+  }, [plan, library, settings, instructions, outline, project.look]);
 }
 
 export function Breakdown({ plan }: { plan?: Plan }) {
-  const { say, data, run, tell, listening, can, setLooking } = useSession(), { rows, things } = useSheet(plan), [open, setOpen] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null);
+  const { say, data, run, tell, listening, can, setLooking } = useSession(), { rows, things } = useSheet(plan), [open, setOpen] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [state, setState] = useState<WorkState | ''>(''), [taking, setTaking] = useState(false), sharing = useSharing(!plan);
   const still = data.project.kind === 'still', thing = things.find(x => x.key === only), row = rows.find(x => x.key === open), names = new Map(things.map(x => [x.key, x.name]));
   const shown = thing ? rows.filter(r => thing.scenes.includes(r.label)) : rows, total = rows.reduce((n, r) => n + r.seconds, 0), bare = plan ? 0 : rows.filter(r => !r.line!.parts.written).length;
   // The note box beside the page is about the scene that is open here.
   const here = row?.label ?? null;
   useEffect(() => { setLooking(here); return () => setLooking(null); }, [here]);
-  const needed = (x: Thing) => !row || row.has.includes(x.key) || row.place === x.key;
+  const needed = (x: Thing) => (!state || x.work?.state === state) && inRow(x), count = (w: WorkState) => things.filter(x => x.work?.state === w && inRow(x)).length;
+  const inRow = (x: Thing) => !row || row.has.includes(x.key) || row.place === x.key;
   const fill = async () => { if (await run({ type: 'instruct', text: say('Fill in the breakdown. Read the script in the material and write for every scene what it asks for: the text of the script, the people and the things (guide "breakdown"). Change nothing else.') }, true)) tell(say(listening ? 'Your agent has it.' : 'Written down. Tell your agent "go", and it reads everything that is waiting.')); };
   const jump = (label: string) => { setOnly(null); setOpen(label); requestAnimationFrame(() => document.getElementById(`row-${label}`)?.scrollIntoView({ block: 'nearest' })); };
   return (
@@ -59,10 +64,14 @@ export function Breakdown({ plan }: { plan?: Plan }) {
       </div>
       <div className="cast">
         {row && <p className="only"><span>{say('What {scene} needs', { scene: row.label })}</span><button className="quiet" onClick={() => setOpen(null)}>{say('Show all')}</button></p>}
+        {!plan && things.length > 0 && <select className="filter" value={state} aria-label={say('Show')} onChange={e => setState(e.target.value as WorkState | '')}><option value="">{say('Everything that has to be made')}</option>{WORK.map(w => <option key={w} value={w}>{say(`work:${w}`)} ({count(w)})</option>)}</select>}
         {GROUPS.map(([g, name]) => {
-          const list = things.filter(x => x.group === g && needed(x)).sort((a, b) => byType(a.type, b.type)), more = !plan && !row && can('edit', { layer: g === 'people' ? 'styling' : 'art' });
-          return (list.length > 0 || more) && <section key={g}><h3>{say(name)} <span className="muted">{list.length}</span></h3>{list.map(x => <ThingRow key={x.key} thing={x} open={only === x.key} missing={!!row?.absent.includes(x.key)} onOpen={() => setOnly(o => (o === x.key ? null : x.key))} onScene={jump} rows={rows} />)}{more && <NewAsset group={g} />}</section>;
+          const list = things.filter(x => x.group === g && needed(x)).sort((a, b) => Number(!!b.work?.first) - Number(!!a.work?.first) || byType(a.type, b.type)), more = !plan && !row && !state && can('edit', { layer: g === 'people' ? 'styling' : 'art' });
+          return (list.length > 0 || more) && <section key={g}><h3>{say(name)} <span className="muted">{list.length}</span></h3>{list.map(x => <ThingRow key={x.key} thing={x} sharing={sharing} open={only === x.key} missing={!!row?.absent.includes(x.key)} onOpen={() => setOnly(o => (o === x.key ? null : x.key))} onScene={jump} rows={rows} />)}{more && <NewAsset group={g} />}</section>;
         })}
+        {!plan && can('edit', { layer: 'art' }) && !row && !state && <button className="quiet" onClick={() => setTaking(true)}>+ {say('From another project')}…</button>}
+        {taking && <ShareDialog onClose={() => setTaking(false)} />}
+        {state && !things.some(needed) && <p className="muted">{say('Nothing here is in this state.')}</p>}
         {!things.length && <p className="muted">{say('No people, places or things yet.')}</p>}
         {plan && plan.missing.length > 0 && <section className="missing"><h3>{say('Missing')}</h3>{plan.missing.map(m => <p key={m}>{m}</p>)}</section>}
       </div>
@@ -124,7 +133,7 @@ function Notes({ about, label }: { about: About; label?: string }) {
   );
 }
 
-function ThingRow({ thing: x, open, missing, rows, onOpen, onScene }: { thing: Thing; open: boolean; missing: boolean; rows: Row[]; onOpen: () => void; onScene: (label: string) => void }) {
+function ThingRow({ thing: x, sharing, open, missing, rows, onOpen, onScene }: { thing: Thing; sharing: Sharing; open: boolean; missing: boolean; rows: Row[]; onOpen: () => void; onScene: (label: string) => void }) {
   const { id, say, can, change } = useSession(), layer = x.group === 'people' ? 'styling' as const : 'art' as const, { looks, planned } = x, bare = !!looks && !x.text && !x.picture && !looks.some.some(s => s.text), mine = can('edit', { layer });
   const where = x.scenes.length > 6 ? say('in {n} scenes', { n: x.scenes.length }) : x.scenes.join(', ') || say('in no scene');
   const titled = (s: Setting) => s.title.startsWith(`${x.name}, `) ? s.title.slice(x.name.length + 2) : s.title;
@@ -132,8 +141,9 @@ function ThingRow({ thing: x, open, missing, rows, onOpen, onScene }: { thing: T
     <article className={open ? 'open' : ''}>
       <button className="head" aria-expanded={open} onClick={onOpen}>
         {x.asset && (x.picture ? <img src={mediaUrl(id, x.picture)} alt="" loading="lazy" /> : <i className="nopic" title={say('No picture yet')} />)}
-        <span><b>{x.name}</b>{x.type && <em className="type">{(TYPES as readonly string[]).includes(x.type) ? say(`type:${x.type}`) : x.type}</em>}{bare && <em className="undecided">{say('undecided')}</em>}{missing && <em className="undecided">{say('not in the scene yet')}</em>}<small className="muted">{where}</small></span>
+        <span><b>{x.name}</b>{x.type && <em className="type">{(TYPES as readonly string[]).includes(x.type) ? say(`type:${x.type}`) : x.type}</em>}{x.work && <WorkMark state={x.work.state} />}{x.work?.first && <em className="first">{say('first')}</em>}{bare && <em className="undecided">{say('undecided')}</em>}{missing && <em className="undecided">{say('not in the scene yet')}</em>}<small className="muted">{where}</small></span>
       </button>
+      {x.asset?.linked && <SharedFrom asset={x.asset} sharing={sharing} open={open} mine={mine} />}
       {!open && x.text && <p className="muted text">{x.text}</p>}
       {open && x.scenes.length > 0 && <div className="chips">{x.scenes.map(s => <button key={s} className="chip" title={rows.find(r => r.label === s)?.name} onClick={() => onScene(s)}>{s}</button>)}</div>}
       {open && x.asset && x.group === 'things' && can('edit', { layer: x.asset.kind === 'character' ? 'styling' : 'art' }) && <TypeField value={x.type ?? ''} onChange={type => change({ op: 'asset', asset: { ...x.asset!, type } })} />}
@@ -147,6 +157,8 @@ function ThingRow({ thing: x, open, missing, rows, onOpen, onScene }: { thing: T
         {looks.some.length > 0 && <h4>{say('Looks')}</h4>}
         {looks.some.map(s => <SettingCard key={s.id} setting={s} mine={mine} scenes={rows.map(r => r.label).filter(l => x.scenes.includes(l) || s.scenes!.includes(l))} />)}
         {mine && <NewLook thing={x} layer={layer} />}
+        {x.asset && <Models asset={x.asset} />}
+        {x.asset && x.work && mine && <PlanButtons asset={x.asset} work={x.work} />}
       </>}
       <Notes about={x.about} />
     </article>

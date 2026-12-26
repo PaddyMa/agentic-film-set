@@ -2,6 +2,7 @@
 // Nothing hides behind anything else here, so it leans towards marking a shot too many.
 import type { Character, Part, Prop, Scene, SetPiece, Shot, Solid, Vec3 } from './types.ts';
 import { cameraAt, evaluate, has3D, segmentOf, type SceneState } from './evaluate.ts';
+import { inShot } from './world.ts';
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -81,6 +82,32 @@ function stillBox(p: SetPiece | Prop): Vec3[] {
   return box;
 }
 
+/** The box of everything that stands in the scene at a moment, along the axes of the room. */
+export function boxesOf(scene: Scene, state: SceneState): [Vec3, Vec3][] {
+  const around = (c: Vec3[]): [Vec3, Vec3] => { const lo: Vec3 = [Infinity, Infinity, Infinity], hi: Vec3 = [-Infinity, -Infinity, -Infinity]; for (const p of c) for (let i = 0; i < 3; i++) { if (p[i] < lo[i]) lo[i] = p[i]; if (p[i] > hi[i]) hi[i] = p[i]; } return [lo, hi]; };
+  // A bigger thing counts part by part: eight corners each.
+  const apart = (c: Vec3[]) => Array.from({ length: Math.ceil(c.length / 8) }, (_, i) => c.slice(i * 8, i * 8 + 8));
+  return [...scene.characters.filter(c => state.characters[c.id].visible && c.rig !== 'none').map(c => characterBox(c, state)), ...scene.set.map(stillBox), ...scene.props.map(p => (p.fall ? pieceBox(p, state.props[p.id].pos, state.props[p.id].rot) : stillBox(p)))].flatMap(apart).map(around);
+}
+
+/** What can be seen at a moment, with its size in the room and in the picture. `around` = the camera stands inside its box, like a room or the ground. */
+export interface InPicture { id: string; kind: 'characters' | 'set' | 'props'; metres: Vec3; away: number; /** Shares of the picture, 0 to 1. */ tall: number; across: [number, number]; area: number; around: boolean; copy?: 'exact' | 'place' }
+export function inPicture(scene: Scene, state: SceneState, cam: { pos: Vec3; look: Vec3; fov: number }, aspect: number): InPicture[] {
+  const f = unit(sub(cam.look, cam.pos)), rt = unit(cross(f, [0, 1, 0])), up = cross(rt, f), ty = Math.tan((cam.fov * Math.PI) / 360), tx = ty * aspect, hold = (n: number) => Math.max(0, Math.min(1, n));
+  const rows: [string, InPicture['kind'], Vec3[], 'exact' | 'place' | undefined][] = [
+    ...scene.characters.filter(c => state.characters[c.id].visible && c.rig !== 'none').map(c => [c.id, 'characters', characterBox(c, state), c.copy] as [string, 'characters', Vec3[], typeof c.copy]),
+    ...scene.set.map(p => [p.id, 'set', stillBox(p), p.copy] as [string, 'set', Vec3[], typeof p.copy]),
+    ...scene.props.map(p => [p.id, 'props', p.fall ? pieceBox(p, state.props[p.id].pos, state.props[p.id].rot) : stillBox(p), p.copy] as [string, 'props', Vec3[], typeof p.copy]),
+  ];
+  return rows.flatMap(([id, kind, box, copy]) => {
+    if (!box.length || !inView(box, cam, aspect)) return [];
+    const lo = [0, 1, 2].map(i => Math.min(...box.map(p => p[i]))) as Vec3, hi = [0, 1, 2].map(i => Math.max(...box.map(p => p[i]))) as Vec3, mid = lo.map((v, i) => (v + hi[i]) / 2) as Vec3;
+    const seen = box.map(p => { const d = sub(p, cam.pos), z = Math.max(0.05, dot(d, f)); return [hold(0.5 + dot(d, rt) / (z * tx) / 2), hold(0.5 - dot(d, up) / (z * ty) / 2)]; }), xs = seen.map(p => p[0]), ys = seen.map(p => p[1]);
+    const across: [number, number] = [Math.min(...xs), Math.max(...xs)], tall = Math.max(...ys) - Math.min(...ys);
+    return tall < 0.005 || across[1] - across[0] < 0.002 ? [] : [{ id, kind, metres: hi.map((v, i) => v - lo[i]) as Vec3, away: Math.hypot(...sub(mid, cam.pos)), tall, across, area: tall * (across[1] - across[0]), around: cam.pos.every((v, i) => v > lo[i] - 0.5 && v < hi[i] + 0.5), ...(copy ? { copy } : {}) }];
+  });
+}
+
 /** Outside only when every corner is beyond the same side of the view. */
 function inView(box: Vec3[], cam: { pos: Vec3; look: Vec3; fov: number }, aspect: number): boolean {
   const f = unit(sub(cam.look, cam.pos)), r = unit(cross(f, [0, 1, 0])), u = cross(r, f);
@@ -94,7 +121,8 @@ function inView(box: Vec3[], cam: { pos: Vec3; look: Vec3; fov: number }, aspect
 }
 
 /** Ids of the characters, set pieces and props a shot sees. Checks both ends and five moments between. */
-export function visibleIn(scene: Scene, shot: Shot, aspect: number): Set<string> {
+export function visibleIn(all: Scene, shot: Shot, aspect: number): Set<string> {
+  const scene = inShot(all, shot.id);
   const seen = new Set<string>();
   // No 3D to look through: the shot says who is in it, or everything named in the scene counts.
   if (!has3D(scene) || shot.previs || segmentOf(scene, shot.id)?.previs) if (shot.cast) return new Set(shot.cast); else return new Set([...scene.characters, ...scene.set, ...scene.props].map(o => o.id));

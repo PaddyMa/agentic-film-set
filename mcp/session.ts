@@ -42,11 +42,13 @@ export async function who(project: string, instruction?: string): Promise<Actor>
 export const seen = new Map<string, number>();
 
 export interface Open { project: string; scene: string; data: ProjectData; events: Event[]; models: ModelProfile[] }
-export async function open(a: { project?: string; scene?: string }): Promise<Open> {
+/** `any` = it is about the whole film, so any scene will do. */
+export async function open(a: { project?: string; scene?: string }, any = false): Promise<Open> {
   const project = await projectId(a.project), f = await film(project), all = f.project.scenes;
   let scene = a.scene ?? (all.length === 1 ? all[0].id : null);
   if (!scene) { const l = await looking(); scene = l?.project === project ? l.scene : null; }
-  if (!scene) throw new Error(all.length ? `Say which scene: ${all.map(s => s.id).join(', ')}.` : 'This film has no scene yet. Make one with edit_film: {"type":"sceneAdd","scene":{"name":"..."}}.');
+  if (!scene && any && all.length) scene = all[0].id;
+  if (!scene) throw new Error(all.length ? `Say which scene: ${all.slice(0, 20).map(s => s.id).join(', ')}${all.length > 20 ? ` and ${all.length - 20} more, see get_project` : ''}.` : 'This film has no scene yet. Make one with edit_film: {"type":"sceneAdd","scene":{"name":"..."}}.');
   const s = await call<{ data: SceneData; events: Event[] }>(at(project, 'scenes', scene));
   seen.set(project, f.project.rev); seen.set(`${project}/${scene}`, s.data.scene.rev);
   return { project, scene, data: { ...f, ...s.data }, events: s.events, models: f.models };

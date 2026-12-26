@@ -19,7 +19,7 @@ button, .button, input, select, textarea { font: inherit; color: inherit; backgr
 button, .button { cursor: pointer; white-space: nowrap; }
 button:hover:not(:disabled), .button:hover { border-color: #55595e; }
 button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .5; cursor: default; }
-button[aria-pressed='true'], button.main { background: var(--hot); border-color: var(--hot); color: #17181a; }
+button[aria-pressed='true'], button.quiet[aria-pressed='true'], button.main { background: var(--hot); border-color: var(--hot); color: #17181a; }
 button.quiet { background: none; border-color: transparent; color: var(--muted); padding: 3px 5px; }
 button.quiet:hover { color: var(--text); }
 input, select, textarea { background: #151617; min-width: 0; }
@@ -234,6 +234,10 @@ dialog { background: var(--panel); color: var(--text); border: 1px solid var(--l
 dialog::backdrop { background: #000a; }
 .dialog { padding: 18px; display: grid; gap: 10px; }
 .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--raise); border: 1px solid #55595e; border-radius: 6px; padding: 8px 8px 8px 14px; max-width: min(640px, 90vw); display: flex; gap: 10px; align-items: center; z-index: 5; box-shadow: 0 6px 24px #0009; }
+.toast.saving { bottom: 148px; } .toast.saving progress { width: 180px; accent-color: var(--hot); }
+.menu.save > summary { background: var(--raise); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; color: inherit; } .menu.save > summary:hover { border-color: #55595e; }
+.menu.save > div { width: 290px; padding: 10px; gap: 7px; top: auto; bottom: calc(100% + 4px); } .menu.save .check { display: flex; gap: 7px; align-items: center; } .menu.save .field select { width: 100%; }
+.menu.save > div button.main { background: var(--hot); color: #17181a; text-align: center; }
 .toast.bad { border-color: var(--bad); }
 
 .top label, .top .menu summary { white-space: nowrap; }
@@ -494,3 +498,30 @@ figure.named { display: inline-grid; margin-right: 6px; } figure.named small { f
 em.type { font-style: normal; font-size: 11.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; }
 .newasset { flex-wrap: wrap; } .sheet .cast article > select { justify-self: start; }
 .composer select.chip { max-width: 100%; min-width: 0; text-overflow: ellipsis; padding-right: 22px; } .composer select.chip:not(.on) { border-style: dashed; background-color: transparent; color: var(--muted); } .composer select.chip option { background: var(--panel); color: var(--text); }
+
+/* Versions */
+.takeline.version p, .hints p { margin: 0; flex-basis: 100%; font-size: 12.5px; }
+.hints { display: grid; gap: 4px; margin-top: 6px; padding: 7px 10px; border-radius: 4px; background: var(--raise); }
+.versions { display: grid; gap: 6px; } .versions > summary { cursor: pointer; font-size: 12.5px; }
+.versions .version { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 9px; padding: 7px 0; border-top: 1px solid var(--line); align-items: start; }
+.versions .version > img, .versions .pic img { width: 74px; height: 46px; object-fit: cover; border-radius: 3px; display: block; } .versions .pic { padding: 0; border: 0; background: none; }
+.versions .version p { margin: 0; font-size: 12.5px; overflow-wrap: anywhere; } .versions .version small { display: block; overflow-wrap: anywhere; } .versions .version .row { margin-top: 5px; flex-wrap: wrap; }
+.versions .nopic { display: block; width: 74px; height: 46px; border: 1px dashed var(--line); border-radius: 3px; }
+.versions .prompt { flex-basis: 100%; } .versions .prompt pre { white-space: pre-wrap; max-height: 180px; overflow-y: auto; margin: 4px 0 0; }
+.sheet .cast .head em { flex: 0 0 auto; }
+.inuse, .howfar, .first { align-self: center; display: inline-block; width: max-content; font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); color: var(--muted); margin-left: 5px; }
+.inuse, .howfar.settled { color: var(--locked); border-color: currentColor; } .howfar.redo, .howfar.look { color: var(--stale); border-color: currentColor; } .howfar.working { color: var(--text); } .first { background: var(--hot); border-color: var(--hot); color: #17181a; }
+.settled { color: var(--locked); }
+.plan .on { background: var(--hot); border-color: var(--hot); color: #17181a; }
+.sheet .filter { width: 100%; margin-bottom: 4px; }
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .pairs figure { display: grid; gap: 6px; align-content: start; min-width: 0; } .pairs img { width: 100%; border-radius: 3px; } .pairs select { min-width: 0; }
+dialog:has(.pairs), dialog:has(.modelview) { width: min(1180px, 94vw); max-width: none; }
+.modelview { position: relative; max-height: 66vh; margin: 8px auto; overflow: hidden; border-radius: 3px; } .modelview canvas, .modelview img { position: absolute; inset: 0; width: 100%; height: 100%; } .modelview img { pointer-events: none; }
+.over { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+.takelist { max-height: 46vh; overflow-y: auto; display: grid; gap: 8px; } .takelist fieldset { display: grid; gap: 3px; } .takelist label { display: flex; gap: 7px; align-items: baseline; }
+/* The speed of a camera */
+.speed { position: relative; display: grid; gap: 6px; margin-top: 8px; } .speed svg { width: 100%; height: 90px; background: var(--bg); border-radius: 4px; overflow: visible; touch-action: none; }
+.speed polyline { fill: none; stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; } .speed polyline.next { stroke: var(--stale); stroke-dasharray: 4 3; }
+.speed .grips { position: relative; height: 90px; margin-top: -96px; pointer-events: none; } .speed .grips button { position: absolute; width: 12px; height: 12px; padding: 0; margin: -6px; border-radius: 50%; background: var(--hot); border: 0; cursor: ns-resize; pointer-events: auto; touch-action: none; }
+.speed .row { flex-wrap: wrap; } .speed .row select { min-width: 0; max-width: 100%; }
+.field.cast > span { flex: 0 0 7em; }

@@ -1,45 +1,18 @@
 // Plays one or two edits in step. An edit is a list of pieces cut from different clips.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { ProjectData, Scene, Shot, Take } from '../../core/types.ts';
-import { cutOf } from '../../core/status.ts';
-import { has3D, segmentOf, shotAt } from '../../core/evaluate.ts';
+import type { Scene } from '../../core/types.ts';
+import { FRAME, type Piece } from '../../core/edit.ts';
+import { shotAt } from '../../core/evaluate.ts';
 import { mediaUrl } from './api.ts';
 import { Stage } from './stage.ts';
 import { clock, playhead, spot, typing, useSession } from './session.ts';
 import { useVoices, VoiceBar, VoiceTrack } from './voice.tsx';
 
-/** `file: null` = drawn live from the scene, or a card with `card` written on it. `t0` = scene time at the start of the piece. */
-export interface Piece { shot: string | null; file: string | null; in: number; out: number; t0: number; card?: string }
 /** `head` = what stands above the picture, such as a list to choose what it shows. */
 export interface Reel { label: string; pieces: Piece[]; head?: ReactNode; /** Drawn from this scene instead of the one that is open: an earlier version of it. */ scene?: Scene }
 
-const PREVIS = 'previs';
-export const FRAME = 1 / 24;
 /** Aim a little inside a frame. Exactly on its start, browsers often show the one before. */
 const NUDGE = 0.01;
-
-/** One shot, cut from a take or from the previs. null = that take does not show it. */
-export const pieceOf = (scene: Scene, shot: Shot, take: Take | null | typeof PREVIS): Piece | null => {
-  if (take === PREVIS) {
-    if (shot.previs) return { shot: shot.id, file: shot.previs, in: 0, out: shot.t1 - shot.t0, t0: shot.t0 };
-    const g = segmentOf(scene, shot.id), start = g?.previs ? scene.shots.find(s => s.id === g.shots[0])!.t0 : 0;
-    if (g?.previs) return { shot: shot.id, file: g.previs, in: shot.t0 - start, out: shot.t1 - start, t0: shot.t0 };
-    // A scene in words only plays as cards, at the length of each shot.
-    return { shot: shot.id, file: null, in: shot.t0, out: shot.t1, t0: shot.t0, ...(has3D(scene) ? {} : { card: shot.desc }) };
-  }
-  const cut = cutOf(take, shot.id);
-  return take?.file && cut ? { shot: shot.id, file: take.file, in: cut.in, out: cut.out, t0: shot.t0 } : null;
-};
-
-/** A whole take as it came back, spare length included. */
-export function wholeTake(data: ProjectData, take: Take): Piece[] {
-  if (!take.file) return [];
-  const end = take.duration ?? Math.max(...take.cuts.map(c => c.out)), first = take.cuts[0]?.in ?? 0, last = take.cuts.at(-1)?.out ?? end;
-  const spare = (a: number, b: number): Piece[] => (b - a > FRAME / 2 ? [{ shot: null, file: take.file, in: a, out: b, t0: take.t0 }] : []);
-  return [...spare(0, first), ...take.cuts.map(c => ({ shot: c.shot, file: take.file, in: c.in, out: c.out, t0: data.scene.shots.find(s => s.id === c.shot)?.t0 ?? take.t0 })), ...spare(last, end)];
-}
-/** Shots one after another, each from its own take, and from the previs where there is none. */
-export const cutTogether = (data: ProjectData, shots: Shot[], from: Record<string, Take | null>): Piece[] => shots.map(s => pieceOf(data.scene, s, from[s.id] ?? null) ?? pieceOf(data.scene, s, PREVIS)!);
 
 const length = (r: Reel) => r.pieces.reduce((n, p) => n + p.out - p.in, 0);
 function locate(pieces: Piece[], u: number): { i: number; time: number } {
@@ -55,8 +28,8 @@ function locate(pieces: Piece[], u: number): { i: number; time: number } {
 const isPicture = (f: string) => /\.(jpe?g|png|webp)$/i.test(f);
 
 /** `voices` = play the preview dialogue where the picture is previs or a card. Takes have their own sound. `bar` = what lies behind the progress bar. */
-export function Reels({ reels, overlay, tools, voices, bar: under, captions }: { reels: Reel[]; overlay?: ReactNode; tools?: ReactNode; voices?: boolean; bar?: ReactNode; captions?: boolean }) {
-  const { id, data, cue, say, aspect, url } = useSession(), { kind } = data.project, still = kind === 'still';
+export function Reels({ reels, overlay, tools, voices, bar: under, captions, save }: { save?: ReactNode; reels: Reel[]; overlay?: ReactNode; tools?: ReactNode; voices?: boolean; bar?: ReactNode; captions?: boolean }) {
+  const { id, data, cue, say, aspect, url, other } = useSession(), { kind } = data.project, still = kind === 'still';
   const [playing, setPlaying] = useState(false), [sound, setSound] = useState(true), [loop, setLoop] = useState(true);
   const u = useRef(0), bar = useRef<HTMLInputElement>(null), count = useRef<HTMLSpanElement>(null);
   const videos = useRef(new Map<string, HTMLVideoElement>()), previs = useRef(new Map<number, HTMLCanvasElement>());
@@ -71,14 +44,15 @@ export function Reels({ reels, overlay, tools, voices, bar: under, captions }: {
   latest.current = { reels, playing, loop };
 
   // Jump when something is picked on the timeline or the board. When only the picture changes, say from take to previs, stay at the same moment.
-  const jumped = useRef(-1);
+  const jumped = useRef(-1), alone = other && reels.length === 1 && reels[0].scene === other.scene ? other.scene : null, at = useRef(alone);
   useEffect(() => {
-    const asked = jumped.current !== cue.n, to = asked || !data.scene.shots.length ? cue : { shot: shotAt(data.scene, playhead.t + 1e-3).id, t: playhead.t };
-    jumped.current = cue.n;
+    const asked = jumped.current !== cue.n, was = at.current ?? data.scene, from = shotAt.bind(null, was), into = (shot: string, t: number) => t - (was.shots.find(s => s.id === shot)?.t0 ?? t);
+    const to = asked || !was.shots.length ? { shot: cue.shot, into: cue.into ?? cue.t - (data.scene.shots.find(s => s.id === cue.shot)?.t0 ?? cue.t) } : { shot: from(playhead.t + 1e-3).id, into: into(from(playhead.t + 1e-3).id, playhead.t) };
+    jumped.current = cue.n; at.current = alone;
     const { pieces } = reels[0] ?? { pieces: [] }, i = pieces.findIndex(p => p.shot === to.shot);
     if (i < 0) { u.current = 0; return; }
     const p = pieces[i];
-    u.current = pieces.slice(0, i).reduce((n, q) => n + q.out - q.in, 0) + Math.min(Math.max(0, to.t - p.t0), p.out - p.in - FRAME);
+    u.current = pieces.slice(0, i).reduce((n, q) => n + q.out - q.in, 0) + Math.min(Math.max(0, to.into), p.out - p.in - FRAME);
   }, [cue.n, key]);
 
   // Live previs: one 3D view for each side that needs it.
@@ -117,7 +91,7 @@ export function Reels({ reels, overlay, tools, voices, bar: under, captions }: {
           const take = !!piece.file && !isPicture(piece.file) && !/previs/.test(piece.file);
           setOnTake(o => (o === take ? o : take));
           // A piece can be longer than its shot. The playhead stays in the shot one sees.
-          const own = piece.shot && data.scene.shots.find(s => s.id === piece.shot);
+          const own = piece.shot && (alone ?? data.scene).shots.find(s => s.id === piece.shot);
           if (piece.shot) playhead.set(own ? Math.min(own.t1 - 0.001, piece.t0 + time - piece.in) : piece.t0 + time - piece.in);
           Object.assign(spot, { shot: piece.shot, file: piece.file, time });
         }
@@ -132,7 +106,7 @@ export function Reels({ reels, overlay, tools, voices, bar: under, captions }: {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [key, total, data.scene]);
+  }, [key, total, data.scene, alone]);
 
   useEffect(() => playhead.onHold(() => setPlaying(false)), []);
   const step = (n: number) => { setPlaying(false); u.current = Math.min(total - FRAME, Math.max(0, u.current + n * FRAME)); };
@@ -177,11 +151,11 @@ export function Reels({ reels, overlay, tools, voices, bar: under, captions }: {
           <span className="num" ref={count} />
           <button className="quiet" onClick={() => step(-1)} title="←" aria-label={say('One frame back')}>‹</button>
           <button className="quiet" onClick={() => step(1)} title="→" aria-label={say('One frame on')}>›</button>
-          <button className="quiet" aria-pressed={loop} onClick={() => setLoop(l => !l)}>{say('Loop')}</button>
-          <button className="quiet" aria-pressed={sound} onClick={() => setSound(s => !s)}>{say('Sound')}</button>
+          <button aria-pressed={loop} onClick={() => setLoop(l => !l)}>{say('Loop')}</button>
+          <button aria-pressed={sound} onClick={() => setSound(s => !s)}>{say('Sound')}</button>
         </>}
         <span className="space" />
-        {tools}
+        {tools}{!still && save}
       </div>
       {voices && !still && <><VoiceTrack playing={playing && !onTake} on={hear} voices={lines.voices} /><VoiceBar on={hear} set={setHear} v={lines} /></>}
     </>

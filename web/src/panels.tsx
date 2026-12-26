@@ -4,6 +4,7 @@ import type { Change, DeliveryTemplate, Event, GenerationRequest, Layer, Request
 import { sectionOf, type Group } from '../../core/breakdown.ts';
 import { LAYERS, LENDABLE, PROJECT_PERMISSIONS } from '../../core/types.ts';
 import { VoiceCast } from './voice.tsx';
+import { TERMS } from '../../core/lines.ts';
 import { applyChange, undoOf } from '../../core/changes.ts';
 import { targetOf } from '../../core/actions.ts';
 import { canDecide } from '../../core/todo.ts';
@@ -67,6 +68,7 @@ function RequestCard({ r, mine }: { r: Request; mine?: boolean }) {
       <h4>{say('wants to generate {shots}', { shots: r.shots.join(', ') })}</h4>{from}{note}
       <p>{say('{n} seconds with {model}', { n: (r.t1 - r.t0).toFixed(1), model: r.model })} · {say('redo {shots}', { shots: r.redo.join(', ') })}</p>
       <p><b>{say('Estimated cost: {n} {unit}', { n: r.cost, unit: data.project.currency })}</b></p>
+      {r.audio && <><p><b>{say(r.audio.use === 'timbre' ? 'The video model gets a sample of these preview voices' : 'The video model gets the finished preview dialogue, for the lips')}</b>: {r.audio.voices.join('; ')}</p><p className="muted">{say(TERMS)}</p></>}
       <details><summary>{say('Read the prompt')}</summary><pre>{r.prompt}</pre></details>
       {buttons('Approve')}
     </article>
@@ -182,7 +184,7 @@ export function RedoPanel() {
 
 function Piece({ part, model }: { part: Part; model: string }) {
   const { data, id, say, attempt, run, can, tell } = useSession(), still = data.project.kind === 'still', [ref, setRef] = useState<Reference | null>(null), [busy, setBusy] = useState(false), [cost, setCost] = useState('');
-  const t0 = still ? 0 : Math.max(0, part.t0 - HANDLE), t1 = still ? 1 : Math.min(data.scene.duration, part.t1 + HANDLE), built = useMemo(() => buildPrompt(data, part.shots, t0, t1, ref?.previs?.file), [data, part, ref]), along = part.shots.filter(s => !part.redo.includes(s));
+  const t0 = still ? 0 : Math.max(0, part.t0 - HANDLE), t1 = still ? 1 : Math.min(data.scene.duration, part.t1 + HANDLE), built = useMemo(() => buildPrompt(data, part.shots, t0, t1, ref?.previs?.file, ref?.audio ? { use: ref.audio.forTheRequest.use, who: ref.audio.files.map(f => f.who) } : undefined), [data, part, ref]), along = part.shots.filter(s => !part.redo.includes(s));
   const amount = Number(cost), ok = cost.trim() !== '' && Number.isFinite(amount) && amount >= 0;
   return (
     <article className="todo">
@@ -193,8 +195,9 @@ function Piece({ part, model }: { part: Part; model: string }) {
       <details><summary>{say('Prompt')}</summary><pre>{built.text}</pre><button onClick={() => navigator.clipboard.writeText(built.text).then(() => tell(say('Copied')))}>{say('Copy')}</button></details>
       <button disabled={busy} onClick={async () => { setBusy(true); setRef(await attempt(() => api.reference(id, data.scene.id, part.shots))); setBusy(false); }}>{say(busy ? 'Drawing the previs…' : 'Export previs and prompt')}</button>
       {ref?.previs && <code className="path">{ref.previs.path}</code>}
+      {ref?.audio?.files.map(f => <code key={f.path} className="path">{f.path}</code>)}
       <div className="row"><label className="field"><span>{say('Estimated cost')}</span><input type="number" min={0} value={cost} onChange={e => setCost(e.target.value)} /><em>{data.project.currency}</em></label>
-        <button className="main" disabled={!ok || part.tooLong || part.tooShort} title={ok ? '' : say('No price is known here. Look it up where you generate.')} onClick={() => run({ type: 'requestGeneration', shots: part.shots, redo: part.redo, t0, t1, model, prompt: built.text, refs: built.refs.map(r => r.file), cost: amount })}>{say(can('spend') ? 'Generate (approved by you)' : 'Ask for approval')}</button></div>
+        <button className="main" disabled={!ok || part.tooLong || part.tooShort} title={ok ? '' : say('No price is known here. Look it up where you generate.')} onClick={() => run({ type: 'requestGeneration', shots: part.shots, redo: part.redo, t0, t1, model, prompt: built.text, refs: built.refs.map(r => r.file), cost: amount, ...(ref?.audio ? { audio: ref.audio.forTheRequest } : {}) })}>{say(can('spend') ? 'Generate (approved by you)' : 'Ask for approval')}</button></div>
       <p className="muted">{say('Usually an agent does this part. You can also do it by hand.')}</p>
     </article>
   );

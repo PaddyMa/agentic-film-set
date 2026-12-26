@@ -205,3 +205,46 @@ test('a film with many scenes is told in short, and find gives the whole entries
   assert.equal(some.found, '8 of 34 scenes');
   assert.equal(some.scenes[0].synopsis, 'Somebody waits.');
 });
+
+test('versions: an agent keeps, compares and puts to use, and settles only with somebody\'s words', async () => {
+  const any = await connect('solo', 'alley'), run = (name: string, args: object = {}) => use(name, args, any), clip = (await run('get_scene', { scene: 's01' })).segments[0].id as string;
+  const started = await run('previs_version', { do: 'start', scene: 's01', clips: [clip], why: 'Seen from above' });
+  assert.deepEqual(started.versions, [{ clip, version: 2 }]);
+  const cam = (await data()).scene.shots[0].camera;
+  await run('change', { scene: 's01', changes: [{ op: 'shot.camera', shot: 'S1', camera: { ...cam, fov: 70 } }] });
+  const list = (await run('previs_version', { scene: 's01' })).clips[clip];
+  assert.deepEqual(list.map((v: { version: number; inUse?: boolean; why: string }) => [v.version, !!v.inUse, v.why]), [[1, false, 'the first one'], [2, true, 'Seen from above']]);
+  const seen = await raw(any, 'look', { scene: 's01', clip, version: 1, shots: ['S1'] });
+  assert.ok(!seen.isError, seen.content[0].text);
+  await run('previs_version', { do: 'use', scene: 's01', clip, version: 1 });
+  assert.equal((await data()).scene.shots[0].camera.fov, cam.fov);
+  await refused('previs_version', { do: 'import', scene: 's01', clip, why: 'x' }, /say where it comes from/, any);
+  // The place gets a model out of the scene; the scene is told of a newer one and does not take it by itself.
+  const lamp = (await data()).scene.set[0].id;
+  await run('change', { scene: 's01', changes: [{ op: 'model.version', asset: 'alley', from: { scene: 's01' }, version: { why: 'From the previs' } }, { op: 'use', asset: 'alley' }, { op: 'model.version', asset: 'alley', from: { version: 1, changes: [{ op: 'remove', id: lamp }] }, version: { why: 'Without the first piece' } }] });
+  const scene = await run('get_scene', { scene: 's01' });
+  assert.deepEqual([scene.newerModels[0].have, scene.newerModels[0].now], [1, 2]);
+  const alley = (await run('get_assets', { asset: 'alley' })).assets[0];
+  assert.equal(alley.parts.find((p: { kind: string }) => p.kind === 'model').versionList.length, 2);
+  assert.ok((await run('get_assets', { state: 'look' })).assets.some((a: { id: string }) => a.id === 'alley'));
+  const no = await raw(any, 'change', { scene: 's01', changes: [{ op: 'settle', asset: 'alley', approval: {} }] });
+  assert.match(no.content[0].text!, /exact words/);
+  await run('change', { scene: 's01', changes: [{ op: 'settle', asset: 'alley', approval: { who: 'Mei', words: 'Good, keep it', source: 'chat' } }] });
+  assert.equal((await data()).library.find(a => a.id === 'alley')!.models![0].versions[1].settled!.words, 'Good, keep it');
+  await any.close();
+});
+
+test('what belongs to the whole film needs no scene', async () => {
+  const p = (await use('create_project', { name: 'Many scenes', aspect: [16, 9] })) as { id?: string; project?: string }, id = (p.id ?? p.project)!;
+  const place = { op: 'asset', asset: { id: 'quay', kind: 'place', name: 'The quay' } }, look = { op: 'setting', setting: { id: 'quay-look', layer: 'art', appliesTo: ['quay'], title: 'Quay', text: 'Wet stone.', images: [] } };
+  const solo = await connect('solo', id), dp = await connect('dp', id);
+  try {
+    const none = await use('change', { project: id, changes: [place] }, solo) as { applied: number; scene?: string };
+    assert.deepEqual([none.applied, none.scene], [1, undefined], 'also before there is a scene');
+    await refused('change', { project: id, changes: [look] }, /a request is kept with a scene/, dp);
+    for (const name of ['One', 'Two']) await use('edit_film', { project: id, edit: { type: 'sceneAdd', scene: { name } } }, solo);
+    assert.equal((await use('change', { project: id, changes: [look, { op: 'asset.mark', asset: 'quay', first: true }] }, solo) as { applied: number }).applied, 2);
+    assert.equal((await use('change', { project: id, changes: [{ ...look, setting: { ...look.setting, text: 'Dry stone.' } }] }, dp) as { requests: number }).requests, 1, 'a request finds its place by itself');
+    await refused('change', { project: id, changes: [look, { op: 'duration', duration: 5 }] }, /Say which scene: /, solo);
+  } finally { await solo.close(); await dp.close(); }
+});

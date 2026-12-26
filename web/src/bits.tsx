@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Change, Comment, Event, Layer, Setting, ShotStatus } from '../../core/types.ts';
 import { previewChange, targetOf } from '../../core/actions.ts';
 import { noteOn } from '../../core/review.ts';
-import { filmWide } from '../../core/changes.ts';
+import { filmWide, onServer } from '../../core/changes.ts';
 import type { Reach } from '../../server/store.ts';
 import { api, mediaUrl } from './api.ts';
 import { idFor, TYPES, type Group } from '../../core/breakdown.ts';
@@ -85,15 +85,16 @@ function brief(v: unknown): string {
 /** Which finished shots a change would send back for a redo. */
 export function Affected({ change }: { change: Change }) {
   const { data, say, id, sceneId } = useSession();
-  const wide = filmWide(change), key = JSON.stringify(change), [film, setFilm] = useState<Reach[] | null>(null);
+  const wide = filmWide(change), key = JSON.stringify(change), [film, setFilm] = useState<Reach[] | null>(null), there = onServer(change), [hit, setHit] = useState<string[] | null>(null);
   // Something the whole film shares: ask how far it reaches, once the typing stops.
-  useEffect(() => { setFilm(null); if (!wide || !sceneId) return; let on = true; const t = setTimeout(() => { api.preview(id, sceneId, change).then(r => { if (on) setFilm(r.film ?? []); }, () => {}); }, 400); return () => { on = false; clearTimeout(t); }; }, [key, sceneId]);
+  useEffect(() => { setFilm(null); setHit(null); if (!(wide || there) || !sceneId) return; let on = true; const t = setTimeout(() => { api.preview(id, sceneId, change).then(r => { if (on) { setFilm(r.film ?? []); setHit(r.affected.map(a => a.shot)); } }, () => {}); }, 400); return () => { on = false; clearTimeout(t); }; }, [key, sceneId]);
   if (wide && film) {
     const n = film.reduce((a, r) => a + r.shots.length, 0);
     if (n) return <p className="affected">{say('Reaches {scenes} scenes and {shots} finished shots, {s} s to generate again: {where}', { scenes: film.length, shots: n, s: Math.round(film.reduce((a, r) => a + r.seconds, 0)), where: film.slice(0, 6).map(r => r.scene).join(', ') + (film.length > 6 ? '…' : '') })}</p>;
   }
   let shots: string[];
-  try { shots = previewChange(data, change).affected.map(a => a.shot); } catch (e) { return <p className="warn">{(e as Error).message}</p>; }
+  if (there && !hit) return null;
+  try { shots = hit && there ? hit : previewChange(data, change).affected.map(a => a.shot); } catch (e) { return <p className="warn">{(e as Error).message}</p>; }
   return <p className="affected">{shots.length ? say('If accepted, these shots need a redo: {shots}', { shots: shots.join(', ') }) : say('No finished shot is affected.')}</p>;
 }
 
@@ -117,8 +118,8 @@ export function RequestDialog({ change, layer, onClose, onSent }: { change: Chan
 
 /** `on` = the take that is in the picture, or null for the previs. */
 export function Pins({ on }: { on: (shot: string) => string | null }) {
-  const { data } = useSession(), shot = useUnder(), take = on(shot.id);
-  const list = data.comments.filter((c): c is Comment & { x: number; y: number } => c.shot === shot.id && noteOn(c) === take && !c.resolvedBy && c.x !== null && c.y !== null);
+  const { data, clip } = useSession(), shot = useUnder(), take = on(shot.id), now = clip?.version ?? data.versions?.find(v => v.current && data.scene.segments.find(g => g.id === v.clip)?.shots.includes(shot.id))?.n;
+  const list = data.comments.filter((c): c is Comment & { x: number; y: number } => c.shot === shot.id && noteOn(c, now ?? 1) === take && !c.resolvedBy && c.x !== null && c.y !== null);
   return <div className="pins">{list.map((c, i) => <span key={c.id} className="pin" style={{ left: `${c.x * 100}%`, top: `${c.y * 100}%` }} title={`${c.by.name}: ${c.text}`}>{i + 1}</span>)}</div>;
 }
 

@@ -95,6 +95,9 @@ test('the whole line: change, request, reference, budget, clip, cuts, signature,
   assert.notEqual((await call(`${S1}/reference`, { shots, labels: false })).body.previs.file, ref.previs.file);
   assert.deepEqual([ref.t0, ref.t1, ref.undecided], [4.5, 9.5, []]);
   assert.equal(ffprobe(ref.previs.path, 'stream=nb_frames'), '120');
+  assert.ok(existsSync(ref.frames.first.path) && existsSync(ref.frames.last.path));
+  assert.deepEqual([ref.cuts.map((c: { to: string }) => c.to), ref.spare, ref.shots.length], [['S6', 'S7', 'S8'], { before: 0.5, after: 0.5 }, 4]);
+  assert.ok(ref.shots[0].camera.start.pos.length === 3 && ref.shots[0].inPicture.length > 0);
   assert.ok(existsSync(ref.sheet.path) && ref.references.every((r: { path: string }) => existsSync(r.path)));
 
   const gen = (await act(agent('gensup'), { type: 'requestGeneration', shots, redo: ['S5', 'S8'], t0: ref.t0, t1: ref.t1, model: 'happywan', prompt: ref.prompt, refs: [], cost: 80 })).body;

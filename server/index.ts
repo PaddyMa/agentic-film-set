@@ -5,7 +5,7 @@ import { createServer as createVite } from 'vite';
 import { api } from './api.ts';
 import { ROOT } from './store.ts';
 import { available } from './ffmpeg.ts';
-import { logLine } from './log.ts';
+import { logLine, noteSilentEnd } from './log.ts';
 
 const PORT = Number(process.env.PORT ?? 5180);
 const HOST = '127.0.0.1';
@@ -35,6 +35,7 @@ server.on('error', e => {
   process.exit(2);
 });
 server.listen(PORT, HOST, async () => {
+  noteSilentEnd();
   logLine(`started on port ${PORT}, process ${process.pid}`);
   console.log(`Open http://localhost:${PORT}`);
   if (!(await available())) console.log('ffmpeg was not found. Exporting and taking in clips will not work until you install it or set FFMPEG_PATH.');

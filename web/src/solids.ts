@@ -72,11 +72,15 @@ const BUILT_IN: Record<string, { map?: string; color?: string; rough: number; mo
   plaster: { map: 'plaster', color: '#e2dccf', rough: 1 }, concrete: { map: 'concrete', color: '#a3a3a0', rough: 0.95 }, tiles: { map: 'tiles', color: '#e8e8e4', rough: 0.35 }, grass: { map: 'grass', color: '#6f8f4a', rough: 1 },
   metal: { color: '#2a2e36', rough: 0.5, more: { metalness: 0.5 } }, puddle: { color: '#2c3a52', rough: 0.12, more: { metalness: 0.2 } },
 };
+/** Thins out towards its outline, so a round solid looks like a puff and many of them like a bank of fog. */
+class Mist extends THREE.MeshStandardMaterial {
+  onBeforeCompile(s: { fragmentShader: string }) { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a *= smoothstep(0.08, 1.0, abs(dot(normalize(normal), normalize(vViewPosition))));\n#include <opaque_fragment>'); }
+}
 const FINISH: Record<string, (color: string) => THREE.MeshStandardMaterial> = {
   /** Shines by itself, whatever the light. It does not light other things. */
   glow: c => std('#000000', 1, { emissive: c, emissiveIntensity: 1.6 }),
   metal: c => std(c, 0.32, { metalness: 0.45 }), gloss: c => std(c, 0.14), glass: c => std(c, 0.05, { transparent: true, opacity: 0.28, depthWrite: false }),
-  cloth: c => std(c, 1, { map: texture('cloth') }),
+  cloth: c => std(c, 1, { map: texture('cloth') }), mist: c => new Mist({ color: c, roughness: 1, transparent: true, opacity: 0.6, depthWrite: false, envMapIntensity: 0 }),
 };
 export function surface(name: string, repeat?: [number, number]): THREE.MeshStandardMaterial {
   const own = Object.hasOwn(BUILT_IN, name) ? BUILT_IN[name] : null, [finish, color] = name.split(':');

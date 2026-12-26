@@ -1,11 +1,12 @@
 // The 3D previs of a clip, where things can be picked and moved, and the table of cuts of a take.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Cut, Take } from '../../core/types.ts';
 import { dragChange, findEntity } from '../../core/changes.ts';
 import { shotAt } from '../../core/evaluate.ts';
 import type { Clip } from '../../core/review.ts';
 import { Stage, type View } from './stage.ts';
-import { Bar, pieceOf } from './reels.tsx';
+import { pieceOf } from '../../core/edit.ts';
+import { Bar } from './reels.tsx';
 import { clock, playhead, typing, usePlayhead, useSession, useUnder } from './session.ts';
 import { Cells } from './clip.tsx';
 import { Pins } from './bits.tsx';
@@ -14,7 +15,7 @@ import { useVoices, VoiceBar, VoiceTrack } from './voice.tsx';
 
 const Over = () => <><Pins on={() => null} /><Marker /></>;
 
-export function Previs3D({ clip }: { clip: Clip }) {
+export function Previs3D({ clip, save }: { clip: Clip; save?: ReactNode }) {
   const s = useSession(), shot = useUnder(), { data, cue, picked, pick, say, change, owners, aspect, peek, setPeek } = s, { project } = data, scene = peek?.scene ?? data.scene;
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage>(null), t = useRef(cue.t);
   const [view, setView] = useState<View>('shot'), [playing, setPlaying] = useState(false), still = project.kind === 'still';
@@ -105,6 +106,7 @@ export function Previs3D({ clip }: { clip: Clip }) {
         <span className="space" />
         {view === 'free' && <button onClick={() => { pick({ what: 'camera', shot: still ? shot.id : shotAt(scene, t.current).id }); }}>{say('Pick the camera')}</button>}
         <div className="seg"><button aria-pressed={view === 'shot'} onClick={() => setView('shot')}>{say('Shot camera')}</button><button aria-pressed={view === 'free'} onClick={() => { setView('free'); s.setMark({ ...s.mark, on: false }); }}>{say('Free view')}</button></div>
+        {!still && save}
       </div>
       {!still && <><VoiceTrack playing={playing} on={hear} voices={voices.voices} /><VoiceBar on={hear} set={setHear} v={voices} shots={clip.segment.shots} /></>}
     </>

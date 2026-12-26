@@ -3,22 +3,24 @@ import type http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
-import type { Actor, Change, SceneContent } from '../core/types.ts';
+import type { Actor, Change, PreviewAudio, SceneContent } from '../core/types.ts';
 import { neverStale, previewChange, Refused, type Action } from '../core/actions.ts';
-import { filmWide } from '../core/changes.ts';
+import { layersOf, reachesScenes } from '../core/changes.ts';
 import { clipParts } from '../core/breakdown.ts';
+import type { SaveWhat } from '../core/edit.ts';
 import * as ff from './ffmpeg.ts';
 import * as jobs from './jobs.ts';
+import * as save from './save.ts';
 import * as material from './material.ts';
 import * as store from './store.ts';
 import * as voice from './voice.ts';
-import { providers } from './providers.ts';
+import { listed } from './providers.ts';
 
 type Req = http.IncomingMessage;
 type Res = http.ServerResponse;
 
 const MAX_BODY = 32 * 1024 * 1024;
-const TYPES: Record<string, string> = { '.glb': 'model/gltf-binary', '.mp4': 'video/mp4', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' };
+const TYPES: Record<string, string> = { '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.flac': 'audio/flac', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png' };
 
 function send(res: Res, code: number, body: unknown) {
   res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }).end(JSON.stringify(body));
@@ -72,7 +74,7 @@ function stream(res: Res, id: string, listener: boolean) {
 
 // ---------- What each person is looking at, so "this shot" means something to their agent ----------
 
-export interface Looking { actor: Actor; scene: string | null; /** The open clip (segment), the take in the player, and the shot chosen in it; null = all of it. */ clip: string | null; take: string | null; chosen: string | null; shot: string | null; t: number | null; picked: string | null; time: string }
+export interface Looking { actor: Actor; scene: string | null; /** The open clip (segment), the take in the player, and the shot chosen in it; null = all of it. */ clip: string | null; take: string | null; /** Another version of the previs than the one in use. */ version?: number; chosen: string | null; shot: string | null; t: number | null; picked: string | null; time: string }
 const looking = new Map<string, Looking>();
 
 // ---------- Routes ----------
@@ -85,22 +87,25 @@ async function inScene(req: Req, res: Res, url: URL, id: string, scene: string, 
   if (get && !what) {
     const [data, log] = await Promise.all([store.load(id, scene), store.events(id, 0, scene)]);
     const originals = (await Promise.all(data.takes.map(async t => (t.original && (await stat(jobs.mediaPath(id, t.original)).catch(() => null)) ? t.original : null)))).filter(Boolean);
-    const { scene: s, takes, board, requests, comments, snapshots } = data;
-    return { data: { scene: s, takes, board, requests, comments, snapshots }, filmRev: data.project.rev, events: log.events.slice(-300), originals };
+    const { scene: s, takes, board, requests, comments, snapshots, versions } = data;
+    return { data: { scene: s, takes, board, requests, comments, snapshots, ...(versions ? { versions } : {}) }, filmRev: data.project.rev, events: log.events.slice(-300), originals };
   }
   if (get && what === 'breakdown') { const [data, { states }] = await Promise.all([store.load(id, scene), store.sceneStates(id, scene)]); return { script: data.scene.breakdown?.script ?? '', clips: clipParts(data, states) }; }
   if (get && what === 'versions') return store.previsVersions(id, scene);
+  if (get && what === 'previs') return store.previsVersion(id, scene, extra ?? '', Number(url.searchParams.get('version')));
+  if (get && what === 'models') return store.changedHere(id, scene);
   if (get && what === 'before') return store.sceneBefore(id, extra ?? '', scene);
   if (get && what === 'voice') return voice.sceneVoices(id, scene, null, { provider: url.searchParams.get('provider') ?? undefined });
   if (get && what === 'thumb') { await sendFile(req, res, await jobs.shotThumb(id, scene, url.searchParams.get('take') ?? '', url.searchParams.get('shot') ?? '')); return; }
   if (post) switch (what) {
     case 'act': return acting(req, id, scene);
     case 'preview': {
-      const { change } = await json<Body>(req), { layer, affected } = previewChange(await store.load(id, scene), change);
-      return { layer, affected, ...(filmWide(change) ? { film: await store.reach(id, change) } : {}) };
+      const data = await store.load(id, scene), a = await store.filled(id, data, { type: 'change', change: (await json<Body>(req)).change }), { change } = a as Extract<Action, { type: 'change' }>, { layer, affected } = previewChange(data, change);
+      return { layer, layers: layersOf(data, change), affected, ...(reachesScenes(change) ? { film: await store.reach(id, change) } : {}) };
     }
     case 'look': return jobs.look(id, scene, await json(req));
-    case 'reference': { const b = await json<{ shots: string[]; handles?: number; labels?: boolean; voice?: boolean }>(req); return jobs.exportReference(id, scene, b.shots, b); }
+    case 'compare': return jobs.compare(id, scene, await json(req));
+    case 'reference': { const b = await json<{ shots: string[]; handles?: number; seconds?: number; labels?: boolean; voice?: boolean; audio?: PreviewAudio }>(req); return jobs.exportReference(id, scene, b.shots, b); }
     case 'voice': { const b = await json<{ actor: Actor; provider?: string }>(req); return voice.sceneVoices(id, scene, b.actor, { make: true, provider: b.provider }); }
     case 'register': { const b = await json<{ actor: Actor } & jobs.Incoming>(req); return jobs.register(id, scene, b.actor, b); }
     case 'generate': { const b = await json<{ actor: Actor; request: string; provider?: string }>(req); return jobs.generateWith(id, scene, b.actor, b.request, b.provider); }
@@ -152,8 +157,17 @@ async function route(req: Req, res: Res, url: URL): Promise<unknown> {
   }
   if (get) switch (what) {
     case 'trash': await store.film(id); return store.deletedScenes(id);
+    case 'shared': return extra ? store.shareable(id, extra) : store.sharing(id);
     case 'inbox': return jobs.inbox(id);
-    case 'providers': await store.film(id); return (await providers()).map(({ headers: _h, url: _u, command: _c, ...p }) => p);
+    case 'model': return store.modelView(id, extra ?? '', url.searchParams.get('model') ?? undefined, url.searchParams.has('version') ? Number(url.searchParams.get('version')) : undefined);
+    case 'save': {
+      const s = save.saveState(id, extra ?? '');
+      if (more !== 'file') return s;
+      if (!s.path) throw new store.NotFound('it is not finished yet');
+      res.setHeader('content-disposition', `attachment; filename*=UTF-8''${encodeURIComponent(s.name)}`);
+      await sendFile(req, res, s.path); return;
+    }
+    case 'providers': await store.film(id); return listed();
     case 'events': return store.events(id, Math.max(0, Number(url.searchParams.get('from')) || 0), url.searchParams.get('scene') ?? undefined);
     case 'stream': await store.film(id); stream(res, id, url.searchParams.get('as') === 'listener'); return;
     case 'todo': return (url.searchParams.get('count') ? store.waiting : store.todo)(id, { kind: url.searchParams.get('kind') === 'agent' ? 'agent' : 'human', name: url.searchParams.get('name') ?? '', role: url.searchParams.get('role') ?? '' });
@@ -176,12 +190,20 @@ async function route(req: Req, res: Res, url: URL): Promise<unknown> {
       return r;
     }
     case 'undo': { const b = await json<{ actor: Actor; instruction: string }>(req); return store.undo(id, b.actor, b.instruction); }
-    case 'looking': { const b = await json<Looking>(req); looking.set(`${id}/${b.actor.role}`, { actor: b.actor, scene: b.scene ?? null, clip: b.clip ?? null, take: b.take ?? null, chosen: b.chosen ?? null, shot: b.shot ?? null, t: b.t ?? null, picked: b.picked ?? null, time: new Date().toISOString() }); return { ok: true }; }
+    case 'looking': { const b = await json<Looking>(req); looking.set(`${id}/${b.actor.role}`, { actor: b.actor, scene: b.scene ?? null, clip: b.clip ?? null, take: b.take ?? null, chosen: b.chosen ?? null, shot: b.shot ?? null, t: b.t ?? null, ...(b.version ? { version: b.version } : {}), picked: b.picked ?? null, time: new Date().toISOString() }); return { ok: true }; }
+    case 'look': return jobs.look(id, null, await json(req));
+    case 'compare': return jobs.compare(id, null, await json(req));
     case 'deliver': { const b = await json<{ actor: Actor; template?: string; scenes?: string[] }>(req); return jobs.deliver(id, b.actor, b.template ?? null, b.scenes ?? null); }
+    case 'save': {
+      if (extra) return save.endSave(id, extra);
+      const b = await json<SaveWhat & { wait?: boolean }>(req);
+      return b.wait ? save.saveVideo(id, b) : save.startSave(id, b);
+    }
     case 'reveal': jobs.reveal((await json<{ path: string }>(req)).path); return { ok: true };
     case 'material': return material.save(id, url.searchParams.get('name') ?? '', req);
     case 'folder': await store.film(id); return { path: await material.chooseFolder(url.searchParams.get('title') ?? '') };
     case 'picture': return jobs.savePicture(id, url.searchParams.get('name') ?? 'picture', await bytes(req));
+    case 'voice': { const b = await json<{ actor: Actor; provider?: string; voice?: string; text?: string; rate?: number; tone?: string; who?: string }>(req); return voice.tryVoice(id, b.actor, b); }
     case 'media': { const b = await json<{ kind: string; file: string; title?: string }>(req); return jobs.addMedia(id, b.kind, b.file, b.title); }
   }
   throw new store.NotFound('not found');

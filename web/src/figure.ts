@@ -3,9 +3,12 @@
 import * as THREE from 'three';
 import type { Character } from '../../core/types.ts';
 import type { CharacterState } from '../../core/evaluate.ts';
+import { FINE } from '../../core/wear.ts';
 import { Bag, castAll, std } from './solids.ts';
+import { person } from './person.ts';
 
-export type Updater = (s: CharacterState, t: number) => void;
+/** `close`: whether it is big enough in the picture to need every detail. */
+export type Updater = (s: CharacterState, t: number, close?: boolean) => void;
 const { PI, sin, cos, sign, abs, max, min } = Math;
 
 // ---------- Surfaces ----------
@@ -80,13 +83,39 @@ const widen = (s: Slice[], x: (y: number) => number, z: (y: number) => number, f
 const shade = (c: string, k: number) => { const v = new THREE.Color(c); return `#${(k < 1 ? v.multiplyScalar(k) : v.lerp(new THREE.Color('#ffffff'), k - 1)).getHexString()}`; };
 const blend = (a: string, b: string, k: number) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
 
-export function mannequin(c: Character): { root: THREE.Group; update: Updater } {
+/** Hats, glasses and glowing eyes. They fit the simple and the fine figures: both heads have the same size. */
+export function headwear({ face, has, col, bodyC, skinC }: { face: THREE.Group; has: (...w: string[]) => boolean; col: Record<string, string>; bodyC: string; skinC: string }, given?: (o: THREE.Object3D, m: THREE.Material, g: THREE.BufferGeometry) => void, look?: (color: string, rough?: number, two?: boolean) => THREE.MeshStandardMaterial): void {
+  if (!has('cap', 'beanie', 'helmet', 'peaked-cap', 'fedora', 'chef-hat', 'hood', 'eyes', 'glasses', 'sunglasses')) return;
+  const bag = new Bag(), looks = new Map<string, THREE.MeshStandardMaterial>(), add = given ?? ((_o: THREE.Object3D, m: THREE.Material, g: THREE.BufferGeometry) => bag.add(g, m)), mat = look ?? ((color: string, rough = 0.88, two = false) => { const k = `${color} ${rough} ${two}`; if (!looks.has(k)) looks.set(k, std(color, rough, two ? { side: THREE.DoubleSide } : {})); return looks.get(k)!; });
+  const hatC = col.hat ?? shade(bodyC, 0.9), hat = mat(hatC, 0.85, true), band = mat(col.band ?? shade(hatC, 0.5), 0.7, true);
+  const ring = (y: number, grow: number, h: number, m: THREE.Material, tilt = 0) => add(face, m, put(sheet((u, v) => { const a = -u * PI * 2; return [sin(a) * (0.083 + grow), y + v * h, cos(a) * (0.101 + grow) - 0.004]; }, 40, 2, true), 0, 0, 0, tilt));
+  const brim = (a0: number, a1: number, out: (k: number) => number, y: number, drop: (a: number) => number, m: THREE.Material, tilt = 0) => { for (const d of [0, 0.004]) add(face, m, put(sheet((u, v) => { const a = mix(a1, a0, u), w = out(u) * v; return [sin(a) * (0.086 + w), y + d + drop(a) * v, cos(a) * (0.104 + w) - 0.004]; }, 36, 5), 0, 0, 0, tilt)); };
+  const crown = (prof: [number, number][], m: THREE.Material, squash = 1.2, tilt = 0, dent = 0) => add(face, m, put(sheet((u, v) => { const a = -u * PI * 2, k = v * (prof.length - 1), i = min(prof.length - 2, Math.floor(k)), q = k - i, e = q * q * (3 - 2 * q), w = mix(prof[i][0], prof[i + 1][0], q), y = mix(prof[i][1], prof[i + 1][1], e); return [sin(a) * w, y - dent * max(0, 1 - (sin(a) * w / 0.035) ** 2) * v ** 6, cos(a) * w * squash - 0.004]; }, 40, 24, true), 0, 0, 0, tilt));
+  if (has('cap')) { add(face, hat, shell(0.018, a => 0.26 - 0.12 * back(a), 40, 14)); brim(-1.05, 1.05, u => 0.075 * sin(u * PI) ** 0.5, 0.032, a => -0.014 - 0.012 * abs(a), hat); }
+  if (has('beanie')) { add(face, hat, shell((a, v) => 0.017 + 0.0015 * sin(a * 36), a => 0.24 - 0.3 * back(a), 120, 16)); ring(0.014, 0.016, 0.036, band, -0.14); }
+  if (has('helmet')) { add(face, hat, shell(a => 0.03 + 0.006 * back(a), a => 0.2 - 0.3 * back(a), 40, 16)); brim(-PI, PI, () => 0.022, 0.012, a => -0.02 * back(a) - 0.004, hat, -0.12); }
+  if (has('peaked-cap')) {
+    ring(0.052, 0.006, 0.04, band, -0.1); crown([[0.09, 0.09], [0.128, 0.112], [0.134, 0.128], [0.12, 0.142], [0.06, 0.146], [0, 0.144]], hat, 1.14, -0.06);
+    brim(-1.15, 1.15, u => 0.062 * sin(u * PI) ** 0.45, 0.056, a => -0.012 - 0.014 * abs(a), mat('#17130f', 0.2, true), 0); add(face, mat('#d9b04a', 0.3), put(ball(0.012, 0.015, 0.006, 10), 0, 0.09, 0.118)); add(face, mat('#d9b04a', 0.35), put(sheet((u, v) => { const a = mix(1.1, -1.1, u); return [sin(a) * 0.0925, 0.052 + v * 0.008, cos(a) * 0.111 - 0.004]; }, 20, 1), 0, 0.002, 0, -0.06));
+  }
+  if (has('fedora')) { crown([[0.092, 0.05], [0.094, 0.07], [0.09, 0.12], [0.078, 0.158], [0.05, 0.17], [0, 0.168]], hat, 1.22, -0.06, 0.026); ring(0.052, 0.01, 0.028, band, -0.06); brim(-PI, PI, () => 0.072, 0.05, a => 0.016 * abs(sin(a)) - 0.012 * cos(a), hat, -0.06); }
+  if (has('chef-hat')) { ring(0.05, 0.004, 0.085, hat, -0.06); add(face, hat, sheet((u, v) => { const a = -u * PI * 2, k = sin(v * PI * 0.94), w = 0.088 + 0.046 * k * (v < 0.9 ? 1 : (1 - v) * 10), f = 1 + 0.05 * k * cos(a * 11); return v === 1 ? [0, 0.258, -0.014] : [sin(a) * w * f * (v > 0.75 ? 1 - ((v - 0.75) / 0.25) ** 2 : 1), 0.13 + 0.125 * sin(v * PI / 2), cos(a) * w * 1.12 * f * (v > 0.75 ? 1 - ((v - 0.75) / 0.25) ** 2 : 1) - 0.014]; }, 66, 16, true)); }
+  if (has('hood')) { const cloth = mat(col.hat ?? bodyC, 0.95, true); add(face, cloth, sheet((u, v) => { const a = mix(0.62, PI * 2 - 0.62, u), th = mix(0.02, 2.5, v), q = sin(th), open = 1 - 0.0 * v; return [sin(a) * q * 0.128 * open, cos(th) * 0.158 + 0.006, cos(a) * q * 0.136 - 0.02 - 0.03 * back(a) * max(0, cos(th) + 0.2)]; }, 40, 22)); add(face, cloth, sheet((u, v) => { const a = -u * PI * 2, k = v * PI * 2, x = sin(a) * 0.1, y = cos(a) * 0.13 - 0.005, w = 0.012; return [x + sin(a) * w * cos(k), y + cos(a) * w * cos(k), 0.075 + 0.02 * cos(a) + w * sin(k)]; }, 40, 8, true)); }
+  if (has('eyes')) for (const s of [-1, 1]) add(face, std(col.eyes ?? '#ffb030', 1, { emissive: '#ffa020', emissiveIntensity: 6 }), put(ball(0.017, 0.0145, 0.012, 14), 0.034 * s, 0.006, 0.0855, 0, 0.2 * s, 0.12 * s));
+  if (has('glasses', 'sunglasses')) { const dark = has('sunglasses'), frame = mat(dark ? '#8a7440' : '#151515', 0.35), lens = dark ? std('#141414', 0.12, { metalness: 0.3 }) : std('#dfe8ee', 0.05, { transparent: true, opacity: 0.16, depthWrite: false });
+    for (const s of [-1, 1]) { const w = dark ? [0.024, 0.0195] : [0.02, 0.0165]; add(face, frame, put(new THREE.TorusGeometry(1, dark ? 0.07 : 0.16, 8, 28).scale(w[0], w[1], 0.018), 0.032 * s, dark ? 0.007 : 0.01, 0.1, 0, 0.16 * s)); add(face, lens, put(ball(w[0], w[1], 0.003, 20), 0.032 * s, dark ? 0.007 : 0.01, 0.1, 0, 0.16 * s)); add(face, frame, put(rod(0.0022, 0.1), 0.069 * s, 0.018, 0.045, PI / 2, 0.22 * s)); }
+    add(face, frame, put(rod(0.0024, 0.014), 0, 0.016, 0.1035, 0, 0, PI / 2)); }
+  if (!given) bag.into(face);
+}
+
+export function mannequin(c: Character, later?: (p: Promise<unknown>) => void): { root: THREE.Group; update: Updater } {
+  if (c.attach?.some(a => Object.hasOwn(FINE, a))) return person(c, later);
   const col = c.colors ?? {}, has = (...w: string[]) => w.some(a => c.attach?.includes(a)), real = !!(col.face || col.head);
   // Old files colour the head with the hair when the face has a colour of its own.
   const skinC = col.face ?? col.head ?? col.body ?? '#999999', hairC = col.hair ?? (col.face && col.head && col.head !== col.face ? col.head : '#3a2c22'), bodyC = col.body ?? '#999999';
   const looks = new Map<string, THREE.MeshStandardMaterial>(), mat = (color: string, rough = 0.88, two = false) => { const k = `${color} ${rough} ${two}`; if (!looks.has(k)) looks.set(k, std(color, rough, two ? { side: THREE.DoubleSide } : {})); return looks.get(k)!; };
   const dress = has('gown', 'skirt', 'long-skirt'), outer = has('jacket', 'coat', 'puffer'), topC = col.torso ?? bodyC, sleeveC = col.arm ?? topC, legC = col.legs ?? (dress ? (real ? shade(skinC, 0.92) : bodyC) : real ? shade(bodyC, 0.72) : bodyC), shirtC = has('collar', 'puffer') ? shade(topC, 0.8) : col.shirt ?? shade(topC, outer ? 1.7 : 1), shoeC = col.shoes ?? (real ? '#2b2420' : shade(bodyC, 0.7));
-  const skin = mat(skinC, 0.62), top = mat(topC, has('puffer') ? 0.35 : 0.9), sleeve = mat(sleeveC, has('puffer') ? 0.35 : 0.9), leg = mat(legC, 0.92), hair = mat(hairC, 0.7, true), hatC = col.hat ?? shade(bodyC, 0.9), hat = mat(hatC, 0.85, true), band = mat(col.band ?? shade(hatC, 0.5), 0.7, true);
+  const skin = mat(skinC, 0.62), top = mat(topC, has('puffer') ? 0.35 : 0.9), sleeve = mat(sleeveC, has('puffer') ? 0.35 : 0.9), leg = mat(legC, 0.92), hair = mat(hairC, 0.7, true);
 
   const root = new THREE.Group();
   root.scale.setScalar((c.height ?? 1.7) / 1.7);
@@ -195,23 +224,7 @@ export function mannequin(c: Character): { root: THREE.Group; update: Updater } 
   if (has('braid')) for (let i = 0; i < 9; i++) add(face, hair, put(ball(0.03 - i * 0.0014, 0.027, 0.026 - i * 0.001, 12), 0.007 * (i % 2 ? 1 : -1), -0.062 - i * 0.036, -0.108 - 0.012 * sin(i * 0.6), 0, 0, 0.35 * (i % 2 ? 1 : -1)));
 
   // ---- On the head
-  const ring = (y: number, grow: number, h: number, m: THREE.Material, tilt = 0) => add(face, m, put(sheet((u, v) => { const a = -u * PI * 2; return [sin(a) * (0.083 + grow), y + v * h, cos(a) * (0.101 + grow) - 0.004]; }, 40, 2, true), 0, 0, 0, tilt));
-  const brim = (a0: number, a1: number, out: (k: number) => number, y: number, drop: (a: number) => number, m: THREE.Material, tilt = 0) => { for (const d of [0, 0.004]) add(face, m, put(sheet((u, v) => { const a = mix(a1, a0, u), w = out(u) * v; return [sin(a) * (0.086 + w), y + d + drop(a) * v, cos(a) * (0.104 + w) - 0.004]; }, 36, 5), 0, 0, 0, tilt)); };
-  const crown = (prof: [number, number][], m: THREE.Material, squash = 1.2, tilt = 0, dent = 0) => add(face, m, put(sheet((u, v) => { const a = -u * PI * 2, k = v * (prof.length - 1), i = min(prof.length - 2, Math.floor(k)), q = k - i, e = q * q * (3 - 2 * q), w = mix(prof[i][0], prof[i + 1][0], q), y = mix(prof[i][1], prof[i + 1][1], e); return [sin(a) * w, y - dent * max(0, 1 - (sin(a) * w / 0.035) ** 2) * v ** 6, cos(a) * w * squash - 0.004]; }, 40, 24, true), 0, 0, 0, tilt));
-  if (has('cap')) { add(face, hat, shell(0.018, a => 0.26 - 0.12 * back(a), 40, 14)); brim(-1.05, 1.05, u => 0.075 * sin(u * PI) ** 0.5, 0.032, a => -0.014 - 0.012 * abs(a), hat); }
-  if (has('beanie')) { add(face, hat, shell((a, v) => 0.017 + 0.0015 * sin(a * 36), a => 0.24 - 0.3 * back(a), 120, 16)); ring(0.014, 0.016, 0.036, band, -0.14); }
-  if (has('helmet')) { add(face, hat, shell(a => 0.03 + 0.006 * back(a), a => 0.2 - 0.3 * back(a), 40, 16)); brim(-PI, PI, () => 0.022, 0.012, a => -0.02 * back(a) - 0.004, hat, -0.12); }
-  if (has('peaked-cap')) {
-    ring(0.052, 0.006, 0.04, band, -0.1); crown([[0.09, 0.09], [0.128, 0.112], [0.134, 0.128], [0.12, 0.142], [0.06, 0.146], [0, 0.144]], hat, 1.14, -0.06);
-    brim(-1.15, 1.15, u => 0.062 * sin(u * PI) ** 0.45, 0.056, a => -0.012 - 0.014 * abs(a), mat('#17130f', 0.2, true), 0); add(face, mat('#d9b04a', 0.3), put(ball(0.012, 0.015, 0.006, 10), 0, 0.09, 0.118)); add(face, mat('#d9b04a', 0.35), put(sheet((u, v) => { const a = mix(1.1, -1.1, u); return [sin(a) * 0.0925, 0.052 + v * 0.008, cos(a) * 0.111 - 0.004]; }, 20, 1), 0, 0.002, 0, -0.06));
-  }
-  if (has('fedora')) { crown([[0.092, 0.05], [0.094, 0.07], [0.09, 0.12], [0.078, 0.158], [0.05, 0.17], [0, 0.168]], hat, 1.22, -0.06, 0.026); ring(0.052, 0.01, 0.028, band, -0.06); brim(-PI, PI, () => 0.072, 0.05, a => 0.016 * abs(sin(a)) - 0.012 * cos(a), hat, -0.06); }
-  if (has('chef-hat')) { ring(0.05, 0.004, 0.085, hat, -0.06); add(face, hat, sheet((u, v) => { const a = -u * PI * 2, k = sin(v * PI * 0.94), w = 0.088 + 0.046 * k * (v < 0.9 ? 1 : (1 - v) * 10), f = 1 + 0.05 * k * cos(a * 11); return v === 1 ? [0, 0.258, -0.014] : [sin(a) * w * f * (v > 0.75 ? 1 - ((v - 0.75) / 0.25) ** 2 : 1), 0.13 + 0.125 * sin(v * PI / 2), cos(a) * w * 1.12 * f * (v > 0.75 ? 1 - ((v - 0.75) / 0.25) ** 2 : 1) - 0.014]; }, 66, 16, true)); }
-  if (has('hood')) { const cloth = mat(col.hat ?? bodyC, 0.95, true); add(face, cloth, sheet((u, v) => { const a = mix(0.62, PI * 2 - 0.62, u), th = mix(0.02, 2.5, v), q = sin(th), open = 1 - 0.0 * v; return [sin(a) * q * 0.128 * open, cos(th) * 0.158 + 0.006, cos(a) * q * 0.136 - 0.02 - 0.03 * back(a) * max(0, cos(th) + 0.2)]; }, 40, 22)); add(face, cloth, sheet((u, v) => { const a = -u * PI * 2, k = v * PI * 2, x = sin(a) * 0.1, y = cos(a) * 0.13 - 0.005, w = 0.012; return [x + sin(a) * w * cos(k), y + cos(a) * w * cos(k), 0.075 + 0.02 * cos(a) + w * sin(k)]; }, 40, 8, true)); }
-  if (has('eyes')) for (const s of [-1, 1]) add(face, std(col.eyes ?? '#ffb030', 1, { emissive: '#ffa020', emissiveIntensity: 6 }), put(ball(0.017, 0.0145, 0.012, 14), 0.034 * s, 0.006, 0.0855, 0, 0.2 * s, 0.12 * s));
-  if (has('glasses', 'sunglasses')) { const dark = has('sunglasses'), frame = mat(dark ? '#8a7440' : '#151515', 0.35), lens = dark ? std('#141414', 0.12, { metalness: 0.3 }) : std('#dfe8ee', 0.05, { transparent: true, opacity: 0.16, depthWrite: false });
-    for (const s of [-1, 1]) { const w = dark ? [0.024, 0.0195] : [0.02, 0.0165]; add(face, frame, put(new THREE.TorusGeometry(1, dark ? 0.07 : 0.16, 8, 28).scale(w[0], w[1], 0.018), 0.032 * s, dark ? 0.007 : 0.01, 0.1, 0, 0.16 * s)); add(face, lens, put(ball(w[0], w[1], 0.003, 20), 0.032 * s, dark ? 0.007 : 0.01, 0.1, 0, 0.16 * s)); add(face, frame, put(rod(0.0022, 0.1), 0.069 * s, 0.018, 0.045, PI / 2, 0.22 * s)); }
-    add(face, frame, put(rod(0.0024, 0.014), 0, 0.016, 0.1035, 0, 0, PI / 2)); }
+  headwear({ face, has, col, bodyC, skinC }, add, mat);
 
   for (const [o, bag] of bags) bag.into(o);
 

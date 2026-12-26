@@ -5,8 +5,10 @@ import { findEntity } from '../../core/changes.ts';
 import { countNotes, noteOn, type Clip } from '../../core/review.ts';
 import { cutOf } from '../../core/status.ts';
 import { takeName } from './scene.tsx';
+import { previsAt, versionIn } from '../../core/versions.ts';
+import { previsName } from './versions.tsx';
 import { api } from './api.ts';
-import { clock, NO_MARK, playhead, usePlayhead, useSession, useUnder, within, type Box } from './session.ts';
+import { clock, NO_MARK, playhead, usePlayhead, useSession, useUnder, within, type Box, type Other } from './session.ts';
 import { when } from './bits.tsx';
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
@@ -34,21 +36,21 @@ export function Marker() {
 
 /** Notes and instructions on two levels: on the whole clip, and on single shots. With no clip open: on the scene and the film. */
 export function TalkPanel() {
-  const { data, outline, sceneId, listening, say, clip, chosen, versions, setSource } = useSession(), { scene } = data;
+  const { data, outline, sceneId, listening, say, clip, chosen, versions, setSource, choose } = useSession(), { scene } = data;
   type Item = { scene?: string | null; time: string; whole: boolean; shot: string | null; el: React.JSX.Element };
   /** With a clip open: only what was said about the take in the player, or about the previs. */
-  const seen = (x: { shot: string | null; whole?: true; take?: string }) => versions(x.whole ? null : x.shot).includes(noteOn(x));
-  const mine = (x: Instruction) => (clip ? x.scene === sceneId && !!x.shot && clip.segment.shots.includes(x.shot) && seen(x) : sceneId ? x.scene === null || (x.scene === sceneId && !x.shot) : true);
+  const seen = (x: { shot: string | null; whole?: true; take?: string; version?: number }) => versions(x.whole ? null : x.shot).includes(noteOn(x, clip?.version));
+  const mine = (x: Instruction) => (clip ? x.scene === sceneId && !!x.shot && (clip.segment.shots.includes(x.shot) || clip.others.some(o => o.told.includes(x))) && seen(x) : sceneId ? x.scene === null || (x.scene === sceneId && !x.shot) : true);
   const over = (x: Instruction) => x.state === 'kept' || x.state === 'undone', closed = data.instructions.filter(x => over(x) && mine(x)).reverse();
   const items: Item[] = [
     ...data.instructions.filter(x => !over(x) && mine(x)).map(x => ({ time: x.time, whole: sceneId ? !!x.whole || !x.shot : !x.scene, shot: x.shot, scene: x.scene, el: <Card key={x.id} x={x} /> })),
-    ...(clip ? [...clip.notes.whole, ...Object.values(clip.notes.shots).flat()].filter(seen).map(c => ({ time: c.time, whole: !!c.whole, shot: c.shot, el: <Note key={c.id} c={c} /> })) : []),
+    ...(clip ? [...clip.notes.whole, ...Object.values(clip.notes.shots).flat(), ...clip.others.flatMap(o => o.notes)].filter(seen).map(c => ({ time: c.time, whole: !!c.whole, shot: c.shot, el: <Note key={c.id} c={c} /> })) : []),
   ].sort((a, b) => (a.time < b.time ? 1 : -1));
   const whole = items.filter(x => x.whole), order = scene.shots.map(s => s.id), single = items.filter(x => !x.whole).sort((a, b) => Number(b.shot === chosen?.id) - Number(a.shot === chosen?.id) || order.indexOf(a.shot!) - order.indexOf(b.shot!));
   // Over the whole film there can be hundreds: what belongs to a scene is folded away under it, in film order.
   const byScene = sceneId ? [] : outline.map(s => [s.id, items.filter(x => x.scene === s.id)] as const).filter(([, list]) => list.length);
-  const shown = clip ? [...new Set([...versions(null), ...clip.shots.flatMap(s => versions(s.id))])] : [], named = (on: string | null) => (on && clip ? takeName(clip, on, say) : say('Previs'));
-  const elsewhere = clip ? [null, ...[...clip.takes].reverse().filter(g => g.take.file).map(g => g.take.id)].filter(on => !shown.includes(on) && countNotes(clip, on) > 0) : [];
+  const shown = clip ? [...new Set([...versions(null), ...clip.shots.flatMap(s => versions(s.id))])] : [], named = (on: string | null) => (!clip ? say('Previs') : on === null || versionIn(on) !== null ? previsName(clip, on, say) : takeName(clip, on, say));
+  const elsewhere = clip ? [null, ...clip.others.map(o => previsAt(o.n)), ...[...clip.takes].reverse().filter(g => g.take.file).map(g => g.take.id)].filter(on => !shown.includes(on) && countNotes(clip, on) > 0) : [];
   return (
     <>
       <section className="panel talk">
@@ -86,7 +88,7 @@ function useDraft(key: string): [string, (t: string) => void] {
 }
 
 function Composer() {
-  const s = useSession(), { say, run, sceneId, picked, pick, mark, setMark, data, clip, chosen, choose, source, versions, tell, id } = s, [text, setText] = useDraft(`filmset.draft.${id}`), [film, setFilm] = useState(false), [busy, setBusy] = useState(false), under = useUnder(), still = data.project.kind === 'still';
+  const s = useSession(), { say, run, sceneId, picked, pick, mark, setMark, data, clip, chosen, choose, source, versions, tell, id, other, others } = s, [text, setText] = useDraft(`filmset.draft.${id}`), [film, setFilm] = useState(false), [busy, setBusy] = useState(false), under = useUnder(), still = data.project.kind === 'still';
   // Over the whole film: a note is for the film or for one scene, first of all the one that is open in the breakdown.
   const [to, setTo] = useState<string | null>(s.looking), ask = useAsk(), plan = data.project.start?.plan;
   useEffect(() => setTo(s.looking), [s.looking]);
@@ -102,15 +104,17 @@ function Composer() {
   const thing = !picked ? null : picked.what === 'entity' ? picked.id : `${picked.what} of ${picked.shot}`;
   const name = useMemo(() => { if (!picked || picked.what !== 'entity') return thing; try { const { entity } = findEntity(data.scene, picked.id); return 'name' in entity ? entity.name : entity.id; } catch { return null; } }, [picked, data.scene, thing]);
   // It belongs to what is in the picture: that take, or the previs. Side by side: the one that is chosen, first the right one.
-  const [side, setSide] = useState<0 | 1>(1), both = versions(single ? shot.id : null), on = !clip ? null : both[side] !== undefined ? both[side] : both[0], take = clip?.takes.find(g => g.take.id === on)?.take, called = (x: string | null) => (x && clip ? takeName(clip, x, say) : say('Previs'));
+  const [side, setSide] = useState<0 | 1>(1), both = versions(single ? shot.id : null), on = !clip ? null : both[side] !== undefined ? both[side] : both[0], take = clip?.takes.find(g => g.take.id === on)?.take, called = (x: string | null) => (!clip ? say('Previs') : x === null || versionIn(x) !== null ? previsName(clip, x, say) : takeName(clip, x, say));
+  // On another version of the previs: its number, and the times it had when it was kept.
+  const there = on === null ? undefined : others[on], alone = !!other, twin = there?.scene.shots.find(x => x.id === shot.id) ?? there?.scene.shots[0];
   const send = async (note: boolean) => {
     if (!text.trim() || busy) return;
     setBusy(true);
     if (target) { if (await ask(target.about, text)) setText(''); setBusy(false); return; }
     // The time and the shot must agree: a chosen shot the playhead has left counts from its start.
-    const inside = area ? mark.t : shot.id === under.id ? Math.max(shot.t0, within(clip, playhead.t)) : shot.t0, t = round(inside), point = area ? { x: round(area[0] + area[2] / 2), y: round(area[1] + area[3] / 2) } : { x: null, y: null }, cut = take && cutOf(take, shot.id);
-    const r = await run(note ? { type: 'comment', shot: shot.id, ...(single ? {} : { whole: true }), ...(take ? { take: take.id, t: cut ? round(Math.min(cut.out - 0.01, cut.in + Math.max(0, inside - shot.t0))) : 0 } : { t }), layer: null, ...point, text }
-      : about !== 'clip' ? { type: 'instruct', text } : { type: 'instruct', text, shot: shot.id, t, ...(single ? {} : { whole: true }), ...(take ? { take: take.id } : {}), ...(area ? { box: area } : {}), ...(thing && name ? { picked: thing } : {}) }, about === 'film' && !note);
+    const inside = area ? mark.t : shot.id === under.id ? Math.max(shot.t0, alone ? within0(other) : within(clip, playhead.t)) : shot.t0, t = round(!there ? inside : there.t0 + (alone ? inside : Math.min(twin!.t1 - 0.01, twin!.t0 + inside - shot.t0))), version = on !== null && versionIn(on) !== null ? { version: versionIn(on)! } : {}, point = area ? { x: round(area[0] + area[2] / 2), y: round(area[1] + area[3] / 2) } : { x: null, y: null }, cut = take && cutOf(take, shot.id);
+    const about1 = there ? twin!.id : shot.id, r = await run(note ? { type: 'comment', shot: about1, ...(single ? {} : { whole: true }), ...(take ? { take: take.id, t: cut ? round(Math.min(cut.out - 0.01, cut.in + Math.max(0, inside - shot.t0))) : 0 } : { t, ...version }), layer: null, ...point, text }
+      : about !== 'clip' ? { type: 'instruct', text } : { type: 'instruct', text, shot: about1, t, ...(single ? {} : { whole: true }), ...(take ? { take: take.id } : version), ...(area ? { box: area } : {}), ...(thing && name ? { picked: thing } : {}) }, about === 'film' && !note);
     setBusy(false);
     if (!r) return;
     setText(''); setMark(NO_MARK);
@@ -120,7 +124,7 @@ function Composer() {
   return (
     <form className="composer" onSubmit={e => { e.preventDefault(); void send(false); }}>
       <div className="chips">
-        {clip ? <>{chip(shot.id, !all, () => (all ? setAll(false) : choose(null)), chosen ? '' : say('The shot in the picture. Click a shot below the picture to stay on it.'))}{clip.shots.length > 1 && chip(say('{clip} whole clip', { clip: clip.segment.id }), all, () => { choose(null); setAll(true); })}</>
+        {clip ? <>{chip(shot.id, !all, () => (all ? setAll(false) : choose(null)), chosen ? '' : say('The shot in the picture. Click a shot below the picture to stay on it.'))}{(other?.scene ?? clip).shots.length > 1 && chip(say('{clip} whole clip', { clip: clip.segment.id }), all, () => { choose(null); setAll(true); })}</>
           : sceneId ? <>{chip(area ? shot.id : say('Whole scene'), !film, () => setFilm(false))}{chip(say('The whole film'), film && !area, () => setFilm(true))}</> : <>
             {scenes.length > 0 && <select className={`chip ${target ? 'on' : ''}`} value={target?.key ?? ''} aria-label={say('The note is for this scene')} title={say('The note is for this scene')} onChange={e => setTo(e.target.value || null)}><option value="">{say('One scene…')}</option>{scenes.map(x => <option key={x.key} value={x.key}>{x.name}</option>)}</select>}
             {chip(say('The whole film'), !target, () => setTo(null))}</>}
@@ -131,26 +135,29 @@ function Composer() {
       <textarea rows={3} value={text} aria-label={say('What should change?')} placeholder={say('What should change?')} onChange={e => { if (!text) playhead.hold(); setText(e.target.value); }}
         onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(false); } }} />
       <div className="row"><button className="main" disabled={!text.trim() || busy}>{say('To the agent')}</button><button type="button" disabled={!text.trim() || busy || about !== 'clip'} title={about === 'clip' ? '' : say('Notes for people sit on a clip. Open one first.')} onClick={() => send(true)}>{say('Note for people')}</button>
-        <span className="space" />{clip && <small className="muted num">{called(on)}{!still && <Moment clip={clip} />}</small>}</div>
+        <span className="space" />{clip && <small className="muted num">{called(on)}{!still && <Moment t0={other ? 0 : clip.t0} seconds={other?.scene.duration ?? clip.seconds} />}</small>}</div>
     </form>
   );
 }
 /** The second of the clip a note will point at. */
-function Moment({ clip }: { clip: Clip }) { const { say } = useSession(), t = usePlayhead(); return <> · {say('at {t}', { t: clock(Math.min(clip.seconds, Math.max(0, t - clip.t0))) })}</>; }
+function Moment({ t0, seconds }: { t0: number; seconds: number }) { const { say } = useSession(), t = usePlayhead(); return <> · {say('at {t}', { t: clock(Math.min(seconds, Math.max(0, t - t0))) })}</>; }
+const within0 = (o: Other) => within(null, Math.min(o.scene.duration - 0.01, playhead.t));
 
 /** Where something points: a clip and a second of it, a shot, a scene. */
-function Place({ scene, shot, t, whole, take, about }: { scene: string | null; shot: string | null; t: number | null; whole?: boolean; take?: string; about?: string }) {
-  const { sceneId, openScene, lookAt, go, choose, say, data, clips, clip } = useSession(), still = data.project.kind === 'still';
+function Place({ scene, shot, t, whole, take, about, version }: { scene: string | null; shot: string | null; t: number | null; whole?: boolean; take?: string; about?: string; version?: number }) {
+  const { sceneId, openScene, lookAt, go, choose, say, data, clips, clip, openClip, setSource } = useSession(), still = data.project.kind === 'still';
   if (!scene) return <span className="place">{about ? data.library.find(a => a.id === about)?.name ?? about : say('The whole film')}</span>;
-  const here = scene === sceneId, c = here && shot ? clips.find(x => x.segment.shots.includes(shot)) : undefined, sec = c && t !== null && !still ? clock(Math.max(0, t - c.t0)) : null;
+  const here = scene === sceneId, old = here && shot && !take ? clips.find(x => x.others.some(o => o.n === (version ?? 1)) && data.versions!.some(v => v.clip === x.segment.id && v.n === (version ?? 1) && v.shots.includes(shot))) : undefined;
+  if (old) return <button className="quiet place" onClick={() => { if (old.segment.id !== clip?.segment.id) openClip(old.segment.id, previsAt(version ?? 1)); else setSource(previsAt(version ?? 1)); go(shot!, undefined, 0); }}>{[whole ? (clip ? say('whole clip') : old.segment.id) : shot, previsName(old, previsAt(version ?? 1), say)].join(' · ')}</button>;
+  const c = here && shot ? clips.find(x => x.segment.shots.includes(shot)) : undefined, sec = c && t !== null && !still ? clock(Math.max(0, t - c.t0)) : null;
   if (here && shot && !c) return <span className="place">{shot}</span>;
-  const label = c ? [whole ? (clip ? say('whole clip') : c.segment.id) : shot, take && c.takes.some(g => g.take.id === take) ? takeName(c, take, say) : say('Previs'), sec].filter(Boolean).join(' · ') : [scene, shot].filter(Boolean).join(' · ');
+  const label = c ? [whole ? (clip ? say('whole clip') : c.segment.id) : shot, take && c.takes.some(g => g.take.id === take) ? takeName(c, take, say) : previsName(c, null, say), sec].filter(Boolean).join(' · ') : [scene, shot].filter(Boolean).join(' · ');
   return <button className="quiet place" onClick={() => { if (!here) { openScene(scene, shot ?? undefined, t ?? undefined); return; } if (!c || !shot) return; lookAt(shot, take && c.takes.some(g => g.take.id === take && g.take.file) ? take : 'previs'); choose(whole ? null : shot); go(shot, t ?? undefined); }}>{label}</button>;
 }
 
 function Note({ c }: { c: Comment }) {
   const { say, run, sceneId, data } = useSession(), cut = c.take ? cutOf(data.takes.find(t => t.id === c.take), c.shot) : undefined, start = data.scene.shots.find(s => s.id === c.shot)?.t0 ?? 0;
-  return <article className={`note ${c.by.kind}`}><p className="meta"><b>{c.by.kind === 'agent' ? `QC · ${c.by.name}` : say(c.by.name)}</b><Place scene={sceneId} shot={c.shot} t={cut ? start + Math.max(0, c.t - cut.in) : c.t} whole={c.whole} take={c.take} /></p><p className="words">{c.text}</p><button className="quiet" onClick={() => run({ type: 'resolve', comment: c.id })}>{say('Done')}</button></article>;
+  return <article className={`note ${c.by.kind}`}><p className="meta"><b>{c.by.kind === 'agent' ? `QC · ${c.by.name}` : say(c.by.name)}</b><Place scene={sceneId} shot={c.shot} t={cut ? start + Math.max(0, c.t - cut.in) : c.t} whole={c.whole} take={c.take} version={c.version} /></p><p className="words">{c.text}</p><button className="quiet" onClick={() => run({ type: 'resolve', comment: c.id })}>{say('Done')}</button></article>;
 }
 
 export function Card({ x }: { x: Instruction }) {
@@ -171,7 +178,7 @@ export function Card({ x }: { x: Instruction }) {
   const reply = async () => { if (text.trim() && (await run({ type: 'reply', instruction: x.id, text }, true))) { setText(''); setMore(false); } };
   return (
     <article className={`say ${x.state}`}>
-      <p className="meta"><b>{say(x.by.name)}</b> <Place scene={x.scene} shot={x.shot} t={x.t} whole={x.whole} take={x.take} about={x.asset ?? x.planned} /> <time>{when(x.time)}</time></p>
+      <p className="meta"><b>{say(x.by.name)}</b> <Place scene={x.scene} shot={x.shot} t={x.t} whole={x.whole} take={x.take} version={x.version} about={x.asset ?? x.planned} /> <time>{when(x.time)}</time></p>
       <p className="words">{x.text}</p>
       {x.replies.map((r, i) => <p key={i} className={`words ${r.by.kind}`}><b>{r.by.kind === 'agent' ? r.by.name : say(r.by.name)}</b> {r.text}</p>)}
       {made.length > 0 && <p className="did">{say('{n} changes', { n: made.length })}{redo.length > 0 && <> · {say('redo {shots}', { shots: redo.join(', ') })}</>}</p>}

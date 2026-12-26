@@ -45,3 +45,16 @@ test('lines: typed like a script, and they move along when time is put in or a s
   assert.ok(Math.abs(after.lines![0].t! - (after.t0 + 0.1)) < 1e-6);
   assert.deepEqual(changedLayers(fingerprint(moved, after), fingerprint(said, said.scene.shots[1]).hashes, {}).filter(l => l === 'sound'), []);
 });
+
+test('lines: a voice-over may run on over the cut and under somebody else, and is typed as (V.O.)', () => {
+  const data = load('alley'), shot = data.scene.shots[0], words = 'word '.repeat(Math.ceil((shot.t1 - shot.t0) * 3) + 6);
+  const warn = (lines: unknown) => placeLines(applyChange(data, { op: 'shot.set', shot: shot.id, set: { lines } as never }).scene).warnings;
+  assert.deepEqual(warn([{ who: 'a', text: words, vo: true }]), []);
+  assert.deepEqual(warn([{ who: 'a', text: words, vo: true }, { who: 'b', text: 'Stop.', t: shot.t0 + 0.4 }]), []);
+  assert.match(warn([{ who: 'b', text: words }, { who: 'a', text: 'Later.', t: shot.t0, vo: true }])[0], /past the end/, 'the spoken line still has to fit');
+  const lines = linesFromText('Mei (V.O.): Tea.\n小梅（旁白）：喝茶。\nMei: Tea?', [{ id: 'mei', name: 'Mei' }]);
+  assert.deepEqual(lines, [{ who: 'mei', text: 'Tea.', vo: true }, { who: '小梅', text: '喝茶。', vo: true }, { who: 'mei', text: 'Tea?' }]);
+  assert.deepEqual(linesFromText(linesToText(lines, w => w), [{ id: 'mei', name: 'Mei' }]), lines);
+  // Marking it is a change of sound, and a line that never was one keeps its fingerprint.
+  assert.deepEqual(checkLines([{ who: 'a', text: 'Hi', vo: false }]), [{ who: 'a', text: 'Hi' }]);
+});

@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Character, Light, Scene, SetPiece, Shot, Vec3 } from '../../core/types.ts';
+import { inShot } from '../../core/world.ts';
 import { cameraAt, evaluate, shotAt, type BeamState, type SceneState } from '../../core/evaluate.ts';
 import type { Handle } from '../../core/changes.ts';
 import { mannequin, type Updater } from './figure.ts';
@@ -86,9 +87,10 @@ function object(c: Character, load: Load): { root: THREE.Group; update: Updater 
     if (!ready && (!c.model || root.children.length)) {
       ready = true;
       root.traverse(o => { if (o instanceof THREE.Mesh) { o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); own.push(...[o.material].flat()); } });
+      for (const m of own) m.userData.full = m.opacity;
     }
     seen = s.fade;
-    for (const m of own) { const clear = s.fade < 1; if (m.transparent !== clear) { m.transparent = clear; m.needsUpdate = true; } m.opacity = s.fade; m.depthWrite = !clear; }
+    for (const m of own) { const full = m.userData.full as number, clear = s.fade < 1 || full < 1; if (m.transparent !== clear) { m.transparent = clear; m.needsUpdate = true; } m.opacity = s.fade * full; m.depthWrite = !clear; }
   } };
 }
 
@@ -106,8 +108,37 @@ function light(l: Exclude<Light, { type: 'beam' }>): THREE.Light {
     o.shadow!.mapSize.set(l.shadow, l.shadow);
     // Without this, round shapes and floors shade themselves in stripes.
     o.shadow!.normalBias = 0.03;
-    if (o instanceof THREE.DirectionalLight) Object.assign(o.shadow.camera, { left: -6, right: 6, top: 12, bottom: -12, near: 1, far: 40 });
+    if (o instanceof THREE.DirectionalLight && l.type === 'sun') {
+      if (!l.area) Object.assign(o.shadow.camera, { left: -6, right: 6, top: 12, bottom: -12, near: 1, far: 40 });
+      else { // Only the direction counts: the light steps back until everything in the area is in front of it.
+        const a = l.area, to = new THREE.Vector3(...l.target);
+        o.position.sub(to).normalize().multiplyScalar(a * 2.5).add(to);
+        Object.assign(o.shadow.camera, { left: -a, right: a, top: a, bottom: -a, near: a * 0.05, far: a * 5 });
+        o.shadow.normalBias = Math.max(0.03, (a / l.shadow) * 2.5);
+      }
+    }
   }
+  return o;
+}
+
+/** The sky as a ball around the camera, with its suns. Goes through the same exposure as everything else, so fog of the same colour runs into it. */
+function sky(e: Scene['environment'], lights: Light[]): THREE.Mesh {
+  const suns = lights.filter(l => l.type === 'sun').filter(l => l.disc).slice(0, 4), dir = Array.from({ length: 4 }, (_, i) => (suns[i] ? new THREE.Vector3(...suns[i].pos).sub(new THREE.Vector3(...suns[i].target)).normalize() : new THREE.Vector3(0, -1, 0)));
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(e.sky!.top) }, low: { value: new THREE.Color(e.sky!.horizon ?? e.fog.color) }, dir: { value: dir }, tint: { value: dir.map((_, i) => new THREE.Color(suns[i]?.color ?? '#000000')) }, wide: { value: dir.map((_, i) => ((suns[i]?.disc ?? 0) / 2) * (Math.PI / 180)) } },
+    vertexShader: 'varying vec3 v; void main() { v = position; vec4 p = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.0); gl_Position = p.xyww; }',
+    fragmentShader: `varying vec3 v; uniform vec3 top, low, dir[4], tint[4]; uniform float wide[4];
+      void main() {
+        vec3 d = normalize(v), c = mix(low, top, pow(clamp(d.y, 0.0, 1.0), 0.55));
+        for (int i = 0; i < 4; i++) if (wide[i] > 0.0) { float a = acos(clamp(dot(d, dir[i]), -1.0, 1.0)); c += tint[i] * (3.0 * smoothstep(wide[i] * 1.06, wide[i] * 0.94, a) + 0.55 * exp(-max(0.0, a - wide[i]) / (wide[i] * 1.6)) + 0.22 * exp(-a * 3.2)); }
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const o = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), m);
+  o.frustumCulled = false; o.renderOrder = -10;
   return o;
 }
 
@@ -156,6 +187,14 @@ const release = (o: THREE.Object3D) => o.traverse(m => {
   for (const x of [m.material].flat()) { const map = (x as THREE.MeshStandardMaterial).map; if (!map?.userData.shared) map?.dispose(); x.dispose(); }
 });
 
+/** A JPEG at once. `toBlob` waits for a quiet moment, which takes half a second a frame in a page nobody looks at. */
+function jpeg(c: HTMLCanvasElement): Blob {
+  const raw = atob(c.toDataURL('image/jpeg', 0.93).split(',')[1] ?? ''), out = new Uint8Array(raw.length);
+  if (!raw.length) throw new Error('no picture');
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return new Blob([out], { type: 'image/jpeg' });
+}
+
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly shotCamera = new THREE.PerspectiveCamera(50, 16 / 9, 0.05, 100);
@@ -164,13 +203,16 @@ export class Stage {
   private three = new THREE.Scene();
   private world = new THREE.Group();
   private data!: Scene;
-  private people: { id: string; root: THREE.Group; update: Updater }[] = [];
+  private people: { id: string; root: THREE.Group; update: Updater; tall: number; close?: boolean }[] = [];
+  private now: ReturnType<typeof evaluate> | null = null; private fresh = false;
   private props: { id: string; mesh: THREE.Object3D }[] = [];
   private beams: { id: string; set: (s: BeamState | undefined) => void }[] = [];
   private shot = '';
   private t = 0;
   private size = { w: 1280, h: 720 };
   private fog: THREE.FogExp2 | null = null;
+  private dome: THREE.Mesh | null = null;
+  private mirror: THREE.WebGLRenderTarget | null = null;
 
   // Editing tools. Only made when the view can be edited.
   private orbit: OrbitControls | null = null;
@@ -188,7 +230,7 @@ export class Stage {
   onPick: ((h: Handle | null) => void) | null = null;
 
   private url: (file: string) => string;
-  private loading: Promise<unknown>[] = [];
+  private loading: Promise<unknown>[] = []; private waiting = 0; private soon = 0;
 
   /** `url` = where a file from media/ can be read. */
   constructor(canvas: HTMLCanvasElement, url: (file: string) => string, editable = false) {
@@ -252,8 +294,12 @@ export class Stage {
 
   get camera() { return this.view === 'free' ? this.freeCamera : this.shotCamera; }
 
-  /** Builds everything in the scene file. Call again when the file changes. */
-  setScene(data: Scene) {
+  /** Shows a scene. Call again when the file changes. */
+  setScene(data: Scene) { this.whole = data; this.build(inShot(data, data.shots.find(s => s.id === this.shot)?.id)); }
+  /** All clips, some of which can have a set of their own. */
+  private whole!: Scene;
+  /** Builds everything one clip sees. */
+  private build(data: Scene) {
     this.gizmo?.detach();
     this.three.remove(this.world);
     release(this.world);
@@ -263,11 +309,21 @@ export class Stage {
     this.renderer.toneMappingExposure = data.environment.exposure;
     this.three.background = new THREE.Color(data.environment.background);
     this.three.fog = this.fog = new THREE.FogExp2(data.environment.fog.color, data.environment.fog.density);
+    if (this.dome) { this.three.remove(this.dome); release(this.dome); this.dome = null; }
+    this.mirror?.dispose(); this.mirror = null; this.three.environment = null;
+    if (data.environment.sky) {
+      this.dome = sky(data.environment, data.lights);
+      const make = new THREE.PMREMGenerator(this.renderer), alone = new THREE.Scene(); alone.add(this.dome);
+      this.mirror = make.fromScene(alone, 0.02); make.dispose();
+      this.three.environment = this.mirror.texture; this.three.environmentIntensity = 0.45; this.three.add(this.dome);
+    }
     const world = this.world;
     this.loading = [];
     const load: Load = (file, size, into) => {
-      this.loading.push(read(this.url(file)).then(g => { if (this.world !== world) return; into.add(fitted(g, size)); this.draw(); }, e => console.error(`The model ${file} could not be read:`, e)));
+      this.loading.push(read(this.url(file)).then(g => { if (this.world !== world) return; into.add(fitted(g, size)); this.reach(); this.draw(); }, e => console.error(`The model ${file} could not be read:`, e)));
     };
+    // A figure that is finished appears, together with others that are finished at about the same time.
+    const later = (p: Promise<unknown>) => { this.waiting++; this.loading.push(p.then(() => {}, e => console.error('A figure could not be made:', e)).then(() => { this.waiting--; if (this.world !== world) return; this.fresh = true; this.soon ||= window.setTimeout(() => { this.soon = 0; if (this.world === world && this.now) this.draw(); }, 40); })); };
     const add = (id: string, o: THREE.Object3D) => { o.userData.id = id; this.world.add(o); };
     for (const p of data.set) {
       const o = piece(p, load);
@@ -277,7 +333,7 @@ export class Stage {
       if (o instanceof THREE.Mesh && (box.max.y - box.min.y > 1.5 || (box.min.y > 2 && Math.min(box.max.x - box.min.x, box.max.z - box.min.z) > 2))) this.walls.push({ mesh: o, box });
     }
     for (const p of data.props) { const mesh = piece(p, load); add(p.id, mesh); this.props.push({ id: p.id, mesh }); }
-    for (const c of data.characters) { if (c.rig === 'none') continue; const o = c.rig === 'drone' ? drone(c) : c.rig === 'object' ? object(c, load) : mannequin(c); add(c.id, o.root); this.people.push({ id: c.id, ...o }); }
+    for (const c of data.characters) { if (c.rig === 'none') continue; const o = c.rig === 'drone' ? drone(c) : c.rig === 'object' ? object(c, load) : mannequin(c, later); add(c.id, o.root); this.people.push({ id: c.id, tall: c.height ?? 1.7, ...o }); }
     for (const l of data.lights) {
       if (l.type === 'beam') { this.beams.push({ id: l.id, set: beam(l, this.world) }); continue; }
       const o = light(l);
@@ -292,11 +348,19 @@ export class Stage {
       }
     }
     this.three.add(this.world);
+    this.reach();
     this.attach();
   }
 
+  /** The cameras see as far as the set goes. */
+  private reach() {
+    const size = new THREE.Box3().setFromObject(this.world).getSize(new THREE.Vector3()).length(), far = Number.isFinite(size) ? Math.min(20000, size * 1.3) : 0;
+    this.shotCamera.far = Math.max(100, far); this.freeCamera.far = Math.max(200, far);
+    for (const c of [this.shotCamera, this.freeCamera]) c.near = c.far > 400 ? 0.1 : 0.05;
+  }
+
   /** Resolves when every model file is in the picture. */
-  async ready() { await Promise.all(this.loading); }
+  async ready() { for (let n = -1; n !== this.loading.length;) { n = this.loading.length; await Promise.all(this.loading); } }
 
   setSize(w: number, h: number) {
     if (this.size.w === w && this.size.h === h && this.renderer.domElement.width === w) return;
@@ -326,6 +390,18 @@ export class Stage {
     this.draw();
   }
 
+  /** The whole of a model that stands alone, from the front and above. */
+  private alone = false;
+  frameAll(size: Vec3 | null) {
+    this.alone = true;
+    if (!this.orbit) return;
+    const [w, h, d] = size ?? [4, 3, 4], far = Math.hypot(w, h, d) * 0.85;
+    this.orbit.target.set(0, h / 3, 0);
+    this.freeCamera.position.set(far * 0.55, h / 3 + far * 0.55, far * 0.75);
+    this.orbit.update();
+    this.draw();
+  }
+
   /** Walls between you and what you are looking at turn to glass. */
   private seeThrough(on: boolean) {
     const eye = this.freeCamera.position, target = this.orbit?.target ?? eye, ray = new THREE.Ray(eye, target.clone().sub(eye).normalize()), far = eye.distanceTo(target), hit = new THREE.Vector3();
@@ -345,7 +421,9 @@ export class Stage {
   }
 
   /** Time t, through the camera of `shot`, or of the shot that is playing then. */
-  render(t: number, shot = shotAt(this.data, t)) {
+  render(t: number, shot = shotAt(this.whole, t)) {
+    const own = inShot(this.whole, shot.id);
+    if (own !== this.data) { this.build(own); this.shot = ''; }
     const moved = shot.id !== this.shot;
     this.t = t; this.shot = shot.id;
     const state = evaluate(this.data, t);
@@ -354,7 +432,6 @@ export class Stage {
       p.root.visible = s.visible;
       p.root.position.set(...s.pos);
       p.root.rotation.set(...s.rot);
-      p.update(s, t);
     }
     for (const p of this.props) { const s = state.props[p.id]; p.mesh.position.set(...s.pos); p.mesh.rotation.set(...s.rot); }
     for (const b of this.beams) b.set(state.beams[b.id]);
@@ -370,6 +447,7 @@ export class Stage {
       this.marks.line.geometry.setFromPoints([this.marks.camera.position, this.marks.look.position]);
       if (moved) this.attach();
     }
+    this.now = state; this.fresh = true;
     this.draw();
     return state;
   }
@@ -377,13 +455,24 @@ export class Stage {
   private draw() {
     const c = this.camera, free = this.view === 'free';
     c.aspect = this.size.w / this.size.h;
-    c.updateProjectionMatrix();
+    c.updateProjectionMatrix(); c.updateMatrixWorld();
+    if (this.now) {
+      // Somebody who takes up less than a quarter of the height of the picture gets by with the lighter figure.
+      const eye = c.position, ahead = c.getWorldDirection(new THREE.Vector3()), k = 2 * Math.tan((c.fov * Math.PI) / 360), d = new THREE.Vector3();
+      for (const p of this.people) {
+        const s = this.now.characters[p.id]; if (!s) continue;
+        d.copy(p.root.position); d.y += p.tall / 2; d.sub(eye);
+        const close = d.dot(ahead) > -1 && p.tall / (k * Math.max(0.1, d.length())) > 0.25;
+        if (this.fresh || close !== p.close) { p.close = close; if (s.visible) p.update(s, this.t, close); }
+      }
+      this.fresh = false;
+    }
     if (this.marks) {
       this.worklight.visible = free;
       this.three.fog = free ? null : this.fog;
       this.seeThrough(free);
-      for (const o of [this.marks.camera, this.marks.look, this.marks.line, this.marks.frustum]) o.visible = free;
-      for (const l of this.lamps) l.mesh.visible = free;
+      for (const o of [this.marks.camera, this.marks.look, this.marks.line, this.marks.frustum]) o.visible = free && !this.alone;
+      for (const l of this.lamps) l.mesh.visible = free && !this.alone;
       // The view cone reaches a few metres, not the whole street.
       if (free) { const s = this.shotCamera, far = s.far; s.far = 3; s.aspect = this.size.w / this.size.h; s.updateProjectionMatrix(); s.updateMatrixWorld(); this.marks.frustum.update(); s.far = far; }
     }
@@ -407,9 +496,9 @@ export class Stage {
     const mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), k = Math.max((size.x + 2) / w, (size.z + 2) / h), top = new THREE.OrthographicCamera((-w * k) / 2, (w * k) / 2, (h * k) / 2, (-h * k) / 2, 0, 200);
     top.position.set(mid.x, 2.4, mid.z); top.up.set(0, 0, -1); top.lookAt(mid.x, 0, mid.z);
     const background = this.three.background, fog = this.three.fog, tools = this.world.children.filter(o => this.lamps.some(l => l.mesh === o));
-    this.three.background = new THREE.Color('#24272b'); this.three.fog = null; this.three.add(this.worklight); this.worklight.visible = true; tools.forEach(o => (o.visible = false));
+    this.three.background = new THREE.Color('#24272b'); this.three.fog = null; if (this.dome) this.dome.visible = false; this.three.add(this.worklight); this.worklight.visible = true; tools.forEach(o => (o.visible = false));
     this.renderer.render(this.three, top);
-    this.three.background = background; this.three.fog = fog; this.worklight.visible = false;
+    this.three.background = background; this.three.fog = fog; if (this.dome) this.dome.visible = true; this.worklight.visible = false;
 
     const c = document.createElement('canvas'), g = c.getContext('2d')!, px = (x: number) => (x - mid.x) / k + w / 2, pz = (z: number) => (z - mid.z) / k + h / 2;
     c.width = w; c.height = h;
@@ -446,23 +535,25 @@ export class Stage {
       g.strokeStyle = '#6fd0ff'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, 8, 0, 7); g.moveTo(cx, cy); g.lineTo(cx + face[0] * 22, cy + face[1] * 22); g.stroke();
       g.strokeStyle = '#000'; g.lineWidth = 4; g.strokeText(p.name, cx + 12, cy + font); g.fillStyle = '#fff'; g.fillText(p.name, cx + 12, cy + font);
     }
-    return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('no picture'))), 'image/jpeg', 0.93));
+    return jpeg(c);
   }
 
   /** A finished frame as JPEG, for the previs video. */
   async picture(t: number, shot: Shot, labels: boolean, stamp?: string): Promise<Blob> {
-    const { w, h } = this.size, state = this.render(t, shot), c = document.createElement('canvas');
+    const { w, h } = this.size, c = document.createElement('canvas'); let state = this.render(t, shot);
+    // Figures that come close here for the first time may still be on their way.
+    if (this.waiting) { await this.ready(); state = this.render(t, shot); }
     c.width = w; c.height = h;
     const g = c.getContext('2d')!;
     g.drawImage(this.renderer.domElement, 0, 0);
     if (labels) drawLabels(g, this.data, state, this.shotCamera, w, h);
     // Which shot and moment this is, for sheets of many pictures. Never in a previs a model sees.
     if (stamp) { const size = Math.round(h / 22); g.font = `bold ${size}px Arial`; g.fillStyle = '#000000a0'; g.fillRect(0, 0, g.measureText(stamp).width + size, size * 1.6); g.fillStyle = '#ffd34d'; g.fillText(stamp, size / 2, size * 1.15); }
-    return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('no picture'))), 'image/jpeg', 0.93));
+    return jpeg(c);
   }
 
   dispose() {
-    this.gizmo?.dispose(); this.orbit?.dispose();
+    this.now = null; this.gizmo?.dispose(); this.orbit?.dispose();
     release(this.world);
     this.renderer.dispose();
     this.renderer.forceContextLoss();

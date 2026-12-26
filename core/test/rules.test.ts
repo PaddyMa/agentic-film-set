@@ -288,6 +288,16 @@ test('the prompt says what each reference is for, and names what nobody designed
   assert.ok(!b.text.includes('undefined') && !b.text.includes('null'));
 });
 
+test('a reference of a person keeps its name label and height ruler, clothes and things do not', () => {
+  const d = load(), at = ['S5', 'S6', 'S7', 'S8'], people = 'Ignore pose, framing, background and any other text. The name label and height ruler identify the person and set their height relative to others; do not draw them into the image.', things = 'Ignore pose, framing, background and any text.';
+  const sheet = (layer: 'styling' | 'art') => ({ ...structuredClone(d.settings[0]), id: 'sheet', layer, title: 'sheet', text: '', images: ['refs/sheet.jpg'], appliesTo: ['effie'], look: undefined, scenes: undefined });
+  const ignored = (layer: 'styling' | 'art', kind: 'character' | 'prop') => buildPrompt({ ...d, library: [...d.library.filter(a => a.id !== 'effie'), { id: 'effie', kind, name: 'Effie' }], settings: [sheet(layer)] }, at, 4.5, 9.5).text.split('\n').find(l => l.includes('how sheet looks'))!;
+  assert.ok(ignored('styling', 'character').endsWith(people));
+  assert.ok(ignored('styling', 'prop').endsWith(things));
+  assert.ok(ignored('art', 'prop').endsWith(things));
+  assert.match(buildPrompt(d, at, 4.5, 9.5).text, /- Text, captions, labels or watermarks in the picture\./);
+});
+
 test('cuts: small drift is followed, extra and missing cuts are reported', () => {
   const s = load().scene.shots, jump = (...t: number[]) => t.map(x => ({ t: x, score: 0.3 }));
   const ok = matchCuts(jump(2.625, 3.333, 4.333, 5.042, 6.042, 6.708, 7.458, 9.042), s, { t0: 0, t1: 10.5 }, 11.042);
@@ -495,4 +505,25 @@ test('deleting a scene: a person only, and what counted only there does not coun
   assert.deepEqual([back.project.scenes, back.instructions], [before.project.scenes, before.instructions]);
   assert.deepEqual([...back.settings.find(s => s.id === 'two-and-three')!.scenes!].sort(), ['s02', 's03']);
   assert.deepEqual(broughtBack(p.data, p.last.removed!, 's07').settings.find(s => s.id === 'only-two')!.scenes, ['s07']);
+});
+
+test('preview voices go along at once only when a person chose it for the film', () => {
+  const audio = { use: 'timbre' as const, files: ['media/voice/a.wav'], voices: ['Mei: google, Kore'] };
+  const start = () => { const p = new Play(); p.do(human('producer'), { type: 'lend', role: 'gensup', permission: 'spend', layers: [], within: [], maxCost: 100, expires: null }); return p; };
+  const p = start();
+  const r = p.do(agent('gensup'), { ...generation(p, 80), audio });
+  assert.equal(r.status, 'open', 'a lent budget is no yes to the voices');
+  assert.equal(p.data.project.delegations[0].spent, 0, 'and nothing is taken from it');
+  assert.deepEqual((p.data.requests[0] as { audio?: object }).audio, audio);
+  const q = start();
+  throws(() => q.do(agent('director'), { type: 'film', set: { previewAudio: 'timbre' } }), /for a person to decide/, Refused);
+  q.do(human('director'), { type: 'film', set: { previewAudio: 'timbre' } });
+  throws(() => q.do(agent('gensup'), { ...generation(q, 1), audio: { ...audio, files: [] } }), /as export_reference gives it/);
+  assert.equal(q.do(agent('gensup'), { ...generation(q, 80), audio }).status, 'accepted');
+});
+
+test('a piece may run a little past the end of its scene, for a model that needs whole seconds', () => {
+  const p = new Play(), last = p.data.scene.shots.at(-1)!, end = p.data.scene.duration, ask = (t1: number) => p.do(agent('gensup'), { ...generation(p, 5), shots: [last.id], redo: [last.id], t0: last.t0, t1 });
+  assert.equal(ask(end + 1).status, 'open');
+  throws(() => ask(end + 6), /at most 5 s past/);
 });

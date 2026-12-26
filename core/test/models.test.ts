@@ -28,7 +28,7 @@ test('wrong parts are refused, and the message says what is right', () => {
   assert.throws(() => add({ shape: 'tube', points: [[0, 0, 0]], radius: 0.1 }), /at least 2 points/);
   assert.throws(() => add({ shape: 'pyramid' }), /lathe/);
   assert.throws(() => add({ shape: 'box', size: [1, 1, 1], material: 'velvet:#112233' }), /cloth/);
-  assert.throws(() => add({ shape: 'box', size: [1, 1, 1] }, { rig: 'mannequin', attach: ['crown'] }), /fedora/);
+  assert.throws(() => add({ shape: 'box', size: [1, 1, 1] }, { rig: 'mannequin', attach: ['wings'] }), /fedora/);
   add({ shape: 'blob', radius: 1, rough: 0.5, seed: 2, material: 'glow:#ff8833' });
   assert.equal(p.data.scene.characters.length, 1);
 });

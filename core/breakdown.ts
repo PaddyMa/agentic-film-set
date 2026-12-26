@@ -42,7 +42,7 @@ export interface SceneParts {
   guess?: { seconds?: number; clips?: number };
 }
 export function partsOf(scene: Scene, library: Asset[]): SceneParts {
-  const b = scene.breakdown ?? {}, known = new Set(library.filter(a => a.kind !== 'place').map(a => a.id)), built = [...scene.characters, ...scene.set, ...scene.props].map(x => x.id).concat(scene.shots.flatMap(s => s.cast ?? []));
+  const b = scene.breakdown ?? {}, known = new Set(library.filter(a => a.kind !== 'place').map(a => a.id)), built = [scene, ...scene.segments.flatMap(g => g.world ?? [])].flatMap(w => [...[...w.characters, ...w.set, ...w.props].map(x => x.id), ...(w.uses ?? []).map(u => u.asset)]).concat(scene.shots.flatMap(s => s.cast ?? []));
   const asked = [...(b.people ?? []), ...(b.things ?? [])].filter(x => known.has(x)), there = new Set(built);
   return {
     has: [...new Set([...asked, ...built.filter(x => known.has(x))])], ...(scene.place ? { place: scene.place } : {}),

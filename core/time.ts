@@ -3,6 +3,7 @@
 import type { Action, Aim, Key, Scene, Track } from './types.ts';
 import { clockOf } from './poses.ts';
 import { sample } from './track.ts';
+import { withWorld, worldOf } from './world.ts';
 
 const EPS = 1e-6, HAIR = 0.001;
 const r = (n: number) => Math.round(n * 1e6) / 1e6;
@@ -32,7 +33,8 @@ function through(scene: Scene, track: (k: Track) => Track, when: (t: number) => 
 }
 
 /** Everything stands still for `d` seconds at `at`. Shots that start there or later move back. */
-export function insertTime(scene: Scene, at: number, d: number): Scene {
+export const insertTime = (scene: Scene, at: number, d: number): Scene => everyWorld(scene, s => insertOne(s, at, d));
+function insertOne(scene: Scene, at: number, d: number): Scene {
   const later = (t: number) => (t >= at - EPS ? r(t + d) : t);
   const track = (keys: Track): Track => {
     const before = keys.filter(k => k.t < at - EPS), after = keys.filter(k => k.t >= at - EPS), moved = after.map(k => ({ ...k, t: later(k.t) }));
@@ -55,7 +57,8 @@ export function insertTime(scene: Scene, at: number, d: number): Scene {
 }
 
 /** Takes the time from `a` to `b` out. Shots inside it have to be gone already. */
-export function cutTime(scene: Scene, a: number, b: number): Scene {
+export const cutTime = (scene: Scene, a: number, b: number): Scene => everyWorld(scene, s => cutOne(s, a, b));
+function cutOne(scene: Scene, a: number, b: number): Scene {
   const d = b - a, later = (t: number) => (t >= b - EPS ? r(t - d) : t > a ? a : t);
   const track = (keys: Track): Track => {
     const before = keys.filter(k => k.t < a - HAIR), after = keys.filter(k => k.t > b + EPS).map(k => ({ ...k, t: later(k.t) }));
@@ -77,4 +80,27 @@ export function cutTime(scene: Scene, a: number, b: number): Scene {
     return same >= 0 ? rest : [...rest, [r(a), -r(d)]];
   });
   return { ...next, duration: r(scene.duration - d), shots: next.shots.map(s => (s.t0 >= b - EPS ? { ...s, t0: r(s.t0 - d), t1: r(s.t1 - d) } : s)) };
+}
+
+/** Clips with a world of their own move along with the rest. */
+function everyWorld(scene: Scene, f: (s: Scene) => Scene): Scene {
+  const next = f(scene);
+  return scene.segments.some(g => g.world) ? { ...next, segments: next.segments.map(g => (g.world ? { ...g, world: worldOf(f(withWorld(scene, g.world))) } : g)) } : next;
+}
+
+/** The whole scene `d` seconds later, or earlier. Nothing moves differently, only at another time. */
+export const shiftTime = (scene: Scene, d: number): Scene => (Math.abs(d) < EPS ? scene : everyWorld(scene, s => {
+  const later = (t: number) => r(t + d), next = through(s, k => k.map(x => ({ ...x, t: later(x.t) })), later, x => (x ? [later(x[0]), later(x[1])] as typeof x : x), a => a.map(x => ({ ...x, t0: later(x.t0), from: r(clockOf(x, s.poses) + d) })), p => p.map(([t, n]): [number, number] => [later(t), n]));
+  return { ...next, characters: next.characters.map(c => (c.bob ? { ...c, bob: { ...c.bob, from: r((c.bob.from ?? 0) + d) } } : c)), duration: Math.max(0, r(s.duration + d)), shots: next.shots.map(x => (x.kind === 'still' ? x : { ...x, t0: r(x.t0 + d), t1: r(x.t1 + d) })) };
+}));
+
+/** Where `d` seconds can be taken out between `a` and `b` so that the least is lost: the stretch in which the fewest things begin, end or turn. */
+export function quietest(scene: Scene, a: number, b: number, d: number): number {
+  const times: number[] = [], note = (t: number) => { times.push(t); return t; };
+  for (const s of [scene, ...scene.segments.flatMap(g => (g.world ? [withWorld(scene, g.world)] : []))]) {
+    through({ ...s, shots: [] }, k => { k.forEach(x => note(x.t)); return k; }, note, x => { x?.forEach(note); return x; }, l => { l.forEach(x => note(x.t0)); return l; }, p => p);
+    for (const p of s.props) if (p.fall) for (let k = 1; k <= 8; k++) note(p.fall.t0 + (p.fall.dur * k) / 8);
+  }
+  const last = r(b - d), starts = [last, a, ...times.filter(t => t > a && t < last)], busy = (t: number) => times.filter(x => x > t + HAIR && x < t + d - HAIR).length;
+  return starts.map(t => [busy(t), -t, t]).sort((x, y) => x[0] - y[0] || x[1] - y[1])[0][2];
 }

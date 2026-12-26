@@ -8,6 +8,10 @@ logs/
 
 # Services of your own that Film Set may call. See docs/PROVIDERS.md
 providers.json
+voice-usage.json
+
+# What the page keeps for a quicker start
+.vite/
 
 # Your own projects stay on this machine. Only the demos that come with Film Set are in the repository.
 projects/.trash/

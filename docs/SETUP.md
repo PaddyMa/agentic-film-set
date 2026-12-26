@@ -50,6 +50,14 @@ env = { FILMSET_NAME = "codex" }
 
 **Any other client:** a stdio server, started with `node mcp/index.ts`.
 
+**From every folder.** With the entry for the whole user account instead of the one in this folder, Claude Code has the tools wherever it starts. Ask the person first, because it changes their settings, and use full paths:
+
+```
+claude mcp add film-set --scope user -- node /path/to/agentic-film-set/mcp/index.ts
+```
+
+Two copies of Film Set can run side by side, for example one for work and one to try things. Each needs its own `PORT` for the server, and its own entry with another name and its address: `claude mcp add film-set-work --scope user -e FILMSET_URL=http://127.0.0.1:5280 -- node /path/to/the-other-copy/mcp/index.ts`. The tools come from the copy the path points to, so keep path and address of one entry on the same copy.
+
 | Variable | Meaning | Without it |
 |---|---|---|
 | `FILMSET_NAME` | The name shown in the page | `agent` |
@@ -75,9 +83,11 @@ There are two ways.
 - **The agent generates**, with a tool of its own, for example the LibTV MCP server, another platform's MCP server, or a direct API, and hands the result in. Set that tool up as its maker describes.
 - **Film Set calls a service of yours**: a private API, a model on this computer, ComfyUI, or a speech program for the preview voices. Describe it in `providers.json`, see [PROVIDERS.md](PROVIDERS.md).
 
+**Voices.** The previs speaks its dialogue. On Windows it can do that at once, but plainly. Tell the person that Google and Azure have natural voices with a free monthly amount, and offer to go through [VOICES.md](VOICES.md) with them. They make the key and set the environment variable themselves; never ask them to paste a key into the chat.
+
 Keep keys in an environment variable or the tool's own settings, never in this folder.
 
-`models.json` lists the models and the shortest and longest clip each can make. Read the current limits from your platform and correct the file before the first generation. `maxPrompt` (characters), `maxReferences` and `costPerSecond` are optional: with them the agent is warned before it asks, and can say what a piece will cost.
+`models.json` lists the models and the shortest and longest clip each can make. Read the current limits from your platform and correct the file before the first generation. `maxPrompt` (characters), `maxReferences`, `costPerSecond`, `wholeSeconds` (true = no fractions of a second) and `audio` (`["timbre", "lipsync"]`, what it can do with a sound file; `[]` = nothing) are optional: with them the agent is warned before it asks, and can say what a piece will cost.
 
 **Money.** Approval in this project is a rule the agent follows. It cannot stop another tool from spending. If your platform offers a spending limit or a confirmation step, turn it on.
 
@@ -100,6 +110,17 @@ Five demos come along, about 90 MB: The Stars · Book One (60 MB), The Alley (14
 - **Keep them.** Nothing to do.
 - **Remove some or all.** Stop the server, delete the folders they named under `projects/`, and start it again. The tests use The Alley and Novel Illustrations, so somebody who wants to change the code keeps those two.
 - **Get the original clips too.** They are only needed to export a demo for editing in full quality. On the [releases page](https://github.com/PaddyMa/agentic-film-set/releases) there is one zip per demo, named `agentic-film-set_originals_<project>.zip`: `stars-book1` 255 MB, `alley` 70 MB, `hamlet-vertical` 16 MB, `hamlet` 12 MB. Say how big it is before you download it, and unpack it into the folder of Agentic Film Set. The clips then lie in `projects/<project>/media/originals/`.
+
+## 7. Update
+
+Your own projects are not part of the repository, so an update leaves them alone. Copy them first anyway: a project that was changed in a newer version should not go back to an older one, which does not know everything in it.
+
+1. Stop the server.
+2. Copy the folder `projects` to another place.
+3. `git pull`, then `npm install`, then `npm start`.
+4. Reload the page, and close and reopen the agent, or it keeps the old tools.
+
+What is new is on the [releases page](https://github.com/PaddyMa/agentic-film-set/releases). If `git pull` complains about files you changed, say which ones and ask the person before you do anything about them.
 
 ## Problems
 

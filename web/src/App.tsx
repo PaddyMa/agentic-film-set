@@ -1,4 +1,6 @@
 // Holds the open film and one scene of it, and puts the page together.
+import { MAIN, inPlainLight } from '../../core/assets.ts';
+import { Saving } from './save.tsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Actor, Change, Layer, ProjectData, Shot } from '../../core/types.ts';
 import { reuse } from '../../core/reuse.ts';
@@ -6,12 +8,12 @@ import { sceneStage, shotStates } from '../../core/status.ts';
 import { clipsOf, type Clip } from '../../core/review.ts';
 import { todoFor } from '../../core/todo.ts';
 import { can, holders } from '../../core/permissions.ts';
-import { blankScene, filmWide, layersOf, type Handle } from '../../core/changes.ts';
+import { blankScene, filmWide, layersOf, onServer, type Handle } from '../../core/changes.ts';
 import { aboutFilm, type Action } from '../../core/actions.ts';
 import { aspectOf, segmentOf, shotAt } from '../../core/evaluate.ts';
 import { api, ApiError, mediaUrl, type Film, type OpenScene, type RenderJob } from './api.ts';
 import { makeSay, type Lang } from './text.ts';
-import { keep, kept, NO_MARK, playhead, SessionContext, useSession, type Cue, type Mark, type Panel, type Peek, type Session, type Source, within } from './session.ts';
+import { inside, keep, kept, NO_MARK, playhead, SessionContext, useSession, type Cue, type Mark, type Panel, type Peek, type Session, type Source, within } from './session.ts';
 import { RequestDialog } from './bits.tsx';
 import { ShotPanel } from './shot.tsx';
 import { FilmView, NewProject, SceneDialog } from './film.tsx';
@@ -20,6 +22,8 @@ import { TalkPanel } from './talk.tsx';
 import { SceneView } from './scene.tsx';
 import { ClipView } from './clip.tsx';
 import { DecidePanel, DeliveryPanel, HistoryPanel, LibraryPanel, RedoPanel, TeamPanel } from './panels.tsx';
+import { previsAt, versionIn } from '../../core/versions.ts';
+import { useOthers } from './versions.tsx';
 import { Stage } from './stage.ts';
 
 /** Everything that is not talking or deciding. */
@@ -40,11 +44,11 @@ async function drawFor(job: RenderJob, open: Film) {
   }
   let gaveBack = false;
   // It can be for another project than the one on this page.
-  const film = open.project.id === job.project ? open : await api.film(job.project), { scene } = (await api.scene(job.project, job.scene)).data, stage = new Stage(document.createElement('canvas'), f => mediaUrl(job.project, f)), shots = scene.shots.filter(s => job.shots.includes(s.id));
+  const film = open.project.id === job.project ? open : await api.film(job.project), a = job.alone, scene = !a ? (await api.scene(job.project, job.scene)).data.scene : 'asset' in a ? await api.model(job.project, a.asset, a.model, a.version) : (await api.previs(job.project, job.scene, a.clip, a.version)).scene, stage = new Stage(document.createElement('canvas'), f => mediaUrl(job.project, f)), shots = scene.shots.filter(s => job.shots.includes(s.id));
   try {
     const ratio = aspectOf({ project: film.project, scene });
     if (ratio >= 1) stage.setSize(1280, 2 * Math.round(640 / ratio)); else stage.setSize(2 * Math.round(640 * ratio), 1280);
-    stage.setScene(scene);
+    stage.setScene(a && 'asset' in a && a.plain ? inPlainLight(scene, film.library.find(x => x.id === a.asset)?.models?.find(m => m.id === (a.model ?? MAIN))?.versions.find(v => v.n === a.version)?.size ?? null) : scene);
     await stage.ready();
     const have = new Set(job.have ?? []);
     for (let n = 0; n < job.frames; n++) {
@@ -53,7 +57,7 @@ async function drawFor(job: RenderJob, open: Film) {
       if (document.hidden && !gaveBack && !job.have) { gaveBack = true; await api.release(job.id); return; }
       // The spare time at each end stays on the first and last shot, so the clip has no extra cuts.
       const t = job.at ? job.at[n] : job.t0 + n / job.fps + 1e-4, still = shots.length === 1, shot = still ? shots[0] : shots.findLast(s => t >= s.t0) ?? shots[0], time = Math.min(t, scene.duration);
-      const stamp = job.at ? `${shot.id} · ${time.toFixed(1)} s` : undefined;
+      const stamp = job.at && !job.bare ? `${shot.id} · ${time.toFixed(1)} s` : undefined;
       await api.frame(job.id, n, job.view === 'top' ? await stage.plan(time, shot, job.around) : await stage.picture(time, shot, job.labels, stamp));
     }
     await api.jobDone(job.id);
@@ -121,9 +125,9 @@ export function App({ id, first, projects }: { id: string; first: string | null;
   const todo = useMemo(() => (data && states ? todoFor(data, actor, states) : []), [data, states, actor]);
   const shots = data?.scene.shots ?? [], shot = shots.find(s => s.id === cue.shot) ?? shots.find(s => data!.scene.segments.find(g => g.id === clipId)?.shots.includes(s.id)) ?? shots[0] ?? NO_SHOT;
   const clips = useMemo(() => (data && states ? clipsOf(data, states) : []), [data, states]), clip = clips.find(c => c.segment.id === clipId) ?? null, chosen = clip?.shots.find(s => s.id === chosenId) ?? null;
-  const source: Source = src && (src === 'previs' || src === 'side' || (src === 'picked' && clip && Object.keys(clip.swapped).length > 0) || clip?.takes.some(g => g.take.id === src && g.take.file)) ? src : firstSource(clip ?? undefined);
+  const source: Source = src && (src === 'previs' || !!clip?.others.some(o => previsAt(o.n) === src) || src === 'side' || (src === 'picked' && clip && Object.keys(clip.swapped).length > 0) || clip?.takes.some(g => g.take.id === src && g.take.file)) ? src : firstSource(clip ?? undefined);
 
-  const pair = pairOf(clip, sides);
+  const pair = pairOf(clip, sides), failed = useCallback((e: Error) => setMessage({ text: e.message, bad: true, n: Date.now() }), []), others = useOthers(id, sceneId ?? null, clip?.segment.id ?? null, [source, ...(source === 'side' ? pair : [])], data?.versions, failed), other = others[source] ?? null;
   const versions = (id: string | null): (string | null)[] => {
     const take = (x: string) => (x === 'previs' ? null : x);
     if (source === 'side') return pair.filter(x => !x.startsWith('previs@')).map(take);
@@ -137,13 +141,13 @@ export function App({ id, first, projects }: { id: string; first: string | null;
     let told = '';
     const report = () => {
       if (document.hidden) return;
-      const under = shots.length ? shotAt(data!.scene, within(clip, playhead.t)).id : null, at = { actor, scene: sceneId ?? null, clip: clip?.segment.id ?? null, take: clip && clip.takes.some(g => g.take.id === source) ? source : null, chosen: chosen?.id ?? null, shot: chosen?.id ?? under, t: Math.round(playhead.t * 100) / 100, picked: !picked ? null : picked.what === 'entity' ? picked.id : `${picked.what} of ${picked.shot}` }, key = JSON.stringify(at);
+      const under = other ? shotAt(other.scene, inside(other, playhead.t)).id : shots.length ? shotAt(data!.scene, within(clip, playhead.t)).id : null, at = { actor, scene: sceneId ?? null, clip: clip?.segment.id ?? null, take: clip && clip.takes.some(g => g.take.id === source) ? source : null, chosen: chosen?.id ?? null, shot: chosen?.id ?? under, t: Math.round((playhead.t + (other?.t0 ?? 0)) * 100) / 100, ...(other ? { version: other.n } : {}), picked: !picked ? null : picked.what === 'entity' ? picked.id : `${picked.what} of ${picked.shot}` }, key = JSON.stringify(at);
       if (key !== told) { told = key; api.looking(id, at).catch(() => { told = ''; }); }
     };
     report();
     const timer = setInterval(report, 1500);
     return () => clearInterval(timer);
-  }, [id, actor, data, sceneId, clip, source, chosen, picked]);
+  }, [id, actor, data, sceneId, clip, source, chosen, picked, other]);
 
   if (!film || !data || !states || !role) return <main className="blank">{problem ? <><p>{say('The project could not be opened.')} {problem}</p><button onClick={() => reload()}>{say('Try again')}</button><button onClick={() => { location.search = ''; }}>{say('Open another project')}</button></> : <p>{say('Reading the project…')}</p>}</main>;
 
@@ -161,7 +165,8 @@ export function App({ id, first, projects }: { id: string; first: string | null;
     return r;
   });
   const allowed: Session['can'] = (p, scope) => can(data.project, actor, p, scope).ok;
-  const go: Session['go'] = (shotId, t) => { setCue(c => ({ shot: shotId, t: t ?? shots.find(s => s.id === shotId)?.t0 ?? 0, n: c.n + 1 })); };
+  const go: Session['go'] = (shotId, t, into) => { setCue(c => ({ shot: shotId, t: t ?? shots.find(s => s.id === shotId)?.t0 ?? 0, n: c.n + 1, into })); };
+  const show: Session['setSource'] = to => { setSource(to); if (versionIn(to) !== null) { setChosen(null); pick(null); setMark(NO_MARK); setPeek(null); } };
   const openScene: Session['openScene'] = (scene, shotId = '', t = 0) => {
     setManaging(false);
     if (scene !== sceneId) { now.current.sceneId = scene; setSceneId(scene); setPart(null); now.current.part = null; pick(null); setPeek(null); setMark(NO_MARK); setMarks({}); want(null); setClipId(null); void reload(); }
@@ -172,24 +177,24 @@ export function App({ id, first, projects }: { id: string; first: string | null;
   const openClip: Session['openClip'] = (to, at, shotId) => {
     const c = clips.find(x => x.segment.id === to);
     if (to !== clipId) setSides(null);
-    setClipId(c ? c.segment.id : null); setChosen(shotId ?? null); setSource(at ?? null); setMark(NO_MARK); setPeek(null);
+    setClipId(c ? c.segment.id : null); setChosen(at && versionIn(at) !== null ? null : shotId ?? null); setSource(at ?? null); setMark(NO_MARK); setPeek(null);
     if (c) go(shotId ?? c.shots[0].id);
   };
   const lookAt: Session['lookAt'] = (shotId, at) => {
     const g = segmentOf(data.scene, shotId);
     if (!g) return;
-    if (g.id !== clip?.segment.id) openClip(g.id, at, shotId); else { if (at) setSource(at); go(shotId); }
+    if (g.id !== clip?.segment.id) openClip(g.id, at, shotId); else { if (at) show(at); go(shotId); }
   };
   const verdicts = data.instructions.filter(x => ['asking', 'done'].includes(x.state) && x.by.role === role.id).length, total = Object.values(waiting).reduce((a, b) => a + b, 0), loading = !!sceneId && !part;
 
   const session: Session = {
     id, data, models: film.models, ffmpeg: film.ffmpeg, root: film.root, outline: film.outline, events: part?.events ?? [], originals: part?.originals ?? [], listening, waiting,
     states, todo, actor, role, say, can: allowed, run, attempt, tell, reload, sceneId: sceneId ?? null, openScene, aspect: aspectOf(data), url: f => mediaUrl(id, f),
-    shot, picked, pick, go, cue: cue.shot && shots.some(s => s.id === cue.shot) ? cue : { shot: shot.id, t: shot.t0, n: cue.n }, clips, clip, openClip, chosen, choose: s => { setChosen(s); if (s) go(s); }, source, setSource, lookAt, marks, setMarks, wanted, want, open, sides, pair, versions, mark, setMark, peek, setPeek, looking, setLooking,
+    shot, picked, pick, go, cue: cue.shot && (shots.some(s => s.id === cue.shot) || other?.scene.shots.some(s => s.id === cue.shot)) ? cue : { shot: shot.id, t: shot.t0, n: cue.n }, clips, clip, openClip, chosen, choose: s => { setChosen(s); if (s) go(s); }, source, setSource: show, other, others, lookAt, marks, setMarks, wanted, want, open, sides, pair, versions, mark, setMark, peek, setPeek, looking, setLooking,
     owners: l => holders(data.project, 'approve', l).map(n => say(n)).join(', ') || say('nobody'),
     change: async change => {
       let layers: Layer[];
-      try { layers = layersOf(data, change); } catch (e) { tell((e as Error).message, true); return; }
+      try { layers = change.op === 'share.take' ? ['art', 'styling'] : onServer(change) ? (await api.preview(id, data.scene.id, change)).layers : layersOf(data, change); } catch (e) { tell((e as Error).message, true); return; }
       if (layers.every(layer => allowed('edit', { layer }))) await run({ type: 'change', change }); else setAsking({ change, layer: layers[0] });
     },
     compare: (s, a, b) => { if (s) lookAt(s, 'side'); else setSource('side'); setSides([a, b]); },
@@ -224,6 +229,7 @@ export function App({ id, first, projects }: { id: string; first: string | null;
         {data.project.notice && <footer>{data.project.notice}</footer>}
         {creating && <NewProject say={say} onClose={() => setCreating(false)} />}
         {asking && <RequestDialog {...asking} onClose={() => setAsking(null)} onSent={() => setAsking(null)} />}
+        <Saving />
         {message && <div key={message.n} className={`toast ${message.bad ? 'bad' : ''}`} role={message.bad ? 'alert' : 'status'}>{message.text}<button className="quiet" onClick={() => setMessage(null)}>{say('Close')}</button></div>}
       </div>
     </SessionContext>

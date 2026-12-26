@@ -45,7 +45,9 @@ export function renameInScene(d: SceneData, shots: Record<string, string>, segme
     return r;
   });
   const comments: Comment[] = d.comments.map(c => ({ ...c, shot: s(c.shot) }));
-  return { ...d, scene, takes, requests, comments, board: keys(d.board, shots) };
+  // Names of shots inside earlier versions belong to those versions.
+  const g = (id: string) => segments[id] ?? id, versions = d.versions?.map(v => ({ ...v, clip: g(v.clip), ...(v.with ? { with: v.with.map(g) } : {}), ...(v.current ? { shots: v.shots.map(s) } : {}) }));
+  return { ...d, scene, takes, requests, comments, board: keys(d.board, shots), ...(versions ? { versions } : {}) };
 }
 
 /** Instructions that point at a renamed shot or segment of this scene. */

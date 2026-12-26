@@ -8,7 +8,10 @@ import { canDecide } from '../../core/todo.ts';
 import { renumbering } from '../../core/numbering.ts';
 import type { Instruction, Layer, Shot, Take } from '../../core/types.ts';
 import { Frame } from './pictures.tsx';
-import { cutTogether, pieceOf, Reels } from './reels.tsx';
+import { cutTogether, pieceOf, sceneCut } from '../../core/edit.ts';
+import { Reels } from './reels.tsx';
+import { previsName, SetHints } from './versions.tsx';
+import { SaveButton } from './save.tsx';
 import { keep, kept, playhead, seconds, useSession } from './session.ts';
 import { Marker } from './talk.tsx';
 import { Pins } from './bits.tsx';
@@ -30,7 +33,7 @@ export const layersIn = (list: Layer[], say: Say) => { const all = [...new Set(l
 type View = 'cut' | 'previs' | 'side';
 export function SceneView() {
   const s = useSession(), { data, states, say, clips, can, run, outline } = s, still = data.project.kind === 'still', { scene } = data;
-  const rough = useMemo(() => roughCut(data, states), [data, states]), pieces = useMemo(() => cutTogether(data, scene.shots, Object.fromEntries(clips.flatMap(c => c.shots.map(x => [x.id, rough[x.id] ?? (c.shown && cutOf(c.shown, x.id) ? c.shown : null)])))), [data, rough, clips]);
+  const rough = useMemo(() => roughCut(data, states), [data, states]), pieces = useMemo(() => cutTogether(data, scene.shots, sceneCut(data, states, clips)), [data, states, clips]);
   // The whole scene as rough cut, as previs, or both next to each other, shot by shot.
   const made = clips.some(c => c.takes.some(g => g.take.file && !g.take.void)), [view, setView] = useState<View>(() => kept('scene-view', 'cut') as View), mode = made ? view : 'cut', show = (v: View) => { setView(v); keep('scene-view', v); };
   const previs = useMemo(() => scene.shots.map(x => pieceOf(scene, x, 'previs')!), [scene]), beside = previs.map((p, i) => ({ ...p, out: p.in + pieces[i].out - pieces[i].in })), shown = mode === 'previs' ? previs : pieces;
@@ -43,11 +46,12 @@ export function SceneView() {
       {!still && <div className="top2" style={{ '--ar': s.aspect } as React.CSSProperties}>
         <div className="player">
           {made && <div className="cliphead"><h2>{outline.find(x => x.id === scene.id)?.name}</h2><div className="seg">{([['cut', 'Rough cut'], ['previs', 'Previs'], ['side', 'Side by side']] as [View, string][]).map(([v, name]) => <button key={v} aria-pressed={mode === v} onClick={() => show(v)}>{say(name)}</button>)}</div></div>}
-          <Reels reels={reels} captions={mode === 'side'} overlay={mode === 'side' ? undefined : <><Pins on={shot => (mode === 'previs' ? null : rough[shot]?.id ?? null)} /><Marker /></>} voices={mode !== 'side'} bar={cells} />
+          <Reels reels={reels} captions={mode === 'side'} overlay={mode === 'side' ? undefined : <><Pins on={shot => (mode === 'previs' ? null : rough[shot]?.id ?? null)} /><Marker /></>} voices={mode !== 'side'} bar={cells} save={<SaveButton now={{ scene: scene.id, source: mode === 'previs' ? 'previs' : made ? 'cut' : 'previs', ...(mode === 'side' ? { source: 'previs', beside: 'cut' } : {}) }} title={`${scene.id} · ${say(mode === 'side' ? 'Side by side' : mode === 'previs' || !made ? 'Previs' : 'Rough cut')}`} />} />
         </div>
         <Needs />
       </div>}
       {still && <Needs />}
+      <SetHints />
       {can('edit', { layer: 'edit' }) && Object.keys(renumbering(scene).shots).length > 0 && <button className="quiet renumber" onClick={() => run({ type: 'renumber' })} title={say('Segments A01, A02…, shots A01a, A01b…, in story order')}>{say('Number the shots in order')}</button>}
       <Columns />
     </div>
@@ -81,7 +85,7 @@ function Columns() {
               );
             })}
             {takes.length > shown.length && <button className="quiet" onClick={() => openClip(c.segment.id)}>{say('and {n} more', { n: takes.length - shown.length })}</button>}
-            <button className="tcard previscard" onClick={() => openClip(c.segment.id, 'previs')}><Frame shot={cover(c)} take={null} />{countNotes(c, null) > 0 && <span className="n">{say('{n} notes', { n: countNotes(c, null) })}</span>}<small>{say('Previs')}</small></button>
+            <button className="tcard previscard" onClick={() => openClip(c.segment.id, 'previs')}><Frame shot={cover(c)} take={null} />{countNotes(c, null) > 0 && <span className="n">{say('{n} notes', { n: countNotes(c, null) })}</span>}<small>{previsName(c, null, say)}</small></button>
           </section>
         );
       })}

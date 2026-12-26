@@ -4,6 +4,7 @@ import type { Comment, Instruction, ProjectData, Segment, Shot, Take } from './t
 import { fingerprintAll } from './fingerprint.ts';
 import { outOfDate, shotStates, type ShotState } from './status.ts';
 import { segmentOf } from './evaluate.ts';
+import { noteVersion, previsAt, versionsOf } from './versions.ts';
 
 /** `otherLook` = made in a look that is not in use now, kept to compare. */
 export type TakeState = 'signed' | 'recommended' | 'void' | 'stale' | 'otherLook' | 'new';
@@ -92,6 +93,9 @@ export interface Clip {
   notes: { whole: Comment[]; shots: Record<string, Comment[]> };
   /** What people told their agents about it and have not closed yet. */
   told: { whole: Instruction[]; shots: Record<string, Instruction[]> };
+  /** The version of its previs that is in use, and what was said about the others. */
+  version: number;
+  others: { n: number; notes: Comment[]; told: Instruction[] }[];
   /** The main take was picked by a person, for at least one shot, not only put forward. */
   chosen: boolean;
 }
@@ -106,10 +110,12 @@ export function nameShots(segments: Pick<Segment, 'id' | 'shots'>[], ids: string
   return [...out, ...left].join(', ');
 }
 
-/** What a note is about: the take that was in the player when it was written, or null for the previs. */
-export const noteOn = (x: { take?: string }): string | null => x.take ?? null;
+/** What a note is about: the take that was in the player when it was written, or null for the previs. `now` = the version in use: a note on another one says `previs:2`. */
+export const noteOn = (x: { take?: string; version?: number }, now?: number): string | null => x.take ?? (now === undefined || noteVersion(x) === now ? null : previsAt(noteVersion(x)));
 /** Open notes and instructions on one take, or with null on the previs. Of a shot, or without a shot of the clip and everything in it. */
 export const countNotes = (c: Clip, on: string | null, shot?: string): number => {
+  const other = on === null ? undefined : c.others.find(o => previsAt(o.n) === on);
+  if (other) return [...other.notes, ...other.told].filter(x => !shot || x.shot === shot).length;
   const n = (list: { take?: string }[] | undefined) => (list ?? []).filter(x => noteOn(x) === on).length;
   return shot ? n(c.notes.shots[shot]) + n(c.told.shots[shot]) : n(c.notes.whole) + n(c.told.whole) + c.segment.shots.reduce((sum, id) => sum + countNotes(c, on, id), 0);
 };
@@ -127,15 +133,18 @@ export function clipsOf(data: ProjectData, states: Record<string, ShotState> = s
     for (const s of shots) { const t = rough[s.id]; if (t) seconds.set(t, (seconds.get(t) ?? 0) + s.t1 - s.t0); }
     const main = [...seconds].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null, shown = main ?? usable.find(g => g.shots.length === shots.length)?.take ?? usable[0]?.take ?? null;
     const swapped = Object.fromEntries(shots.flatMap(s => { const t = rough[s.id]; return t && t !== main ? [[s.id, t]] : []; }));
-    const open = data.comments.filter(c => !c.resolvedBy && segment.shots.includes(c.shot)), whole = open.filter(c => c.whole), own: Clip['notes']['shots'] = {};
+    const all = versionsOf(data, segment.id), n = all.find(v => v.current)!.n, here = (x: { take?: string; version?: number }) => !!x.take || noteVersion(x) === n;
+    // Notes on another version of the previs belong there.
+    const open = data.comments.filter(c => !c.resolvedBy && segment.shots.includes(c.shot) && here(c)), whole = open.filter(c => c.whole), own: Clip['notes']['shots'] = {};
     for (const c of open) if (!c.whole) (own[c.shot] ??= []).push(c);
+    const living = (x: Instruction) => x.state !== 'kept' && x.state !== 'undone', others = all.filter(v => !v.current).map(v => { const on = (x: { shot: string | null; take?: string; version?: number }) => !x.take && noteVersion(x) === v.n && !!x.shot && v.shots.includes(x.shot); return { n: v.n, notes: data.comments.filter(c => !c.resolvedBy && on(c)), told: data.instructions.filter(x => x.scene === data.scene.id && living(x) && on(x)) }; });
     const told: Clip['told'] = { whole: [], shots: {} };
-    for (const x of data.instructions) if (x.scene === data.scene.id && x.shot && segment.shots.includes(x.shot) && x.state !== 'kept' && x.state !== 'undone') { if (x.whole) told.whole.push(x); else (told.shots[x.shot] ??= []).push(x); }
+    for (const x of data.instructions) if (x.scene === data.scene.id && x.shot && segment.shots.includes(x.shot) && here(x) && living(x)) { if (x.whole) told.whole.push(x); else (told.shots[x.shot] ??= []).push(x); }
     const changed = segment.shots.filter(id => states[id].changed.length), picked = segment.shots.every(id => states[id].status === 'locked');
     // A person's note on a shot asks for a new one, if it is about the take that is used there.
     const wanted = (id: string) => (own[id] ?? []).some(c => c.by.kind === 'human' && c.take === (rough[id] ?? shown)?.id);
     const redo = picked ? [] : segment.shots.filter(id => changed.includes(id) || (shown && wanted(id)));
     const state: ClipState = segment.shots.some(id => making.has(id)) ? 'busy' : segment.shots.some(id => asked.has(id)) ? 'asked' : !usable.length ? 'none' : picked ? 'picked' : redo.length ? 'redo' : usable.filter(g => g.shots.length === shots.length).length > 1 && !main ? 'choose' : 'look';
-    return { segment, shots, t0: shots[0].t0, seconds: shots[shots.length - 1].t1 - shots[0].t0, state, takes, main, shown, swapped, changed, redo, notes: { whole, shots: own }, told, chosen: !!main && segment.shots.some(id => states[id].entry.take === main.id && !!states[id].entry.signedBy) };
+    return { segment, shots, t0: shots[0].t0, seconds: shots[shots.length - 1].t1 - shots[0].t0, state, takes, main, shown, swapped, changed, redo, notes: { whole, shots: own }, told, version: n, others, chosen: !!main && segment.shots.some(id => states[id].entry.take === main.id && !!states[id].entry.signedBy) };
   });
 }

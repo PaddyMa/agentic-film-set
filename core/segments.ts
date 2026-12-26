@@ -99,7 +99,7 @@ export function fitSegments(segments: Segment[], shots: Shot[], apart = false): 
     if (last?.id === id) { last.shots.push(s.id); continue; }
     const old = segments.find(g => g.id === id), again = out.some(g => g.id === id);
     // A segment that something was put in the middle of becomes two. What held for the whole clip holds for both.
-    out.push(again ? { id: free(), shots: [s.id], ...(old?.notes ? { notes: old.notes } : {}) } : { ...old, id, shots: [s.id] });
+    out.push(again ? { id: free(), shots: [s.id], ...(old?.notes ? { notes: old.notes } : {}), ...(old?.world ? { world: old.world } : {}) } : { ...old, id, shots: [s.id] });
   }
   return out;
 }

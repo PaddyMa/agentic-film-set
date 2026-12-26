@@ -11,7 +11,7 @@ import { shotAt } from '../../core/evaluate.ts';
 import type { SceneLine } from '../../server/store.ts';
 import type { Say } from './text.ts';
 
-/** What the player of an open clip shows: the previs, the clip as picked shot by shot, two sides, or one take by its id. */
+/** What the player of an open clip shows: the previs, another version of it (`previs:2`), the clip as picked shot by shot, two sides, or one take by its id. */
 export type Source = 'previs' | 'picked' | 'side' | (string & {});
 export type Panel = 'talk' | 'decide' | 'manual' | 'library' | 'redo' | 'history' | 'delivery' | 'team';
 export type Box = [number, number, number, number];
@@ -20,6 +20,9 @@ export interface Mark { on: boolean; box: Box | null; shot: string; t: number }
 export const NO_MARK: Mark = { on: false, box: null, shot: '', t: 0 };
 /** The scene as it was before an instruction, shown instead of the present one. */
 export interface Peek { instruction: string; scene: Scene }
+
+/** Another version of the previs of the open clip, as a scene of its own from 0 on. `t0` = where it began in the scene when it was kept: notes on it count from there. */
+export interface Other { key: string; n: number; scene: Scene; t0: number }
 
 export interface Session {
   id: string;
@@ -66,8 +69,8 @@ export interface Session {
   shot: Shot;
   picked: Handle | null;
   pick: (h: Handle | null) => void;
-  /** Selects a shot, and puts the playhead at its start or at `t`. */
-  go: (shot: string, t?: number) => void;
+  /** Selects a shot, and puts the playhead at its start, at `t`, or so many seconds into it. */
+  go: (shot: string, t?: number, into?: number) => void;
   cue: Cue;
   /** The scene as a row of clips, one for each generation, and the one that is open. null = the whole scene is shown. */
   clips: Clip[];
@@ -78,14 +81,18 @@ export interface Session {
   choose: (shot: string | null) => void;
   source: Source;
   setSource: (s: Source) => void;
+  /** The version in the player, when it is not the one in use. */
+  other: Other | null;
+  /** Every other version that is on screen, by its name (`previs:2`). */
+  others: Record<string, Other>;
   /** Opens the clip a shot is in, at that shot. */
   lookAt: (shot: string, source?: Source) => void;
   open: (p: Panel) => void;
   /** What is shown side by side: take ids or "previs". */
   sides: [string, string] | null;
-  /** What stands left and right in the comparison: takes, `previs`, or `previs@` and the id of an earlier version of it. */
+  /** What stands left and right in the comparison: takes, `previs`, `previs:2` for another version, or `previs@` and the id of an earlier version of it. */
   pair: [string, string];
-  /** What the player shows of a shot, or of the clip as a whole: a take, or null for the previs. Two when they stand side by side. A note belongs to the last one. */
+  /** What the player shows of a shot, or of the clip as a whole: a take, null for the previs, or `previs:2` for another version of it. Two when they stand side by side. A note belongs to the last one. */
   versions: (shot: string | null) => (string | null)[];
   compare: (shot: string | null, a: string, b: string) => void;
   /** Shots marked by hand to be made again, for the "Generate" panel. null = what the system found. */
@@ -100,7 +107,7 @@ export interface Session {
   setPeek: (p: Peek | null) => void;
 }
 /** Where the players should jump to. `n` changes with every jump. */
-export interface Cue { shot: string; t: number; n: number }
+export interface Cue { shot: string; t: number; n: number; /** Seconds into the shot, whatever scene it is in. */ into?: number }
 
 export const SessionContext = createContext<Session | null>(null);
 export function useSession(): Session {
@@ -126,9 +133,11 @@ export const usePlayhead = () => useSyncExternalStore(playhead.subscribe, () => 
 const SLACK = 0.004;
 /** The moment in the scene, kept inside the open clip: a take can start before its first shot and end after its last. */
 export const within = (clip: Clip | null, t: number): number => (clip ? Math.min(clip.t0 + clip.seconds - SLACK, Math.max(clip.t0, t + SLACK)) : t + SLACK);
+/** The same in another version of the previs, which begins at 0. */
+export const inside = (other: Other, t: number): number => Math.min(other.scene.duration - SLACK, Math.max(0, t + SLACK));
 /** The shot under the playhead. Changes only when the shot does. */
 export function useUnder(): Shot {
-  const { data: { scene }, shot, clip } = useSession(), id = useSyncExternalStore(playhead.subscribe, () => (scene.shots.length ? shotAt(scene, within(clip, playhead.t)).id : ''));
+  const { data, shot, clip, other } = useSession(), scene = other?.scene ?? data.scene, id = useSyncExternalStore(playhead.subscribe, () => (scene.shots.length ? shotAt(scene, other ? inside(other, playhead.t) : within(clip, playhead.t)).id : ''));
   return scene.shots.find(s => s.id === id) ?? shot;
 }
 /** The exact spot of the clip being looked at, for notes and for buttons like "set from here". */

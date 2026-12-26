@@ -1,10 +1,11 @@
 // Works out where everything is at time t. No browser, no three.js: the 3D view,
 // the affected-shots check and the web demo all read the same numbers.
-import type { Aim, Character, Hold, PoseDef, ProjectData, Prop, Scene, Segment, Shot, Vec3 } from './types.ts';
+import type { Aim, Character, Hold, Pace, PoseDef, ProjectData, Prop, Scene, Segment, Shot, Vec3 } from './types.ts';
 import { clamp01, lerp, lerpAll, sample, smooth } from './track.ts';
 import { poseAt, type Pose } from './poses.ts';
+import { eachWorld } from './world.ts';
 
-export interface CharacterState { pos: Vec3; rot: Vec3; pose: Pose; head: Vec3; tail: number; visible: boolean; scale: number; fade: number }
+export interface CharacterState { pos: Vec3; rot: Vec3; pose: Pose; head: Vec3; tail: number; visible: boolean; scale: number; fade: number; /** Hands that hold something. */ grip?: { r?: boolean; l?: boolean } }
 export interface PropState { pos: Vec3; rot: Vec3 }
 export interface BeamState { from: Vec3; to: Vec3 }
 export interface SceneState {
@@ -38,7 +39,7 @@ function characterAt(c: Character, t: number, poses?: Record<string, PoseDef>): 
 }
 
 /** Turns around x, then y, then z, the way three.js nests them. */
-function turn([x, y, z]: Vec3, [a, b, c]: Vec3): Vec3 {
+export function turn([x, y, z]: Vec3, [a, b, c]: Vec3): Vec3 {
   [x, y] = [x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c)];
   [x, z] = [x * Math.cos(b) + z * Math.sin(b), z * Math.cos(b) - x * Math.sin(b)];
   return [x, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
@@ -56,7 +57,7 @@ export function handAt(c: Pick<Character, 'height'>, s: CharacterState, hand: 'r
 }
 
 /** The rotation, as three.js angles, that takes the axes to where `f` takes them. */
-function anglesOf(f: (v: Vec3) => Vec3): Vec3 {
+export function anglesOf(f: (v: Vec3) => Vec3): Vec3 {
   const x = f([1, 0, 0]), y = f([0, 1, 0]), z = f([0, 0, 1]);
   return Math.abs(z[0]) < 0.9999999 ? [Math.atan2(-z[1], z[2]), Math.asin(z[0]), Math.atan2(-y[0], x[0])] : [Math.atan2(y[2], y[1]), Math.sign(z[0]) * Math.PI / 2, 0];
 }
@@ -102,6 +103,7 @@ function hold(people: Character[], states: Record<string, CharacterState>, t: nu
     }
     const hand = h.hand as 'r' | 'l', s = states[by.id], [a, b] = h.hand === 'both' ? [handAt(by, s, 'r'), handAt(by, s, 'l')] : [handAt(by, s, hand), handAt(by, s, hand)];
     const mid: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], own = states[c.id], pos = plus(mid, turn(h.offset ?? [0, 0, 0], [0, s.rot[1], 0]));
+    s.grip = { ...s.grip, ...(h.hand === 'both' ? { r: true, l: true } : { [hand]: true }) };
     states[c.id] = { ...own, pos, head: pos, rot: [own.rot[0], own.rot[1] + s.rot[1], own.rot[2]] };
   }
 }
@@ -131,8 +133,21 @@ export function evaluate(scene: Scene, t: number): SceneState {
   return { t, characters, props, beams, levels };
 }
 
-function aimAt(aim: Aim, state: SceneState): Vec3 {
-  if ('keys' in aim) return sample(aim.keys, state.t) as Vec3;
+/** How far along its way a camera is when `at` of the shot is over, both from 0 to 1. */
+export function warped({ start = 0, speeds }: Pace, at: number): number {
+  let along = start, x = 0, v = speeds[0]?.speed ?? 1;
+  for (const p of [...speeds, { at: 1, speed: speeds.at(-1)?.speed ?? 1 }]) {
+    if (p.at <= x) { v = p.speed; continue; }
+    const to = Math.min(at, p.at), w = v + (p.speed - v) * ((to - x) / (p.at - x));
+    if (to > x) along += ((v + w) / 2) * (to - x);
+    if (at <= p.at) return along;
+    x = p.at; v = p.speed;
+  }
+  return along + v * Math.max(0, at - 1);
+}
+
+function aimAt(aim: Aim, state: SceneState, t = state.t): Vec3 {
+  if ('keys' in aim) return sample(aim.keys, t) as Vec3;
   if ('lookAt' in aim) {
     const [id, part] = aim.lookAt.split('.'), c = state.characters[id], base = part === 'head' ? c.head : c.pos;
     return base.map((v, i) => v + (aim.offset?.[i] ?? 0)) as Vec3;
@@ -142,7 +157,8 @@ function aimAt(aim: Aim, state: SceneState): Vec3 {
 }
 
 export function cameraAt(shot: Shot, state: SceneState): { pos: Vec3; look: Vec3; fov: number } {
-  return { pos: aimAt(shot.camera.pos, state), look: aimAt(shot.camera.look, state), fov: shot.camera.fov };
+  const { pace } = shot.camera, T = shot.t1 - shot.t0, x = (state.t - shot.t0) / T, t = pace && T > 0 ? shot.t0 + T * (x < 0 ? (pace.start ?? 0) + x * (pace.speeds[0]?.speed ?? 1) : warped(pace, x)) : state.t;
+  return { pos: aimAt(shot.camera.pos, state, t), look: aimAt(shot.camera.look, state, t), fov: shot.camera.fov };
 }
 
 /** The shot playing at time t. In a gap it is the one before; the last shot also owns the final instant. */
@@ -156,12 +172,17 @@ export const shapeOf = ({ project, scene }: Pick<ProjectData, 'project' | 'scene
 export const aspectOf = ({ project, scene }: Pick<ProjectData, 'project' | 'scene'>): number => { const [w, h] = shapeOf({ project, scene }); return w / h; };
 
 /** Is there anything to draw, or is this scene only words and pictures? */
-export const has3D = (scene: Scene): boolean => scene.set.length + scene.props.length > 0 || scene.characters.some(c => c.rig !== 'none');
+const built = (w: Pick<Scene, 'set' | 'props' | 'characters'>) => w.set.length + w.props.length > 0 || w.characters.some(c => c.rig !== 'none');
+export const has3D = (scene: Scene): boolean => built(scene) || scene.segments.some(g => g.world && built(g.world));
 
 export const segmentOf = (scene: Scene, shot: string): Segment | undefined => scene.segments.find(g => g.shots.includes(shot));
 
 /** Returns every problem found, so a hand-edited file can be fixed in one go. */
 export function checkScene(scene: Scene): string[] {
+  // Every clip is checked with the world it sees, and the division of the scene as a whole.
+  return scene.segments.some(g => g.world) ? [...eachWorld(scene).flatMap(s => checkOne(s)), ...checkOne({ ...scene, characters: [], set: [], props: [], lights: [], shots: scene.shots.map(s => ({ ...s, camera: { ...s.camera, pos: { keys: [] }, look: { keys: [] } } })) })] : checkOne(scene);
+}
+function checkOne(scene: Scene): string[] {
   const out: string[] = [];
   const all = [...scene.characters, ...scene.set, ...scene.props, ...scene.lights, ...scene.shots].map(o => o.id);
   for (const id of new Set(all.filter((id, i) => all.indexOf(id) !== i))) out.push(`duplicate id "${id}"`);

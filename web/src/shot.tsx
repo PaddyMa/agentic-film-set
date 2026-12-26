@@ -1,6 +1,8 @@
 // The panel that shows one shot layer by layer, for adjusting by hand, and the cards of settings.
+import { PictureVersions } from './assets.tsx';
+import { CameraSpeed } from './speed.tsx';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Change, Event, Layer, Setting } from '../../core/types.ts';
+import type { Change, Copy, Event, Layer, Setting } from '../../core/types.ts';
 import { unnamedViews, viewFrom } from '../../core/breakdown.ts';
 import { LAYERS } from '../../core/types.ts';
 import { layerOf } from '../../core/changes.ts';
@@ -32,6 +34,7 @@ function Layers() {
       case 'camera': return <>
         {shot.options ? <label className="field"><span>{say('Setup')}</span><select value={shot.option} onChange={e => change({ op: 'shot.option', shot: shot.id, option: e.target.value })}>{shot.options.map(o => <option key={o.id} value={o.id}>{o.id} · {o.name}</option>)}</select></label>
           : hasCamera && <NumberField label={say('Lens angle')} value={shot.camera.fov} step={1} unit="°" onSave={fov => change({ op: 'shot.camera', shot: shot.id, camera: { ...shot.camera, fov } })} />}
+        {hasCamera && !still && <CameraSpeed shot={shot} />}
       </>;
       case 'lighting': return scene.lights.filter(x => x.type !== 'beam').map(x => (
         <div key={x.id} className="row light"><span>{x.id}</span>
@@ -48,7 +51,7 @@ function Layers() {
         {settings('look').map(x => <SettingCard key={x.id} setting={x} mine={mine} />)}
       </>;
       case 'sound': return still ? null : <><LinesEditor />{settings(l).map(x => <SettingCard key={x.id} setting={x} mine={mine} />)}</>;
-      case 'art': case 'styling': return settings(l).map(x => <SettingCard key={x.id} setting={x} mine={mine} />);
+      case 'art': case 'styling': return <>{settings(l).map(x => <SettingCard key={x.id} setting={x} mine={mine} />)}{hasCamera && <CopyMarks layer={l} seen={seen} />}</>;
       default: return null;
     }
   };
@@ -81,6 +84,26 @@ function Layers() {
         );
       })}
     </section>
+  );
+}
+
+/** What a video model may take from the look of the grey things: meant exactly like this, or only standing in. */
+function CopyMarks({ layer, seen }: { layer: 'art' | 'styling'; seen: Set<string> }) {
+  const { data: { scene, library }, say, can, change } = useSession(), mine = can('edit', { layer });
+  const all = layer === 'styling' ? scene.characters.filter(c => c.rig !== 'none') : [...scene.set, ...scene.props], things = new Map<string, typeof all>();
+  // Twelve pillars are one row.
+  for (const x of all) if (seen.has(x.id)) { const k = 'name' in x ? library.find(a => a.id === x.id)?.name ?? x.name : x.id.replace(/[-_]?\d+$/, ''); things.set(k, [...(things.get(k) ?? []), x] as typeof all); }
+  if (!things.size) return null;
+  const marked = [...things.values()].flat().filter(x => x.copy).length;
+  return (
+    <details className="copies"><summary>{say('What the video model may take from the previs')}{marked > 0 && ` · ${marked}`}</summary>
+      <p className="muted">{say('Exact: shape and proportions as they are here. Stand-in: only place, size and movement. It is written into the prompt.')}</p>
+      {[...things].map(([name, list]) => { const now = list.every(x => x.copy === list[0].copy) ? list[0].copy ?? '' : 'mixed'; return (
+        <label key={name} className="field"><span>{name}{list.length > 1 && <small className="muted"> ×{list.length}</small>}</span>
+          <select value={now} disabled={!mine} onChange={e => change({ op: 'copy', marks: Object.fromEntries(list.map(x => [x.id, (e.target.value || null) as Copy | null])) })}>
+            {now === 'mixed' && <option value="mixed" disabled>{say('mixed')}</option>}<option value="">{say('not said')}</option><option value="exact">{say('exact')}</option><option value="place">{say('stand-in')}</option>
+          </select></label>); })}
+    </details>
   );
 }
 
@@ -137,6 +160,7 @@ export function SettingCard({ setting, mine, onSave, saveLabel, scenes }: { sett
       {images.length > 0 && <datalist id={list}>{offers.map(o => <option key={o} value={say(o)} />)}</datalist>}
       {unnamed > 0 && <p className="warn">{say('Pictures that do not say which way they look: {n}. The model gets them all and cannot tell them apart.', { n: unnamed })}</p>}
       {big && <Picture file={big} view={views[big]} setting={setting} onClose={() => setBig(null)} />}
+      {!onSave && !changed && <PictureVersions setting={setting} />}
       {changed && <Affected change={{ op: 'setting', setting: next }} />}
       <div className="row">
         <label className="button">{say('Add a picture')}<input type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; const shows = f && viewFrom(f.name); if (f) void add(() => api.picture(id, shows ? `${setting.id}-${shows}` : setting.id, f), shows); }} /></label>

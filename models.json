@@ -1,5 +1,5 @@
 [
-  { "id": "happywan", "name": "HappyWan", "minSeconds": 2, "maxSeconds": 45, "note": "Follows a previs video. Limits read from LibTV in December 2026." },
-  { "id": "seedance-2.5", "name": "Seedance 2.5", "minSeconds": 4, "maxSeconds": 30, "note": "Limits read from LibTV in December 2026." },
-  { "id": "seedance", "name": "Seedance 2.6", "minSeconds": 4, "maxSeconds": 30, "maxPrompt": 2500, "note": "Limits read from LibTV in December 2026. The prompt limit is Lovart's; other platforms may differ." }
+  { "id": "happywan", "name": "HappyWan", "minSeconds": 2, "maxSeconds": 45, "audio": ["timbre", "lipsync"], "note": "Follows a previs video. Limits read from LibTV in December 2026. It takes sound files there; how closely lips follow them has not been tried here." },
+  { "id": "seedance-2.5", "name": "Seedance 2.5", "minSeconds": 4, "maxSeconds": 30, "audio": ["timbre", "lipsync"], "note": "Limits read from LibTV in December 2026." },
+  { "id": "seedance", "name": "Seedance 2.6", "minSeconds": 4, "maxSeconds": 30, "maxPrompt": 2500, "audio": ["timbre", "lipsync"], "note": "Limits read from LibTV in December 2026. The prompt limit is Lovart's; other platforms may differ." }
 ]

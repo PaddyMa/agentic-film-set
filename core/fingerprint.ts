@@ -5,6 +5,7 @@ import { LAYERS } from './types.ts';
 import { aspectOf, cameraAt, evaluate, segmentOf, type SceneState } from './evaluate.ts';
 import { visibleIn } from './visibility.ts';
 import { JOINTS } from './poses.ts';
+import { inShot } from './world.ts';
 
 const STEP = 1 / 12;
 const round = (n: number) => Math.round(n * 1e4) / 1e4 || 0;
@@ -31,6 +32,8 @@ export function hash(text: string): string {
 }
 
 export type Source = Pick<ProjectData, 'project' | 'scene' | 'settings'>;
+/** With the world of the clip this shot is in. */
+const seenBy = (src: Source, shot: Shot): Source => { const scene = inShot(src.scene, shot.id); return scene === src.scene ? src : { project: src.project, settings: src.settings, scene }; };
 
 /** The settings of one layer that count here. `seen` = what is in the picture. */
 export function settingsFor({ project, scene, settings }: Source, layer: Layer, seen: Set<string>, look = project.look): Setting[] {
@@ -45,6 +48,7 @@ function aimedAt(shot: Shot): string[] {
 
 /** What each layer of a shot is made from. Every layer is worked out when somebody asks for it: following everybody through the shot takes time. */
 export function shotInputs(src: Source, shot: Shot, look = src.project.look, seen = visibleIn(src.scene, shot, aspectOf(src))): Record<Layer, LayerInput> {
+  src = seenBy(src, shot);
   const { scene } = src, clip = segmentOf(scene, shot.id)?.notes;
   const people = scene.characters.filter(c => seen.has(c.id)), props = scene.props.filter(p => seen.has(p.id));
   const placed = scene.characters.filter(c => c.rig !== 'none' && (seen.has(c.id) || aimedAt(shot).includes(c.id)));
@@ -74,7 +78,7 @@ export function shotInputs(src: Source, shot: Shot, look = src.project.look, see
       ...each(scene.set.filter(p => seen.has(p.id)), p => ({ is: p })),
       ...each(props, p => ({ is: { ...p, pos: undefined, rot: undefined, fall: undefined }, at: over(s => [...s.props[p.id].pos, ...s.props[p.id].rot]) })),
     }),
-    styling: () => layer('styling', {}, each(people, c => ({ is: { height: c.height, colors: c.colors, attach: c.attach, body: c.body, model: c.model } }))),
+    styling: () => layer('styling', {}, each(people, c => ({ is: { height: c.height, colors: c.colors, attach: c.attach, body: c.body, model: c.model, copy: c.copy } }))),
     sound: () => layer('sound', { lines: shot.lines?.length ? shot.lines.map(l => (l.t === undefined ? l : { ...l, t: round(l.t - shot.t0) })) : undefined }),
     edit: () => layer('edit', { seconds: round(shot.t1 - shot.t0) }),
     look: () => layer('look', {}),
@@ -109,6 +113,7 @@ function knownOf(src: Source, shot: Shot): Known {
 export interface Fingerprint { hashes: LayerHashes; inputs: Record<Layer, LayerInput> }
 
 export function fingerprint(src: Source, shot: Shot, look?: string): Fingerprint {
+  src = seenBy(src, shot);
   const k = knownOf(src, shot), inputs = shotInputs(src, shot, look, k.seen), notes = segmentOf(src.scene, shot.id)?.notes;
   const hashOf = (l: Layer): string => {
     const from = [notes?.[l], ...settingsFor(src, l, k.seen, look)], old = k.layers[l];

@@ -3,18 +3,24 @@ import { copyFile, mkdir, readdir, readFile, realpath, rm, stat, writeFile } fro
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import type { Actor, GenerationRequest, ProjectData } from '../core/types.ts';
+import type { Actor, GenerationRequest, PictureVersion, PreviewAudio, ProjectData, Scene } from '../core/types.ts';
+import { inShot } from '../core/world.ts';
 import { act, type NewTake } from '../core/actions.ts';
 import { matchCuts, shapeWarning } from '../core/cuts.ts';
 import { filmPlan, manifestCsv } from '../core/deliver.ts';
 import { timelineXml, type MediaInfo } from '../core/xmeml.ts';
-import { aspectOf, evaluate, handAt, has3D, segmentOf, shapeOf, shotAt } from '../core/evaluate.ts';
+import { modelVersion, pictureNow, picturesOf } from '../core/assets.ts';
+import { versionsOf } from '../core/versions.ts';
+import { inPicture } from '../core/visibility.ts';
+import { aspectOf, cameraAt, evaluate, handAt, has3D, segmentOf, shapeOf, shotAt } from '../core/evaluate.ts';
 import { canonical, hash, sceneShot } from '../core/fingerprint.ts';
 import { buildPrompt, modelsFor, shouldShow, unsaid } from '../core/prompt.ts';
 import * as ff from './ffmpeg.ts';
 import * as store from './store.ts';
 import { safeJoin } from './paths.ts';
-import { addVoices } from './voice.ts';
+import { handover, pieceTimes } from '../core/handover.ts';
+import { addVoices, lengthsOf, soundFor, type SoundFor } from './voice.ts';
+import { TERMS } from '../core/lines.ts';
 import { make, provider } from './providers.ts';
 
 const exists = (p: string) => stat(p).then(() => true, () => false);
@@ -25,8 +31,9 @@ const both = (id: string, ...rel: string[]) => ({ file: rel.join('/'), path: pat
 // ---------- Previs video, drawn by an open page ----------
 
 /** `at` = single pictures at these times instead of a video. `view: top` looks straight down on the set. */
-export interface RenderJob { id: string; project: string; scene: string; at?: number[]; view?: 'shot' | 'top'; shots: string[]; t0: number; t1: number; fps: number; frames: number; labels: boolean; /** Frames another page drew already. */ have?: number[]; /** Top view only: [x, z, radius] to show instead of the whole set. */ around?: [number, number, number] }
-interface Running extends RenderJob { dir: string; taken: boolean; asked: number; got: Set<number>; started: number; slow: boolean; touch: () => void; finish: (e?: Error) => void }
+export interface RenderJob { id: string; project: string; scene: string; at?: number[]; view?: 'shot' | 'top'; shots: string[]; t0: number; t1: number; fps: number; frames: number; labels: boolean; /** No shot and second in the corner. */ bare?: true; /** Frames another page drew already. */ have?: number[]; /** Top view only: [x, z, radius] to show instead of the whole set. */ around?: [number, number, number]; /** Something that is not the open state of a scene: another version of its previs, or a 3D model by itself. */ alone?: Alone }
+export type Alone = { clip: string; version: number } | { asset: string; model?: string; version?: number; /** In plain daylight, to judge the shape. */ plain?: true };
+interface Running extends RenderJob { onFrame?: (done: number) => void; dir: string; taken: boolean; asked: number; got: Set<number>; started: number; slow: boolean; touch: () => void; finish: (e?: Error) => void }
 const jobs = new Map<string, Running>();
 type Ask = (job: RenderJob) => number;
 let askPages: Ask = () => 0;
@@ -36,8 +43,12 @@ export const SLOW = 'A page in the background drew this, which browsers slow dow
 
 const NO_PAGE = 'Pictures and previs are drawn by the web page. Ask the person to open it in a browser, then try again.';
 
-async function draw(id: string, data: ProjectData, what: Pick<RenderJob, 'shots' | 't0' | 't1' | 'labels' | 'at' | 'view' | 'around'>, finish: (dir: string, fps: number) => Promise<unknown>): Promise<boolean> {
-  const fps = data.project.fps, job: RenderJob = { id: randomUUID(), project: id, scene: data.scene.id, ...what, fps, frames: what.at?.length ?? Math.max(1, Math.round((what.t1 - what.t0) * fps)) };
+/** For drawing that takes long: how far it is, and a way to stop it. */
+export interface Watch { signal?: AbortSignal; onFrame?: (done: number) => void }
+
+async function draw(id: string, data: ProjectData, what: Pick<RenderJob, 'shots' | 't0' | 't1' | 'labels' | 'at' | 'view' | 'around' | 'alone' | 'bare'>, finish: (dir: string, fps: number) => Promise<unknown>, watch: Watch = {}): Promise<boolean> {
+  watch.signal?.throwIfAborted();
+  const fps = data.project.fps, job: RenderJob = { id: randomUUID(), project: id, scene: data.scene.id.split('~')[0], ...what, fps, frames: what.at?.length ?? Math.max(1, Math.round((what.t1 - what.t0) * fps)) };
   const dir = path.join(store.projectDir(id), 'exports', '.frames', job.id);
   await mkdir(dir, { recursive: true });
   let slow = false;
@@ -46,11 +57,12 @@ async function draw(id: string, data: ProjectData, what: Pick<RenderJob, 'shots'
       let timer: NodeJS.Timeout;
       const wait = (ms: number, why: string) => { clearTimeout(timer); timer = setTimeout(() => run.finish(new Error(why)), ms); };
       const run: Running = {
-        ...job, dir, taken: false, asked: Date.now(), got: new Set(), started: 0, slow: false,
+        ...job, onFrame: watch.onFrame, dir, taken: false, asked: Date.now(), got: new Set(), started: 0, slow: false,
         touch: () => wait(20_000, 'The page stopped drawing. Keep it open and try again.'),
         finish: e => { clearTimeout(timer); jobs.delete(job.id); slow = run.slow; e ? no(e) : ok(); },
       };
       jobs.set(job.id, run);
+      watch.signal?.addEventListener('abort', () => { if (jobs.has(job.id)) run.finish(new Error('stopped')); }, { once: true });
       wait(8_000, NO_PAGE);
       if (!askPages(job)) run.finish(new Error(NO_PAGE));
     });
@@ -58,27 +70,86 @@ async function draw(id: string, data: ProjectData, what: Pick<RenderJob, 'shots'
     return slow;
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
-async function renderVideo(id: string, data: ProjectData, shots: string[], t0: number, t1: number, labels: boolean, to: string): Promise<boolean> {
+export async function renderVideo(id: string, data: ProjectData, shots: string[], t0: number, t1: number, labels: boolean, to: string, watch?: Watch, alone?: Alone): Promise<boolean> {
   await mkdir(path.dirname(to), { recursive: true });
-  return draw(id, data, { shots, t0, t1, labels }, (dir, fps) => ff.framesToVideo(path.join(dir, '%05d.jpg'), fps, to));
+  return draw(id, data, { shots, t0, t1, labels, ...(alone ? { alone } : {}) }, (dir, fps) => ff.framesToVideo(path.join(dir, '%05d.jpg'), fps, to), watch);
 }
 
 /** Pictures of a scene as it stands, so whoever builds it can check their own work. Nothing is kept in the project's media. */
-export async function look(id: string, scene: string, opts: { at?: number[]; shots?: string[]; view?: 'shot' | 'top'; labels?: boolean; around?: [number, number, number] }) {
-  const data = await store.load(id, scene), { shots, duration } = data.scene;
+export async function look(id: string, scene: string | null, opts: { clip?: string; version?: number; asset?: string; model?: string;  at?: number[]; shots?: string[]; view?: 'shot' | 'top'; labels?: boolean; around?: [number, number, number] }) {
+  const alone: Alone | undefined = opts.asset ? { asset: opts.asset, model: opts.model, version: opts.version } : opts.version !== undefined ? { clip: opts.clip ?? '', version: opts.version } : undefined;
+  if (alone && 'clip' in alone && !alone.clip) throw new Error('say which clip this version is of');
+  const film = await store.load(id, scene), data = alone ? { ...film, scene: await sceneOf(id, scene, alone) } : film, { shots, duration } = data.scene;
   if (!has3D(data.scene)) throw new Error('This scene has nothing in 3D to look at yet.');
   if (!shots.length) throw new Error('Add a shot first: pictures are taken through its camera.');
   const at = opts.at?.length ? opts.at : (opts.shots ?? shots.map(s => s.id)).map(s => { const x = sceneShot(data.scene, s); return (x.t0 + x.t1) / 2; });
   if (at.length > 12) throw new Error('at most 12 pictures at once');
   if (!at.every(t => Number.isFinite(t) && t >= 0 && t <= Math.max(duration, 1))) throw new Error(`times go from 0 to ${duration} s`);
-  const to = both(id, 'exports', 'look', `${scene}_${randomUUID().slice(0, 6)}.jpg`);
+  const to = both(id, 'exports', 'look', `${opts.asset ?? scene}${opts.version ? `_v${opts.version}` : ''}_${randomUUID().slice(0, 6)}.jpg`);
   await mkdir(path.dirname(to.path), { recursive: true });
-  const slow = await draw(id, data, { shots: shots.map(s => s.id), t0: 0, t1: duration, labels: opts.labels ?? true, at, view: opts.view ?? 'shot', ...(opts.around ? { around: opts.around } : {}) }, dir => ff.tile(path.join(dir, '%05d.jpg'), at.length, to.path));
+  const slow = await draw(id, data, { shots: shots.map(s => s.id), t0: 0, t1: duration, labels: opts.labels ?? true, at, view: opts.view ?? 'shot', ...(alone ? { alone } : {}), ...(opts.around ? { around: opts.around } : {}) }, dir => ff.tile(path.join(dir, '%05d.jpg'), at.length, to.path));
   // Numbers for what a picture only hints at: does the hand reach the cup?
-  const people = data.scene.characters.filter(c => c.rig === 'mannequin'), cm = (v: number[]) => v.map(n => Math.round(n * 100) / 100);
-  return { ...to, pictures: at.map(t => { const s = evaluate(data.scene, t).characters; return { t: Math.round(t * 100) / 100, shot: shotAt(data.scene, t).id, hands: Object.fromEntries(people.filter(c => s[c.id].visible).map(c => [c.id, { r: cm(handAt(c, s[c.id], 'r')), l: cm(handAt(c, s[c.id], 'l')) }])) }; }), ...(slow ? { note: SLOW } : {}) };
+  const people = (s: Scene) => s.characters.filter(c => c.rig === 'mannequin'), cm = (v: number[]) => v.map(n => Math.round(n * 100) / 100);
+  return { ...to, pictures: at.map(t => { const shot = shotAt(data.scene, t), here = inShot(data.scene, shot.id), s = evaluate(here, t).characters; return { t: Math.round(t * 100) / 100, shot: shot.id, ...(opts.asset ? { view: shot.desc } : {}), hands: Object.fromEntries(people(here).filter(c => s[c.id].visible).map(c => [c.id, { r: cm(handAt(c, s[c.id], 'r')), l: cm(handAt(c, s[c.id], 'l')) }])) }; }), ...(slow ? { note: SLOW } : {}) };
 }
 
+// ---------- Pictures to compare ----------
+
+/** What to put side by side: versions of design pictures, versions of the previs of a clip, or a 3D model against the design picture of the same view. */
+export interface Comparing { setting?: string; clip?: string; asset?: string; model?: string; version?: number; versions?: number[]; at?: number[]; view?: string; grid?: boolean }
+const cellFor = (ratio: number, cols: number): [number, number] => { const w = Math.round(Math.min(960, 1920 / cols) / 2) * 2; return ratio >= 1 ? [w, Math.round(w / ratio / 2) * 2] : [Math.round((w * ratio) / 2) * 2, w]; };
+
+export async function compare(id: string, scene: string | null, c: Comparing) {
+  const data = await store.load(id, scene), name = `compare_${(c.setting ?? c.clip ?? c.asset ?? '').replace(/[^\w-]+/g, '-')}_${randomUUID().slice(0, 6)}.jpg`, to = both(id, 'exports', 'look', name), dir = path.join(store.projectDir(id), 'exports', '.frames', randomUUID());
+  await mkdir(path.dirname(to.path), { recursive: true }); await mkdir(dir, { recursive: true });
+  /** Draws single moments and keeps them for the board. */
+  const shoot = async (alone: Alone, s: Scene, at: number[], key: string) => {
+    const files = at.map((_t, i) => path.join(dir, `${key}-${i}.jpg`));
+    await draw(id, { ...data, scene: s }, { shots: s.shots.map(x => x.id), t0: 0, t1: s.duration, labels: true, bare: true, at, view: 'shot', alone }, async from => { for (const [i, f] of files.entries()) await copyFile(path.join(from, `${String(i).padStart(5, '0')}.jpg`), f); });
+    return files;
+  };
+  try {
+    if (c.setting) {
+      const s = data.settings.find(x => x.id === c.setting);
+      if (!s) throw new Error(`no setting "${c.setting}". get_assets lists them`);
+      const all = picturesOf(s), now = pictureNow(s)?.n, list = c.versions?.length ? c.versions.map(n => { const v = all.find(x => x.n === n); if (!v) throw new Error(`"${s.title}" has versions ${all.map(x => x.n).join(', ')}, not ${n}`); return v; }) : all.slice(-3), shown = list.filter(v => v.images.length);
+      if (!shown.length) throw new Error(`"${s.title}" has no pictures yet`);
+      // A row per version; the same view stands in the same column.
+      const views = [...new Set(shown.flatMap(v => v.images.map((f, i) => v.views?.[f] ?? `picture ${i + 1}`)))].slice(0, 6), at = (v: PictureVersion, x: string) => v.images.find((f, i) => (v.views?.[f] ?? `picture ${i + 1}`) === x);
+      const cells = views.length === 1 ? [shown.map(v => ({ v, x: views[0] }))] : shown.map(v => views.map(x => ({ v, x }))), first = await ff.probe(mediaPath(id, shown[0].images[0]));
+      const rows = cells.map(r => r.flatMap(({ v, x }) => { const f = at(v, x); return f ? [{ file: mediaPath(id, f), label: `v${v.n}${v.n === now ? ' (in use)' : ''}${views.length > 1 ? ` · ${x}` : ''}` }] : []; })).filter(r => r.length);
+      await ff.board(rows, to.path, dir, { cell: cellFor(first.width / first.height, Math.max(...rows.map(r => r.length))), grid: c.grid });
+      return { ...to, order: rows.map(r => r.map(x => x.label)), about: shown.map(v => ({ version: v.n, ...(v.why ? { why: v.why } : {}), by: v.by })) };
+    }
+    if (c.asset) {
+      const a = data.library.find(x => x.id === c.asset), v = modelVersion(a, c.model, c.version), alone: Alone = { asset: c.asset, model: c.model, version: v.n, plain: true }, s = await store.modelView(id, c.asset, c.model, v.n);
+      const pictures = data.settings.filter(x => x.appliesTo.includes(c.asset!)).flatMap(x => x.images.map(f => ({ file: f, view: x.views?.[f] }))), pairs = s.shots.flatMap(shot => { const p = pictures.find(x => x.view === shot.desc); return p ? [{ shot, file: p.file }] : []; }), use = c.view ? pairs.filter(p => p.shot.desc === c.view) : pairs.slice(0, 4);
+      if (!use.length) throw new Error(`No check camera of this model has the name of a design picture${c.view ? ` "${c.view}"` : ''}. Cameras: ${s.shots.map(x => x.desc).join(', ')}. Pictures: ${pictures.map(p => p.view ?? 'without a name').join(', ') || 'none'}. Name both the same: asset.model has "cameras", setting.views names the pictures.`);
+      const drawn = await shoot(alone, s, use.map(p => p.shot.t0 + 0.5), 'model'), rows: ff.Cell[][] = [];
+      let cell: [number, number] = [640, 360];
+      for (const [i, p] of use.entries()) { const own = path.join(dir, `pair${i}`); await mkdir(own); const x = await ff.sameFrame(mediaPath(id, p.file), drawn[i], own); if (!i) cell = cellFor(x.size[0] / x.size[1], 3); rows.push([{ file: x.a, label: `design · ${p.shot.desc}` }, { file: x.b, label: `model v${v.n}` }, { file: x.over, label: 'both' }]); }
+      await ff.board(rows, to.path, dir, { cell, grid: c.grid ?? true });
+      return { ...to, order: rows.map(r => r.map(x => x.label)), model: { version: v.n, size: v.size }, reading: 'The lines are at every tenth of the picture. Measure the same things in both columns: a window that takes 87 % of the wall in the design and 70 % in the model is wrong. `inTheModel` has the numbers of the model.',
+        inTheModel: use.map(p => { const st = evaluate(s, p.shot.t0 + 0.5); return { view: p.shot.desc, things: inPicture(s, st, cameraAt(p.shot, st), aspectOf(data)).filter(x => !x.around).sort((x, y) => y.area - x.area).slice(0, 12).map(x => ({ what: x.id, metres: x.metres.map(n => Math.round(n * 100) / 100), tall: `${Math.round(x.tall * 100)} %` })) }; }) };
+    }
+    if (c.clip && scene) {
+      const all = versionsOf(data, c.clip), now = all.find(v => v.current)?.n, list = c.versions?.length ? c.versions : all.slice(-2).map(v => v.n);
+      if (list.length < 2) throw new Error('this clip has only one version of its previs');
+      if (list.length > 4) throw new Error('at most 4 versions at once');
+      const rows: ff.Cell[][] = [], about: { version: number; seconds: number; shots: { shot: string; seconds: number; desc: string }[] }[] = [];
+      for (const n of list) {
+        const { scene: s } = await store.previsVersion(id, scene, c.clip, n), at = c.at?.length ? c.at.slice(0, 6).map(t => Math.min(t, s.duration - 0.01)) : s.shots.slice(0, 6).map(x => (x.t0 + x.t1) / 2), files = await shoot({ clip: c.clip, version: n }, s, at, `v${n}`);
+        rows.push(files.map((file, i) => ({ file, label: `v${n}${n === now ? ' (in use)' : ''} · ${shotAt(s, at[i]).id} · ${at[i].toFixed(1)} s` })));
+        about.push({ version: n, seconds: Math.round(s.duration * 100) / 100, shots: s.shots.map(x => ({ shot: x.id, seconds: Math.round((x.t1 - x.t0) * 100) / 100, desc: x.desc })) });
+      }
+      await ff.board(rows, to.path, dir, { cell: cellFor(aspectOf(data), Math.max(...rows.map(r => r.length))), grid: c.grid });
+      return { ...to, order: rows.map(r => r.map(x => x.label)), about };
+    }
+    throw new Error('say what to compare: "setting" (versions of its pictures), "asset" (3D model against the design), or a clip (versions of its previs)');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+export const sceneOf = async (id: string, scene: string | null, a: Alone): Promise<Scene> => ('asset' in a ? store.modelView(id, a.asset, a.model, a.version) : (await store.previsVersion(id, scene ?? '', a.clip, a.version)).scene);
 const running = (job: string) => { const r = jobs.get(job); if (!r) throw new store.NotFound('this drawing job is over'); return r; };
 /** How long a page in the background waits, so that a page somebody looks at can take the job first. */
 const PREFER_VISIBLE = 700;
@@ -104,13 +175,13 @@ export function release(job: string): { ok: boolean } {
   if (!askPages({ ...pick(r), have: [...r.got] })) r.taken = true;
   return { ok: true };
 }
-const pick = (r: Running): RenderJob => ({ id: r.id, project: r.project, scene: r.scene, at: r.at, view: r.view, shots: r.shots, t0: r.t0, t1: r.t1, fps: r.fps, frames: r.frames, labels: r.labels, around: r.around });
+const pick = (r: Running): RenderJob => ({ id: r.id, project: r.project, scene: r.scene, at: r.at, view: r.view, shots: r.shots, t0: r.t0, t1: r.t1, fps: r.fps, frames: r.frames, labels: r.labels, bare: r.bare, around: r.around, alone: r.alone });
 export async function frame(job: string, n: number, jpg: Buffer): Promise<void> {
   const r = running(job);
   if (!Number.isInteger(n) || n < 0 || n >= r.frames) throw new Error('no such frame');
   if (jpg[0] !== 0xff || jpg[1] !== 0xd8) throw new Error('not a JPEG');
   await writeFile(path.join(r.dir, `${String(n).padStart(5, '0')}.jpg`), jpg);
-  r.got.add(n); r.touch();
+  r.got.add(n); r.touch(); r.onFrame?.(r.got.size);
 }
 export function finished(job: string): void {
   const r = running(job);
@@ -121,13 +192,13 @@ const HANDLE = 0.5;
 
 /** Everything needed to generate a piece: previs video, one picture per shot, prompt, reference files. */
 /** `voice` = also a copy of the previs with the preview dialogue under it, to judge rhythm. The previs for the model stays silent. */
-export async function exportReference(id: string, scene: string, shots: string[], opts: { handles?: number; labels?: boolean; voice?: boolean } = {}) {
+export async function exportReference(id: string, scene: string, shots: string[], opts: { handles?: number; seconds?: number; labels?: boolean; voice?: boolean; audio?: PreviewAudio; /** Exactly this stretch, as a request has it. */ span?: [number, number] } = {}) {
   const data = await store.load(id, scene), list = shots.map(s => sceneShot(data.scene, s)), all = data.scene.shots.map(s => s.id), first = all.indexOf(shots[0]);
   if (!shots.length || shots.some((s, i) => all[first + i] !== s)) throw new Error('name shots that follow each other');
   const still = data.project.kind === 'still', given = list.find(s => s.previs)?.previs ?? segmentOf(data.scene, shots[0])?.previs;
-  const handles = still ? 0 : Math.min(5, Math.max(0, opts.handles ?? HANDLE)), t0 = Math.max(0, list[0].t0 - handles), t1 = Math.min(data.scene.duration, list[list.length - 1].t1 + handles);
+  const handles = still ? 0 : Math.min(5, Math.max(0, opts.handles ?? HANDLE)), { t0, t1 } = opts.span && !still ? { t0: opts.span[0], t1: opts.span[1] } : pieceTimes(data.scene, list[0].t0, list[list.length - 1].t1, { handles, ...(opts.seconds && !still ? { seconds: opts.seconds } : {}) });
   type Where = { file: string; path: string };
-  let previs: Where | null = null, sheet: Where | null = null, slow = false, withVoice: (Where & { lines: number }) | null = null;
+  let previs: Where | null = null, sheet: Where | null = null, frames: { first: Where; last: Where } | null = null, slow = false, withVoice: (Where & { lines: number }) | null = null;
   if (given) previs = both(id, 'media', ...given.split('/'));
   else if (has3D(data.scene)) {
     const name = `${id}_${scene}_${shots[0]}-${shots[shots.length - 1]}_${hash(canonical([{ ...data.scene, rev: 0 }, t0, t1])).slice(0, 6)}${opts.labels === false ? '_no-names' : ''}`;
@@ -138,13 +209,20 @@ export async function exportReference(id: string, scene: string, shots: string[]
       sheet = both(id, 'exports', 'reference', `${name}_shots.jpg`);
       slow = await renderVideo(id, data, shots, t0, t1, opts.labels ?? true, previs.path);
       await ff.sheet(previs.path, sheet.path, list.map(s => (s.t0 + s.t1) / 2 - t0));
+      frames = { first: both(id, 'exports', 'reference', `${name}_first.jpg`), last: both(id, 'exports', 'reference', `${name}_last.jpg`) };
+      await Promise.all([ff.still(previs.path, frames.first.path, 0, 1920), ff.still(previs.path, frames.last.path, Math.max(0, t1 - t0 - 1.5 / data.project.fps), 1920)]);
       if (opts.voice) { const w = both(id, 'exports', 'reference', `${name}_preview-voices.mp4`); withVoice = { ...w, ...(await addVoices(id, scene, previs.path, t0, t1, w.path)) }; }
     }
   }
-  const prompt = buildPrompt(data, shots, t0, t1, previs?.file);
+  const audio = still ? 'none' as const : opts.audio ?? data.project.previewAudio ?? 'none';
+  let sound: SoundFor | null = null;
+  if (audio !== 'none') { const wav = both(id, 'exports', 'reference', `${scene}_${shots[0]}-${shots[shots.length - 1]}_dialogue_${t0.toFixed(2)}-${t1.toFixed(2)}.wav`); await mkdir(path.dirname(wav.path), { recursive: true }); sound = await soundFor(id, scene, shots, t0, t1, audio, wav.path); }
+  const prompt = buildPrompt(data, shots, t0, t1, previs?.file, sound ? { use: sound.use, who: sound.who } : undefined), seconds = Math.round((t1 - t0) * 100) / 100, odd = !still && Math.abs(seconds - Math.round(seconds)) > 0.005;
   return {
-    scene, rev: data.scene.rev, shots, t0, t1, seconds: Math.round((t1 - t0) * 100) / 100, aspect: shapeOf(data), previs, sheet, ...(withVoice ? { previsWithPreviewVoices: withVoice } : {}), prompt: prompt.text, undecided: prompt.undecided, nothingWritten: unsaid(data, shots),
-    models: modelsFor(await store.models(), t1 - t0, prompt.text, prompt.refs.length),
+    scene, rev: data.scene.rev, shots, t0, t1, seconds, ...(odd ? { wholeSeconds: `Some platforms only take whole seconds. If yours does, export again with "seconds": ${Math.ceil(seconds)}, so that the previs is as long as the clip.` } : {}), aspect: shapeOf(data), previs, sheet, ...(frames ? { frames } : {}), ...(withVoice ? { previsWithPreviewVoices: withVoice } : {}), prompt: prompt.text, undecided: prompt.undecided, nothingWritten: unsaid(data, shots),
+    ...(still ? {} : handover(data, shots, t0, t1, await lengthsOf(id, scene))),
+    models: modelsFor(await store.models(), t1 - t0, prompt.text, prompt.refs.length, sound?.use),
+    ...(sound ? { audio: { use: sound.use, files: sound.files, forTheRequest: { use: sound.use, files: sound.files.map(f => f.file), voices: sound.voices }, terms: TERMS } } : {}),
     references: prompt.refs.map((r, i) => ({ number: i + 1, use: r.use, ...(r.file === previs?.file ? previs : both(id, 'media', ...r.file.split('/'))) })),
     note: previs ? (slow ? SLOW : undefined) : 'This scene has no previs. The prompt and the reference pictures have to do.',
   };
@@ -198,7 +276,7 @@ export async function register(id: string, scene: string, actor: Actor, inc: Inc
   const take: NewTake = {
     id: takeId, t0: asked.t0, t1: asked.t1, file: small, original, duration: info.duration, thumb, look: data.project.look, model, prompt: inc.prompt ?? request?.prompt ?? null,
     refs: request?.refs ?? (Array.isArray(inc.refs) ? inc.refs.slice(0, 40).map(r => String(r).slice(0, 200)) : []), seed: inc.seed ?? null, cost: inc.cost ?? (request ? request.cost / (request.count ?? 1) : null), cuts: found.cuts, ...(inc.note ? { note: String(inc.note).slice(0, 500) } : {}),
-    ...(inc.via ? { via: String(inc.via).slice(0, 80) } : {}), ...(inc.patches ? { patches: String(inc.patches) } : {}),
+    ...(request?.audio ? { audio: request.audio } : {}), ...(inc.via ? { via: String(inc.via).slice(0, 80) } : {}), ...(inc.patches ? { patches: String(inc.patches) } : {}),
   };
   const action = { type: 'registerTake' as const, take, request: inc.request ?? null, warnings: found.warnings };
   act(data, actor, action, { now: '', id: () => '', models: [] }); // refuse early, before any slow work
@@ -224,9 +302,9 @@ export async function generateWith(id: string, scene: string, actor: Actor, requ
   if (!request) throw new store.NotFound(`There is no generation request "${requestId}".`);
   if (request.status !== 'accepted') throw new Error(`Request ${requestId} is ${request.status}. A provider is only called for an accepted request: ask for approval first.`);
   const still = data.project.kind === 'still', p = await provider(providerId, still ? 'image' : 'video');
-  const ref = await exportReference(id, scene, request.shots, { handles: 0 });
+  const ref = await exportReference(id, scene, request.shots, { ...(still ? {} : { span: [request.t0, request.t1] as [number, number] }), audio: request.audio?.use ?? 'none' });
   const file = `${request.id}-${p.id}-${Date.now().toString(36)}${still ? '.png' : '.mp4'}`, out = path.join(store.projectDir(id), 'inbox', file);
-  await make(p, { kind: still ? 'image' : 'video', model: request.model, prompt: request.prompt, seconds: Math.round((request.t1 - request.t0) * 100) / 100, aspect: shapeOf(data), previs: ref.previs?.path ?? null, references: ref.references.map(r => ({ number: r.number, path: r.path, use: r.use })), out });
+  await make(p, { kind: still ? 'image' : 'video', model: request.model, prompt: request.prompt, seconds: Math.round((request.t1 - request.t0) * 100) / 100, aspect: shapeOf(data), previs: ref.previs?.path ?? null, references: ref.references.map(r => ({ number: r.number, path: r.path, use: r.use })), ...(ref.audio ? { audio: { use: ref.audio.use, files: ref.audio.files.map(f => ({ number: f.number, who: f.who, path: f.path })) } } : {}), out });
   return register(id, scene, actor, { file, request: request.id, via: p.name });
 }
 
@@ -273,7 +351,7 @@ export async function savePicture(id: string, name: string, body: Buffer) {
 }
 
 const KINDS: Record<string, { folder: string; types: string[] }> = {
-  picture: { folder: 'refs', types: PICTURE }, previs: { folder: 'previs', types: [...VIDEO, ...PICTURE] }, model: { folder: 'models', types: ['.glb'] },
+  picture: { folder: 'refs', types: PICTURE }, previs: { folder: 'previs', types: [...VIDEO, ...PICTURE] }, model: { folder: 'models', types: ['.glb'] }, voice: { folder: 'voice', types: ['.wav', '.mp3', '.m4a', '.ogg', '.flac'] },
 };
 /** Takes a file from inbox/ into media/, for settings, ready-made previs and 3D models. */
 export async function addMedia(id: string, kind: string, name: string, title?: string) {
